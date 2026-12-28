@@ -1,0 +1,10 @@
+Scene,Title,Start (seconds),End exclusive (seconds),Start (ms),End exclusive (ms),"First frame (48 fps, 1-based)","Last frame (48 fps, 1-based)","First frame (24 fps, 1-based)","Last frame (24 fps, 1-based)"
+1,Roundabout sign,0.000,5.000,0,5000,1,240,1,120
+2,All five buildings,5.000,10.000,5000,10000,241,480,121,240
+3,Building 1 entrance,10.000,15.000,10000,15000,481,720,241,360
+4,Building 1 sign,15.000,20.000,15000,20000,721,960,361,480
+5,Across the crescent,20.000,25.000,20000,25000,961,1200,481,600
+6,Lake fountain,25.000,30.000,25000,30000,1201,1440,601,720
+7,Building 4 · NOW,30.000,35.000,30000,35000,1441,1680,721,840
+8,Rooftops,35.000,40.000,35000,40000,1681,1920,841,960
+9,Across the lake,40.000,45.000,40000,45000,1921,2160,961,1080

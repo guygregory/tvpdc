@@ -1,0 +1,16 @@
+*.blend[0-9]*
+*.blend@
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.venv/
+.work/
+ThamesValleyPark/Renders/
+# Original reference packs and brand documents are held privately
+brand/
+**/brand/
+*.ttf
+*.otf
+*.pptx
+*.docx

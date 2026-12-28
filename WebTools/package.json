@@ -1,0 +1,15 @@
+{
+  "name": "tvp-web-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "esbuild engine.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=../docs/vendor/engine.js && cp node_modules/three/LICENSE ../docs/vendor/three-LICENSE.txt",
+    "portable": "python -m ziglang cc portable.c -std=c11 -O3 -ffast-math -fno-math-errno -fno-builtin-memset -Wall -Wextra -target wasm32-freestanding -nostdlib -Wl,--no-entry -Wl,--export-memory -Wl,--export=__heap_base -Wl,--export=configure -Wl,--export=begin -Wl,--export=draw -Wl,--export=present -Wl,--export=restore -Wl,--export=lightAt -Wl,--strip-all -o ../docs/portable.wasm"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  }
+}

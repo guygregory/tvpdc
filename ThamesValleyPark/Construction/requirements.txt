@@ -1,0 +1,15 @@
+# Python 3.12 build environment. Blender supplies its own Python and NumPy.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+shapely==2.2.0
+mapbox_earcut==2.1.0
+triangle==20250106
+pillow==13.0.0
+opencv-python-headless==5.1.0.95
+embreex==4.4.0.post1
+# Only for the optional refresh of the survey snapshots
+pyproj==3.8.0
+osmium==4.4.0
+rasterio==1.5.2
+requests==2.34.2

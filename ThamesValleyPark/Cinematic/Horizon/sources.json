@@ -1,0 +1,10 @@
+{
+  "os50.zip": {
+    "source": "https://api.os.uk/downloads/v1/products/Terrain50/downloads?area=GB&format=ASCII+Grid+and+GML+%28Grid%29&redirect",
+    "sha256": "d03e91d3adcf5927b2f2e2ef0d7b6ccf18a2e63728d6ebef83c6c9aa2a3c64a7"
+  },
+  "berkshire.osm.pbf": {
+    "source": "https://download.geofabrik.de/europe/united-kingdom/england/berkshire-latest.osm.pbf",
+    "sha256": "6ee8a3f75b0d8963c910e7cf7df96509d74786b68027293df632b1f6fdff4558"
+  }
+}
