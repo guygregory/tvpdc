@@ -58,6 +58,7 @@ export class SiteMap {
         }
         const url=new URL('./map/index.html',location.href);
         url.searchParams.set('linked','1');
+        url.searchParams.set('v','2');
         url.searchParams.set('plan',view);
         url.searchParams.set('kv',voltage);
         if(this.stills())url.searchParams.set('stills','1');

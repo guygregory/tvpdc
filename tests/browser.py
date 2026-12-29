@@ -207,6 +207,19 @@ def main():
         expect(get('#mapWaiting')).to_be_hidden(timeout=30000)
         expect(frame.locator('[data-voltage="33"]')).to_have_attribute('aria-pressed','true')
         expect(frame.locator('#download')).to_have_count(0)
+        # The linked comparison keeps each retained symbol's original
+        # index, which also determines the drawn crown radius.
+        comparison=frame.locator('#plan').evaluate('''async ()=>{
+            const {lookup:f}=await Atlas.load();
+            const a=f['kv33-trees'].points,b=f['kv132-trees'].points;
+            const fixed=b.filter(([x,y,i])=>a[i]?.[0]===x && a[i]?.[1]===y);
+            const ctx=document.createElement('canvas').getContext('2d');
+            const road=f['kv132-service'].path;
+            const displaced=a.filter(([x,y])=>ctx.isPointInPath(road,x,y));
+            return [a.length,b.length,fixed.length,displaced.length,
+                b.some(([x,y])=>ctx.isPointInPath(road,x,y))];
+        }''')
+        assert comparison==[96,92,89,7,False],comparison
         frame.locator('[data-voltage="132"]').click()
         page.wait_for_function("location.search.includes('kv=132')")
         before=page.evaluate('framesDrawn')

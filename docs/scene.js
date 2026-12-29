@@ -13,7 +13,7 @@ function performanceTier(gl){
     return 2;
 }
 export async function manifest(){
-    const r=await fetch(asset('./assets/campus.json?v=13'));
+    const r=await fetch(asset('./assets/campus.json?v=14'));
     if(!r.ok)throw new Error('Campus plan unavailable');
     return r.json();
 }
@@ -48,7 +48,7 @@ export async function init(canvas,plan,{progress,manual,ask,failure,tier:overrid
     });
     progress(6);
     const bundles=Object.keys(plan.bundles);
-    const partsCount=6+Object.keys(plan.study?.obstacles||{}).length+bundles.length;
+    const partsCount=7+Object.keys(plan.study?.obstacles||{}).length+bundles.length;
     let loaded=0;
     const bump=()=>progress(6+Math.floor(82*(++loaded)/partsCount));
     const [maps,...parts]=await Promise.all([loadMaps(bump,plan.study),...bundles.map(k=>download(k,bump))]);

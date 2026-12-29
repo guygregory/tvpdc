@@ -3,7 +3,7 @@ import { asset } from './resources.js';
 import * as T from './vendor/engine.js';
 import { offices } from './offices.js';
 import { clamp, ease } from './motion.js';
-import { kinds, tiles, vertex, fragment, skyVertex, skyFragment, shadowVertex, shadowFragment } from './shaders.js';
+import { kinds, tiles, vertex, fragment, skyVertex, skyFragment, horizonVertex, horizonFragment, shadowVertex, shadowFragment } from './shaders.js';
 
 const V3=T.Vector3;
 const uniform=value=>({value});
@@ -11,13 +11,13 @@ const column=(values,index)=>values.slice(index*5,index*5+5);
 
 export async function loadMaps(done,study) {
     const loader=new T.TextureLoader();
-    const keys=['sky','surfaces','leaf','grounds','woodland','ice'];
+    const keys=['sky','surfaces','leaf','grounds','woodland','ice','horizon'];
     for(const mode of Object.keys(study?.obstacles||{}))keys.push('grounds-'+mode);
     const textures=await Promise.all(keys.map(async key=>{
-        const revision=key==='surfaces'||key.startsWith('grounds')?'?v=2':'';
+        const revision=key.startsWith('grounds')?'?v=3':key==='surfaces'?'?v=2':'';
         const map=await loader.loadAsync(asset('./assets/'+key+'.webp'+revision));
         map.colorSpace=T.NoColorSpace;
-        map.anisotropy=key==='surfaces'?4:key==='leaf'?2:1;
+        map.anisotropy=key==='surfaces'?4:['leaf','horizon'].includes(key)?2:1;
         if(key==='sky')map.wrapS=T.RepeatWrapping;
         done(key);
         return map;
@@ -78,6 +78,11 @@ export class Lighting {
             uniforms:this.u,vertexShader:skyVertex,fragmentShader:skyFragment,
             side:T.BackSide,depthWrite:false,depthTest:true
         }));
+        this.horizon=new T.ShaderMaterial({
+            uniforms:{...this.u,district:uniform(maps.horizon)},
+            vertexShader:horizonVertex,fragmentShader:horizonFragment,
+            side:T.DoubleSide,alphaToCoverage:true
+        });
         this.sky.renderOrder=5;
         this.sky.frustumCulled=false;
         this.depth=new T.ShaderMaterial({

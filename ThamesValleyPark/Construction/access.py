@@ -15,6 +15,17 @@ from design import (AXES, BOOTH, CUT, EDGE, G, HALF_ROAD, MAIN, PARK_ROAD,
 from kit import Frame, polys, spread
 
 
+# IP-0002 also shifts repeated CAD linework by a few centimetres. Use
+# IP-0001 for the common site and splice in just the eastern tie-in, where
+# the emergency gate meets the longer 132 kV service road.
+CROSSOVER=sh.box(57.7,-9.,70.,6.)
+POWER_MARGIN=sh.union_all([SUB,PLAN['kv33-service'],PLAN['kv132-service']]).buffer(6.)
+
+
+def eastern_change(key,area):
+    return PLAN['kv33-'+key].difference(area).union(PLAN['kv132-'+key].intersection(area))
+
+
 def mouth(fill):
     """Join the end of a plan fill to the exact, curved survey edge.
 
@@ -43,16 +54,17 @@ class Routes:
     def __init__(self,mode):
         self.mode=mode
         self.drawn=mode!='parameters'
-        prefix=mode if self.drawn else 'constraints'
+        prefix='kv33' if self.drawn else 'constraints'
         self.fence=PLAN[prefix+'-fence']
         self.walls=PLAN[prefix+'-walls']
-        self.green=PLAN[mode+'-green']
-        self.bays=[sh.Polygon(g) for g in PLAN[mode+'-parking'].geoms]
+        self.green=eastern_change('green',POWER_MARGIN) if mode=='kv132' else PLAN[mode+'-green']
+        parking='kv33' if self.drawn else mode
+        self.bays=[sh.Polygon(g) for g in PLAN[parking+'-parking'].geoms]
         assert len(self.bays)==72 and min(g.area for g in self.bays)>11.4
         self.slots=sh.union_all(self.bays)
         self.through=PARK_ROAD.buffer(HALF_ROAD)
         self.service=mouth(PLAN[mode+'-service'])
-        self.drive=mouth(PLAN[mode+'-drive'])
+        self.drive=mouth(eastern_change('drive',CROSSOVER) if mode=='kv132' else PLAN[mode+'-drive'])
         # A hairline gap between independent CAD fills would otherwise
         # generate two continuous kerbs across the emergency turn-in.
         seam=self.drive.buffer(.31).intersection(self.service.buffer(.18))
@@ -230,8 +242,21 @@ def arrow(frame,x,y,sign):
                      (.15,.54),(.29,.12),(-1.38,.12)])
 
 
-def paint_roads(pack,r,surface):
-    road=part(pack,'10 · Park road and junction markings')
+def road_parts(pack,shared,r,shape):
+    """Keep identical kerbs and road paint in a single Blender collection.
+
+    Only the eastern approach needs a different surface to drape them on.
+    Splitting at the same margin also keeps the rest of the road at the
+    same level of detail when either compound comes into view.
+    """
+    if r.drawn:
+        if r.mode=='kv33':yield shared,shape.difference(POWER_MARGIN)
+        yield pack,shape.intersection(POWER_MARGIN)
+    else:
+        yield pack,shape
+
+
+def paint_roads(pack,shared,r,surface):
     # Continue the original centre line with the same dash rhythm. Close
     # the edge lines at the redundant junctions, leaving two actual mouths.
     dashes=[substring(PARK_ROAD,t,t+1.92).buffer(.0515,cap_style=2)
@@ -239,19 +264,11 @@ def paint_roads(pack,r,surface):
     for sign in (-1,1):
         edge=PARK_ROAD.offset_curve(sign*(HALF_ROAD-.203))
         dashes.append(edge.difference(r.drive.union(r.service).buffer(.54)).buffer(.04,cap_style=2))
-    surface.paint(road,sh.union_all(dashes).intersection(CUT))
+    for owner,shape in road_parts(pack,shared,r,sh.union_all(dashes).intersection(CUT)):
+        surface.paint(part(owner,'10 · Park road and junction markings'),shape)
     if not r.drawn:return
-    hatches=part(pack,'11 · Walks and crossings · DAS 4.7')
-    for a,b,_ in r.crossings():
-        surface.paint(hatches,bars(a,b).intersection(r.drive).difference(r.slots.buffer(.09)))
-        # Buff tactile paving at the dropped kerbs.
-        for u,v in ((a,b),(b,a)):
-            f=Frame(*u,a=math.atan2(v[1]-u[1],v[0]-u[0]))
-            pad=f.planar([(-.72,-1.21),(.24,-1.21),(.24,1.21),(-.72,1.21)])
-            surface.paint(hatches,pad.difference(r.vehicles),'DC tactile')
     # The service ring's direction differs between transport material and
     # DAS 4.7. Use arrows only on the separated lanes next to the lodge.
-    west=part(pack,'12 · Lodge lanes and give way')
     lines=[arrow(BOOTH,-5.4,3.49,1),arrow(BOOTH,-5.4,-3.93,-1)]
     for x,a,b in ((6.8,1.64,5.09),(12.6,-5.61,-2.12)):
         lines.append(stripe(BOOTH.xy(x,a),BOOTH.xy(x,b),.29))
@@ -266,10 +283,21 @@ def paint_roads(pack,r,surface):
         u=-width*.5
         lines.append(sh.LineString([f.xy(*p) for p in ((2.,u-.75),(2.,u+.75),
                      (4.4,u),(2.,u-.75))]).buffer(.074,join_style=2))
-    surface.paint(west,sh.union_all(lines).intersection(r.drive.union(r.service)).difference(r.through))
+    markings=sh.union_all(lines).intersection(r.drive.union(r.service)).difference(r.through)
+    for owner,shape in road_parts(pack,shared,r,markings):
+        surface.paint(part(owner,'12 · Lodge lanes and give way'),shape)
+    if r.mode!='kv33':return
+    hatches=part(shared,'11 · Walks and crossings · DAS 4.7')
+    for a,b,_ in r.crossings():
+        surface.paint(hatches,bars(a,b).intersection(r.drive).difference(r.slots.buffer(.09)))
+        # Buff tactile paving at the dropped kerbs.
+        for u,v in ((a,b),(b,a)):
+            f=Frame(*u,a=math.atan2(v[1]-u[1],v[0]-u[0]))
+            pad=f.planar([(-.72,-1.21),(.24,-1.21),(.24,1.21),(-.72,1.21)])
+            surface.paint(hatches,pad.difference(r.vehicles),'DC tactile')
     # West turning and loading apron. The circle in the drawing denotes
     # vehicle swept space. Keep it free of bollards, posts and road paint.
-    loading=part(pack,'13 · Loading bays · DAS 4.11')
+    loading=part(shared,'13 · Loading bays · DAS 4.11')
     for x in (-95.9,-91.35,-86.8):
         loading.top('Pale line',x-.067,-36.1,x+.067,-19.8,G+.023)
         loading.top('Pale line',x-.07,-19.9,x+1.,-19.77,G+.025)
@@ -289,19 +317,20 @@ def paint_roads(pack,r,surface):
         loading.cyl('DC aluminium',x,y,G+.73,G+.801,.1,7)
 
 
-def kerbs(pack,r,surface):
-    d=part(pack,'09 · Dropped kerbs and footways',1)
+def kerbs(pack,shared,r,surface):
     flush=sh.union_all([g for _,_,g in r.crossings()]+[r.slots.buffer(.51),SUB.buffer(.22)])
     # Open the kerbs through service turn-ins and every parking aisle.
     edges=r.roads.boundary.intersection(CUT.buffer(-.10)).difference(flush)
-    for line in strips(edges):
-        if line.length<.63:continue
-        points=list(line.simplify(.055).segmentize(1.92).coords)
-        for a,b in zip(points,points[1:]):
-            if math.dist(a,b)<.07:continue
-            z=surface.height(*a)
-            h=surface.height(*b)
-            d.bar('Kerb',(*a,z+.013),(*b,h+.013),.175,.198)
+    for owner,shape in road_parts(pack,shared,r,edges):
+        d=part(owner,'09 · Dropped kerbs and footways',1)
+        for line in strips(shape):
+            if line.length<.63:continue
+            points=list(line.simplify(.055).segmentize(1.92).coords)
+            for a,b in zip(points,points[1:]):
+                if math.dist(a,b)<.07:continue
+                z=surface.height(*a)
+                h=surface.height(*b)
+                d.bar('Kerb',(*a,z+.013),(*b,h+.013),.175,.198)
     if r.batter.is_empty or not r.drawn:return
     guard=part(pack,'09 · Service road edge protection')
     for line in strips(r.service.buffer(.16).boundary.intersection(r.batter.buffer(.12))):

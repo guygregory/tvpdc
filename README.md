@@ -40,6 +40,12 @@ For an offline copy, use Node 22 or later and run `npm ci --prefix WebTools` fol
 
 Use **Site plan** to trace the western entrance past the lodge and the eastern access to the substation. The illustrated open gates, raised barriers and 120 rpm cooling fans are indicative. All cars are parked. Only the existing campus shows the old roundabout sign and lowered entrance barriers.
 
+In **Before**, look between Buildings 1–2 and 2–3 to see the covered walkways meet the rear paving. At the front, roads descend beside Buildings 1, 2 and 4 and turn right towards the undercroft shutters. The [model notes](proposal/alignment/model.md#existing-campus-access) explain the estimated levels.
+
+Switching between **33 kV** and **132 kV** keeps the 33 kV landscaping, parking and frontage fixed outside the eastern substation and access road. This isolates the two power options for comparison. The [registered plans](proposal/review/DATA.md) retain their original symbols.
+
+Both **Before** and **Proposed** look out over the same [distant landscape](ThamesValleyPark/Construction/Data/README.md#distant-landscape). It extends the detailed 6 × 4 km district with simplified survey relief, rooftops, woods and fields. The profiles are intended for views from the campus.
+
 The lighting menu includes daylight, golden hour, night, rain, winter mist and snow. **Live in Reading** uses the local time, season and [Open-Meteo](https://open-meteo.com/) conditions at the site. It never requires the visitor’s location. In snow or below 0 °C in live mode, the lake freezes and the fountain stops.
 
 Try [the existing campus](http://127.0.0.1:8000/?plan=existing#campus), [the 132 kV illustration with horizontal louvres](http://127.0.0.1:8000/?kv=132&facade=louvres#corner), [the height envelopes](http://127.0.0.1:8000/?plan=parameters#approach), [the parameter map](http://127.0.0.1:8000/?mode=map&plan=parameters#campus) or [the Thames Path viewpoint](http://127.0.0.1:8000/#location-photos-vp2).

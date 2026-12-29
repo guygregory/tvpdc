@@ -173,6 +173,97 @@ test('entrance island has a lit keep-left arrow on both approaches and yellow fl
     for(const label of ['opal','blue','yellow'])
         assert.equal(project.materials.find(m=>m[0]==='Bollard '+label)[2],'lamp');
 });
+test('Before has two walkways at rear paving level and three right-turning undercroft approaches',()=>{
+    const links=project.study.existingLinks;
+    assert.equal(links.length,2);
+    assert.deepEqual(clearances(project,'existing').slice(5),links);
+    const faces=[];
+    for(const m of geometry.filter(d=>['court','terrain','office1','office2','office4'].includes(d.name))){
+        const {coords:[xs,ys,zs],index}=meshData(m);
+        const p=xs.map((x,k)=>new Vector3(x/m.unit,ys[k]/m.unit,zs[k]/m.unit));
+        for(let i=0;i<m.faces;i++){
+            const a=p[index[3*i]],b=p[index[3*i+1]],c=p[index[3*i+2]];
+            if(a.x<-65||a.x>145||a.y<-100||a.y>120)continue;
+            faces.push([a,b,c,project.materials[m.palette[i]][0]]);
+        }
+    }
+    const {ray}=new Raycaster(),hit=new Vector3();
+    const offices=[
+        // Flank origin, floor, angle, approach centre samples and shutter station.
+        [-39.6514,-54.1249,-.03,6.36,8.32,9.85,14.85],
+        [27.364,-32.3527,.50,19.68,6.92,9.04,14.15],
+        [100.4157,90.2798,1.15,77.64,5.10,7.63,14.65]
+    ];
+    for(const [i,[x,y,z,deg,entry,bend,station]] of offices.entries()){
+        const s=Math.sin(deg*Math.PI/180),c=Math.cos(deg*Math.PI/180);
+        const at=(u,v,h)=>new Vector3(x+c*u-s*v,y+s*u+c*v,z+h);
+        const local=faces.filter(([p])=>Math.hypot(p.x-x,p.y-y)<49);
+        function cast(origin,direction){
+            ray.set(origin,direction);
+            let distance=Infinity,finish;
+            for(const [a,b,c,name] of local){
+                if(ray.intersectTriangle(a,b,c,false,hit)&&hit.distanceTo(origin)<distance){
+                    distance=hit.distanceTo(origin);
+                    finish=name;
+                }
+            }
+            assert.ok(finish,'Missing surface from '+origin.toArray());
+            return [distance,finish];
+        }
+        const down=new Vector3(0,0,-1);
+        let last=0;
+        for(const [u,v] of [[entry,7.9],[bend,0],[bend,-6],[bend-1.4,-11],[4,-station],[1,-station]]){
+            const p=at(u,v,0);
+            const [depth,material]=cast(p,down);
+            assert.equal(material,'Tarmac');
+            assert.ok(depth>=last-.02&&depth<=3.47);
+            closeto(terrain(data.ground,p.x,p.y),z-depth,.11);
+            last=depth;
+        }
+        closeto(last,3.45,.01);
+        for(const side of [-2.88,0,2.88]){
+            const [depth,finish]=cast(at(.85,side-station,0),down);
+            assert.equal(finish,'Tarmac');
+            closeto(depth,3.45,.01);
+            for(const h of [-3.07,-1.18]){
+                const [distance,material]=cast(at(1,side-station,h),new Vector3(-c,-s,0));
+                assert.equal(material,'Matte black');
+                closeto(distance,.92,.02);
+            }
+        }
+        if(i===2){
+            // The B4 approach in the proposal is higher. Its own camera
+            // grid must still cover the road outside the development.
+            const p=at(1,-station,0);
+            for(const id of ['kv33','kv132','parameters'])
+                assert.ok(terrain(data['ground/'+id],p.x,p.y)>z-1);
+            continue;
+        }
+        const {xy:[a,b,,d],top}=links[i];
+        closeto(top,[4.09,4.59][i]);
+        for(const t of [.2,.5,.8]){
+            const point=v=>new Vector3(a[0]+t*(b[0]-a[0])+v*(d[0]-a[0]),
+                a[1]+t*(b[1]-a[1])+v*(d[1]-a[1]),10);
+            const floor=z+t*(top-3.59-z);
+            // A pair of low hoods sits either side of the B2–B3 doors.
+            const [rear,paving]=cast(point(t===.5 ? -.08 : -.35),down);
+            assert.equal(paving,'Flag');
+            closeto(10-rear,floor,.06);
+            const [roof,material]=cast(point(.5),down);
+            assert.equal(material,'Roof');
+            closeto(10-roof,floor+3.38,.01);
+            const front=point(1.28);
+            assert.ok(10-cast(front,down)[0]<floor-1.7);
+            const normal=point(0).sub(point(1)).normalize();
+            for(const h of [-.42,-1.6]){
+                front.z=floor+h;
+                const [width,finish]=cast(front,normal);
+                assert.equal(finish,'Granite');
+                closeto(width,1.2,.01);
+            }
+        }
+    }
+});
 test('Building 1 has two side-mounted rails, an open canopy and a flush revolving door',()=>{
     const d=geometry.find(m=>m.name==='office1');
     const {coords:[xs,ys,zs],index}=meshData(d);
@@ -1143,11 +1234,120 @@ test('layouts isolate buildings, placements, arms, light sources and treatments'
         assert.equal(fromMap(toMap(layout),layout==='kv132'?132:33),layout);
     }
 });
+test('the shared landscape joins the survey on all four sides with a single low-detail draw',()=>{
+    const remote=geometry.filter(m=>m.name==='horizon');
+    assert.equal(remote.length,1);
+    const [m]=remote;
+    assert.ok(m.faces<10000 && m.uv!==undefined);
+    assert.ok(!project.study.existingOnly.includes(m.name));
+    const texture=readFileSync(path('assets/horizon.webp'));
+    assert.ok(texture.length<550000);
+    assert.deepEqual(texture,readFileSync(path('../ThamesValleyPark/Construction/Data/horizon.webp')));
+    const grid=data['valley-ground'];
+    const [west,south]=grid.origin, east=west+grid.step*(grid.width-1), north=south+grid.step*(grid.rows-1);
+    const margin=(x,y)=>Math.max(west-x,x-east,south-y,y-north);
+    const rim=new Set();
+    for(const tile of geometry.filter(g=>g.name==='valley')){
+        const {coords:[xs,ys]}=meshData(tile);
+        for(let i=0;i<xs.length;i++){
+            const d=margin(xs[i]/tile.unit,ys[i]/tile.unit);
+            assert.ok(d<=0,'Remove the former backdrop');
+            if(d===0)rim.add([xs[i],ys[i]].join(','));
+        }
+    }
+    assert.ok(rim.size>1400);
+    const {coords:[x,y,z],index}=meshData(m);
+    const uv=m.raw.subarray(m.begin+m.uv,m.begin+m.uv+6*m.faces);
+    // Project the plan in metres and keep the byte-aligned UVs only on
+    // the vertical roof and canopy sections. Check area in the XY plane.
+    let area=0,profiles=0;
+    for(let i=0;i<index.length;i+=3){
+        const a=index[i],b=index[i+1],c=index[i+2];
+        if(uv[2*i]||uv[2*i+1]){
+            profiles++;
+            for(let j=i;j<i+3;j++)assert.ok(uv[2*j]>=192 || uv[2*j+1]<=63);
+            continue;
+        }
+        for(const v of [a,b,c]){
+            assert.ok(margin(x[v]/m.unit,y[v]/m.unit)>=0);
+            rim.delete([x[v],y[v]].join(','));
+        }
+        area+=Math.abs((x[b]-x[a])*(y[c]-y[a])-(x[c]-x[a])*(y[b]-y[a]))/(2*m.unit**2);
+    }
+    closeto(area,16000**2-(east-west)*(north-south),.05);
+    assert.ok(profiles>1200 && profiles<2000);
+    assert.equal(rim.size,0,'Join every mapped edge vertex');
+    assert.ok(Math.max(...z)/m.unit>100 && Math.min(...z)/m.unit< -9);
+});
+test('turning through grid north keeps all visible landscape vertices in the draw range',()=>{
+    const parts=geometry.filter(m=>m.name==='Crown'||m.name==='horizon').map(scenePart);
+    const renderer={domElement:{height:720},capabilities:{maxTextureSize:4096}};
+    const light=new Lighting(renderer,project,{},1);
+    const world=new World([parts,[data.lamps]],project,light,1);
+    const mesh=world.index.get('horizon'),point=new Vector3();
+    const positions=mesh.geometry.attributes.position;
+    const nav=navigation(),eye=project.study.views[0][2][0];
+    nav.resize(1280,720);
+    for(const degrees of [350,0,10,85,142,215,270]){
+        const bearing=degrees*Math.PI/180;
+        nav.place([eye,[eye[0]+1000*Math.sin(bearing),eye[1]+1000*Math.cos(bearing),eye[2]],36]);
+        nav.camera.updateMatrixWorld();
+        world.layout(nav.camera,night);
+        assert.ok(mesh.visible);
+        const {start,count}=mesh.geometry.drawRange;
+        assert.ok(start%3===0 && count%3===0 && start+count<=positions.count);
+        let visible=0;
+        for(let i=0;i<positions.count;i++){
+            point.set(positions.getX(i),positions.getZ(i),-positions.getY(i));
+            if(!world.frustum.containsPoint(point))continue;
+            visible++;
+            assert.ok(i>=start && i<start+count,'Clipped a visible point facing '+degrees+' degrees');
+        }
+        assert.ok(visible>0);
+    }
+    nav.controls.dispose();
+});
+test('voltage changes only replace trees at the eastern turning head',()=>{
+    const {features,metadata:{origin}}=JSON.parse(text('map/data/site.geojson'));
+    const points=id=>features.find(f=>f.id===id).geometry.coordinates;
+    const local=([x,y])=>[x-origin[0],y-origin[1]];
+    const road=points('kv132-service')[0].map(local);
+    const margin=[road,points('kv33-service')[0].map(local),points('kv132-sub')[0].map(local)];
+    const trees={illustration:[],kv33:[],kv132:[]};
+    for(const {name,values,rows,width} of Object.values(data)){
+        const [kind,layer,key]=name.split('/');
+        if(kind!=='add'||!Object.hasOwn(trees,layer))continue;
+        for(let i=0;i<rows;i++){
+            const pose=values.slice(i*width,(i+1)*width);
+            const [x,y]=pose;
+            if(key.startsWith('canopy-'))trees[layer].push([x,y]);
+            if(layer==='illustration')continue;
+            // Cars, reeds and the other planting must share a single set
+            // of transforms including prototype, height, rotation and scale.
+            assert.match(key,/^(canopy|thicket)-/);
+            assert.ok(margin.some(ring=>edgeDistance(ring,x,y)<6),
+                'Unrelated '+name+' placement changed at '+[x,y]);
+        }
+    }
+    assert.equal(project.study.layers['dc-site-common'].mode,'illustration');
+    assert.equal(trees.illustration.length,193);
+    for(const [id,count] of [['kv33',7],['kv132',3]]){
+        assert.equal(trees[id].length,count);
+        const stats=project.study.counts[id];
+        assert.equal(stats.retainedCanopies+stats.plantedTrees,trees.illustration.length+count);
+        const symbols=points(id+'-trees').map(local);
+        for(const [x,y] of trees[id]){
+            assert.ok(symbols.some(([u,v])=>Math.hypot(x-u,y-v)<.002));
+            const distance=edgeDistance(road,x,y);
+            assert.ok(id==='kv33'?distance<0:distance>1.9 && distance<5);
+        }
+    }
+});
 test('switching at a fixed camera replaces the visible meshes, lamps and contact texture',()=>{
-    const names=new Set(['Crown','office1','dc-halls','dc-grid-kv33','dc-grid-kv132','dc-parameters',
+    const names=new Set(['Crown','horizon','office1','dc-halls','dc-grid-kv33','dc-grid-kv132','dc-parameters',
         'dc-fins','dc-louvres',...project.booms.map(b=>'Arm '+b.name)]);
     const parts=geometry.filter(m=>names.has(m.name)).map(scenePart);
-    const tables=Object.values(data).filter(d=>/^(lamps|ground)(\/|$)/.test(d.name));
+    const tables=Object.values(data).filter(d=>/^(lamps|ground|valley-ground)(\/|$)/.test(d.name));
     const renderer={domElement:{height:720},capabilities:{maxTextureSize:4096}};
     const maps=Object.fromEntries(['grounds','grounds-kv33','grounds-kv132','grounds-parameters']
         .map(id=>[id,{id}]));
@@ -1159,6 +1359,17 @@ test('switching at a fixed camera replaces the visible meshes, lamps and contact
     nav.place(project.study.views[0][2]);
     camera.updateMatrixWorld();
     const sun=light.u.sunRay.value.clone(),pose=camera.matrixWorld.clone();
+    const horizon=world.index.get('horizon');
+    assert.equal(horizon.material,light.horizon);
+    // The tight culling boxes use the same axis change as the root.
+    const vertex=new Vector3();
+    for(const {mesh,bounds} of world.terrain){
+        const p=mesh.geometry.attributes.position;
+        for(let j=0;j<p.count;j++){
+            vertex.set(p.getX(j),p.getZ(j),-p.getY(j));
+            assert.ok(bounds.containsPoint(vertex),mesh.name);
+        }
+    }
     for(const [id,finish] of [...Object.values(project.study.scenes),['existing',''],['kv33','fins']]){
         const before=id==='existing',illustration=id.startsWith('kv');
         light.dirty=false;
@@ -1167,6 +1378,16 @@ test('switching at a fixed camera replaces the visible meshes, lamps and contact
         world.setMotion(0,'explore');
         world.layout(camera,night);
         assert.ok(camera.matrixWorld.equals(pose) && light.u.sunRay.value.equals(sun));
+        assert.ok(horizon.visible && world.index.get('horizon')===horizon);
+        const {start,count}=horizon.geometry.drawRange;
+        assert.ok(start>=0 && count>0 && count<.6*horizon.geometry.attributes.position.count,
+            'Only send the sectors facing the campus camera');
+        for(const pass of ['probe','shadow','mirror']){
+            world.layout(camera,night,pass);
+            assert.equal(horizon.visible,false,pass);
+        }
+        world.layout(camera,night);
+        assert.deepEqual(horizon.geometry.drawRange,{start,count});
         assert.equal(light.u.contact.value,maps[before?'grounds':'grounds-'+id]);
         assert.equal(light.halo.geometry.drawRange.count,before?data.lamps.rows+2:data['lamps/'+id].rows);
         assert.equal(world.film,before?project.film:project.study.film);
@@ -1372,7 +1593,8 @@ test('access, raised barriers and plan lighting survive all three exports',()=>{
         const lamps=data['lamps/'+mode];
         assert.equal(lamps.values.filter((t,i)=>i%lamps.width===4&&t===2).length,count);
         let emitters=0,raised=0;
-        for(const mesh of geometry.filter(m=>m.name==='dc-site-'+mode)){
+        const layers=activeLayers(mode,'fins');
+        for(const mesh of geometry.filter(m=>m.name.startsWith('dc-site-') && layers.has(project.study.layers[m.name].mode))){
             const {coords:[,,z],index}=meshData(mesh);
             for(let i=0;i<mesh.faces;i++){
                 const material=project.materials[mesh.palette[i]][0];

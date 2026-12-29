@@ -10,6 +10,22 @@ export const tiles = [
     'brushed_concrete_03','gravel_floor_02','pavement_03','tree_bark_03'
 ];
 const names=kinds.map((name,i)=>'#define '+name.toUpperCase()+'_M '+i).join('\n');
+// The architecture, distant survey and tree crowns use the same two
+// weights for surface colour and atmospheric light. In clear air we can
+// see successive hills, in thick mist the entire horizon fades away.
+export const atmosphereWeights=`
+vec2 airWeights(float range){
+    float air=range*obscurity;
+    float haze=1.;
+    if(range>1000.){
+        float clearAir=1.-smoothstep(.00038,.0011,obscurity);
+        air-=.000242*(range-1000.)*clearAir;
+        haze-=.13*smoothstep(1300.,6200.,range)*clearAir;
+    }
+    float visibility=exp(-air*(.56+min(1.,air)));
+    return vec2(visibility,haze*(1.-visibility));
+}
+`;
 const common=`
 uniform sampler2D skyPlate;
 uniform vec3 sunRay;
@@ -33,6 +49,11 @@ uniform vec2 wind;
 uniform float phase;
 
 float sat(float v) {return clamp(v,0.0,1.0);}
+${atmosphereWeights}
+vec3 aerialPerspective(vec3 lit,float range){
+    vec2 weights=airWeights(range);
+    return lit*weights.x+mistColour*weights.y;
+}
 float noiseHash(vec2 p){
     vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
     p3+=dot(p3,p3.yzx+33.33);
@@ -457,13 +478,51 @@ void main(){
             lit=mix(lit*(1.-.336*wet),env,gloss);
         }
     }
-    float distanceAir=range*obscurity;
-    float mist=1.-exp(-distanceAir*(.56+sat(distanceAir)));
     float alpha=1.;
     if(kind==SPRAY_M){
         vec2 offset=abs(2.*detail.yz-1.);
         alpha=.73*(1.-smoothstep(.21,1.,offset.y))*(1.-smoothstep(.66,1.,offset.x));
     }
-    gl_FragColor=vec4(displayColour(mix(lit,mistColour,mist)),alpha);
+    gl_FragColor=vec4(displayColour(aerialPerspective(lit,range)),alpha);
+}
+`;
+
+// The distant survey and its oblique canopy/roof sections share one
+// unshadowed draw. Centroid UVs keep subpixel edges within their own
+// strip on multisampled displays, avoiding stray lines in the sky.
+export const horizonVertex=`
+attribute vec4 stamp;
+centroid varying vec2 mapUV;
+varying float section;
+varying vec3 point;
+void main(){
+    section=step(.001,stamp.z+stamp.w);
+    vec2 grid=position.xy/16000.+.5;
+    mapUV=mix((grid-vec2(0.,1.))*(1536./2040.)+vec2(0.,1.),stamp.zw,section);
+    vec4 p=modelMatrix*vec4(position,1.);
+    point=p.xyz;
+    gl_Position=projectionMatrix*viewMatrix*p;
+}
+`;
+export const horizonFragment=common+`
+uniform sampler2D district;
+centroid varying vec2 mapUV;
+varying float section;
+varying vec3 point;
+void main(){
+    vec4 tex=texture(district,mapUV);
+    // Each 16-pixel profile has one clear row above the highest return.
+    // Reject that row and require majority coverage so a neighbouring
+    // roof in a lower mip level cannot draw a line through the sky.
+    float row=fract((1.-mapUV.y)*(2040./16.));
+    if(section>.5 && (row<.085 || tex.a<.55))discard;
+    float coverage=section>.5?smoothstep(.35,.76,tex.a):1.;
+    vec3 base=tex.rgb*tex.rgb;
+    float crown=smoothstep(.018,.15,tex.g-tex.r);
+    base=mix(base,vec3(.34,.131,.035),autumn*crown*.87);
+    base=mix(base,vec3(.131,.105,.069),crown*(1.-leaf)*.85);
+    base=mix(base,vec3(.84,.89,.98),snow*mix(.84,.18,section));
+    vec3 lit=base*(vault+sunTint*sunPower*max(.0,sunRay.y))*mix(1.,.88,section);
+    gl_FragColor=vec4(displayColour(aerialPerspective(lit,distance(cameraPosition,point))),coverage);
 }
 `;

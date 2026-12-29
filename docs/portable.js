@@ -9,7 +9,7 @@ const shadowSize=1536, capacity=1200000;
 const frame=(exe,location,array)=>new Float32Array(exe.memory.buffer,location,array.length).set(array);
 
 export async function software(canvas){
-    const r=await fetch(asset('./portable.wasm?v=9'));
+    const r=await fetch(asset('./portable.wasm?v=10'));
     if(!r.ok)throw Error('Software graphics unavailable');
     const {instance}=await WebAssembly.instantiate(await r.arrayBuffer());
     return new Portable(canvas,instance.exports);
@@ -62,7 +62,7 @@ class Portable {
         const c=src.getContext('2d',{willReadFrequently:true});
         const images=[
             ['woodland',1024,512],['leaf',512,512],['sky',1536,1152],['surfaces',768,768],['grounds',1024,1024],
-            ['ice',1536,384]
+            ['ice',1536,384],['horizon',1020,1020]
         ].map(([key,w,h])=>{
             src.width=w;src.height=h;
             c.drawImage(maps[key].image,0,0,w,h);
@@ -118,7 +118,8 @@ class Portable {
         const draw=mesh=>{
             const g=mesh.geometry;
             const a=g.attributes;
-            const count=Math.min(g.drawRange.count,a.position.count);
+            const start=g.drawRange.start;
+            const count=Math.min(g.drawRange.count,a.position.count-start);
             if(!count)return;
             let record=this.cache.get(a.position);
             if(!record){
@@ -128,9 +129,11 @@ class Portable {
             frame(gl,this.model,mesh.matrixWorld.elements);
             const repeated=!!mesh.instanceMatrix,n=repeated?mesh.count:1;
             if(repeated)frame(gl,this.placements,mesh.instanceMatrix.array.subarray(0,n*16));
-            const actor=mesh.material===this.light.crown?1:mesh.material===this.light.plant?2:0;
+            const actor=mesh.material===this.light.crown?1:mesh.material===this.light.plant?2:
+                mesh.material===this.light.horizon?3:0;
             const office=mesh.material.userData.office||0;
-            gl.draw(count,...record,this.model,repeated?this.placements:0,n,actor|(office<<8));
+            gl.draw(count,record[0]+12*start,record[1]+4*start,this.model,
+                repeated?this.placements:0,n,actor|(office<<8));
             triangles+=n*count;
             calls++;
         };

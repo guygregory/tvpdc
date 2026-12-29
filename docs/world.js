@@ -6,6 +6,34 @@ import { aerialShot, filmFrame, filmShot, toWeb } from './motion.js';
 import { Fountain } from './fountain.js';
 import { asset, packaged, unpack } from './resources.js';
 import { activeLayers, clearances, eyeFloor } from './scenarios.js';
+
+// In the export consecutive triangles follow the horizon by bearing.
+// Submit a single span covering all visible sectors, including both ends
+// if the view straddles the sorting seam. The boxes use WebGL axes.
+const sectorSize=96*3;
+function webBounds({min:a,max:b}){
+    return new T.Box3(new T.Vector3(a.x,a.z,-b.y),new T.Vector3(b.x,b.z,-a.y));
+}
+function sectors(g){
+    const boxes=[];
+    const positions=g.attributes.position.array;
+    for(let i=0;i<positions.length;i+=sectorSize*3){
+        const box=new T.Box3().setFromArray(positions.subarray(i,i+sectorSize*3));
+        boxes.push(webBounds(box));
+    }
+    return boxes;
+}
+function skyline(mesh,boxes,field){
+    let first=0,last=boxes.length-1;
+    while(first<=last && !field.intersectsBox(boxes[first]))first++;
+    if(first>last)return false;
+    while(last>first && !field.intersectsBox(boxes[last]))last--;
+    const g=mesh.geometry;
+    const end=Math.min(g.attributes.position.count,(last+1)*sectorSize);
+    g.setDrawRange(first*sectorSize,end-first*sectorSize);
+    return true;
+}
+
 const vehicle=/^(Hatch|Estate|Saloon)-/;
 const spray=/^(Crown|Ripples|Falling spray)/;
 const geometry=data=>{
@@ -75,7 +103,7 @@ function shotDetail(cuts,shot){
 }
 export function download(name,callback) {
     return new Promise((resolve,reject)=>{
-        const worker=new Worker(asset('./decode.js?v=13'));
+        const worker=new Worker(asset('./decode.js?v=14'));
         const done=()=>{worker.terminate();clearTimeout(timer);};
         const timer=setTimeout(()=>{done();reject(new Error('Model download timed out'));},55000);
         worker.onerror=e=>{done();reject(new Error(e.message||'Model decoder failed'));};
@@ -149,10 +177,17 @@ export class World {
             if(poses.has(name)){this.library.set(name,name.startsWith('far-')?crown(this.plan,name):g);continue;}
             const kind=name.replace(/^dc-kept-/,'');
             const layer=plan.study?.layers[name]?.mode??(original.has(name)?'existing':'shared');
-            const material=spray.test(name)?light.spray:['terrain','valley'].includes(kind)||name.startsWith('dc-ground-')?light.earth:
-                light.offices.get(name)??light.normal;
+            const ground=['terrain','valley'].includes(kind)||name.startsWith('dc-ground-');
+            const material=name==='horizon'?light.horizon:spray.test(name)?light.spray:
+                ground?light.earth:light.offices.get(name)??light.normal;
             // Use the botanical shader for the aerial grove's cutout leaves.
             const mesh=name==='filmGrove'?new T.InstancedMesh(g,light.plant,1):new T.Mesh(g,material);
+            // Behind the architecture, just before the sky. No shadows,
+            // light probes or repeated sections for different layouts.
+            if(name==='horizon'){
+                mesh.renderOrder=4;
+                this.sectors=sectors(g);
+            }
             this.root.add(mesh);
             mesh.name=name+(part.tile?' '+part.tile:'');
             this.index.set(mesh.name,mesh);
@@ -176,7 +211,12 @@ export class World {
             } else {
                 const s=g.boundingSphere;
                 const sphere=new T.Sphere(new T.Vector3(s.center.x,s.center.z,-s.center.y),s.radius);
-                this.terrain.push({name:kind,mesh,sphere,layer,office:kind.startsWith('office'),
+                // A sphere around a flat road tile or district can reach
+                // far above its roofs. Use the actual extents of each
+                // static mesh before sending it to either renderer.
+                g.computeBoundingBox();
+                const bounds=webBounds(g.boundingBox);
+                this.terrain.push({name:kind,mesh,sphere,bounds,layer,office:kind.startsWith('office'),
                     study:kind.startsWith('dc-')});
                 mesh.frustumCulled=false;
                 mesh.matrixAutoUpdate=false;
@@ -324,8 +364,12 @@ export class World {
             const {sphere,name,mesh,office}=obj;
             mesh.visible=false;
             if(!this.layers.has(obj.layer))continue;
+            if(name==='horizon'){
+                mesh.visible=main && skyline(mesh,this.sectors,field);
+                continue;
+            }
             if(bank && name!=='terrain' && name!=='trees' && name!=='lake')continue;
-            if(!probe && !field.intersectsSphere(sphere))continue;
+            if(!probe && (!field.intersectsSphere(sphere) || !field.intersectsBox(obj.bounds)))continue;
             const dst=eye.distanceTo(sphere.center);
             const margin=Math.max(0,dst-sphere.radius);
             if(depth && (['city','valley','terrain'].includes(name) || margin>324))continue;

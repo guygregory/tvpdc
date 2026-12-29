@@ -28,7 +28,7 @@ def mesh_data(ob,block):
     ix=array(m.loop_triangles,'vertices',(len(m.loop_triangles),3),np.int32)
     poly=array(m.loop_triangles,'polygon_index',len(m.loop_triangles),np.int32)
     mat=array(m.polygons,'material_index',len(m.polygons),np.int32)
-    pal=np.array([codes['Signal red' if ma.name.startswith('Gate LED') else ma.name] for ma in m.materials],np.uint8)
+    pal=np.array([codes['Signal red' if ma.name.startswith('Gate LED') else ma.get('web_finish',ma.name)] for ma in m.materials],np.uint8)
     material=pal[mat[poly]]
     uv=None
     if m.uv_layers:

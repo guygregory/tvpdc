@@ -4,12 +4,13 @@
 async () => {
     const {Scene,WebGLRenderer}=await import('./vendor/engine.js');
     const {Navigation}=await import('./navigation.js');
+    const {World,download}=await import('./world.js');
     const {Lighting,loadMaps}=await import('./lighting.js');
     const {atmosphere}=await import('./weather.js');
     const {manifest}=await import('./scene.js');
     const noop=()=>{};
-    const [plan,maps]=await Promise.all([manifest(),loadMaps(noop)]);
-    const r=new WebGLRenderer(),gl=r.getContext(),scene=new Scene();
+    const [plan,maps,district]=await Promise.all([manifest(),loadMaps(noop),download('reading',noop)]);
+    const r=new WebGLRenderer({antialias:true}),gl=r.getContext(),scene=new Scene();
     const light=new Lighting(r,plan,maps,1);
     scene.add(light.sky);
     light.set(atmosphere('day'));
@@ -36,6 +37,37 @@ async () => {
             for(let c=k;c<k+3;c++)peak=Math.max(peak,Math.abs(a[c]-b[c-4]));
         }
     }
+
+    // Isolate the skyline over the lake. On multisampled displays a
+    // neighbour in the texture atlas used to draw long lines in the sky.
+    const landscape=new World([[district.find(d=>d.name==='horizon'),
+        {name:'lamps',rows:0,values:[]}]],plan,light,1);
+    scene.remove(light.sky);
+    scene.add(landscape.root);
+    r.setClearColor(0xff00ff);
+    r.setScissorTest(false);
+    const width=1470,height=930,strip=140;
+    nav.resize(width,height);
+    const eye=plan.study.views[0][2][0],a=142*Math.PI/180;
+    nav.place([eye,[eye[0]+1000*Math.sin(a),eye[1]+1000*Math.cos(a),eye[2]],29.5]);
+    nav.camera.setViewOffset(width,height,0,height/2-40,width,strip);
+    r.setSize(width,strip,false);
+    r.render(scene,nav.camera);
+    const pixels=new Uint8Array(width*strip*4);
+    gl.readPixels(0,0,width,strip,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    let gaps=0,coverage=0;
+    for(let x=0;x<width;x++){
+        let visible=false,blank=0;
+        for(let y=strip-1;y>=0;y--){
+            if(pixels[(width*y+x)*4+1]>0){
+                visible=true;
+                gaps+=blank;
+                blank=0;
+            }else if(visible)blank++;
+        }
+        if(visible)coverage++;
+    }
+    if(coverage<width*.99 || gaps>width*.03)throw Error('Skyline columns '+coverage+', internal gaps '+gaps);
     nav.controls.dispose();
     r.dispose();
     r.forceContextLoss();

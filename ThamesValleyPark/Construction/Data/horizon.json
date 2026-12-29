@@ -1,0 +1,146 @@
+{
+  "berkshire.osm.pbf": {
+    "sha256": "2e85d322128e4cbbd8489aaf04209334ad3adb3d59d726f0337d8a34db1889dc",
+    "source": "https://download.geofabrik.de/europe/united-kingdom/england/berkshire-latest.osm.pbf"
+  },
+  "dtm-466700-166200-4.tif": {
+    "sha256": "47d52d8e2aaa7560f9bb2e8898e9de02425b9e307b0ed3c320f9109429e24cff",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(466700,470700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-466700-170200-4.tif": {
+    "sha256": "84daf174bc1f37343537efd956438a7a15b2249c7522029184252424b0ea10c0",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(466700,470700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-466700-174200-4.tif": {
+    "sha256": "05a30b59cd54220f3c30ea2062f99b91abb2910470b4bfe68c44f4cb5346f2a5",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(466700,470700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-466700-178200-4.tif": {
+    "sha256": "09f76db089b2f09abfc37596fbea5744b720e8603e0f34efcc7d45f39336d1ed",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(466700,470700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-470700-166200-4.tif": {
+    "sha256": "2c4c05cdd39bd5252852749c556fdec5cf7a150aa50af04ba13690412f56c514",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(470700,474700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-470700-170200-4.tif": {
+    "sha256": "38c4f2dd3b8024cd85562b5ef41e691b96c44ff75ea42382e647a43a604b9e43",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(470700,474700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-470700-174200-4.tif": {
+    "sha256": "6a65aa475b63779813ad7d293c8b0fc4063906c6a8329aec2189e4077b60f978",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(470700,474700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-470700-178200-4.tif": {
+    "sha256": "aa4e5aae1a8af356c5fbb96a843d031814d8dedae68b305b5f1981b2b8dca836",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(470700,474700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-474700-166200-4.tif": {
+    "sha256": "85c60305a81df08d209ac35137969e54d007ca76cfdbcbdc3c7d5324e84e5b83",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(474700,478700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-474700-170200-4.tif": {
+    "sha256": "58ece1c38af899c39f42516e10cc28a81ce41c2bcee2c1a61b850af90591291e",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(474700,478700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-474700-174200-4.tif": {
+    "sha256": "f93828ba62d11ccdaebfca79281604a4841ed3ce53c8268611d9d9ccba07786f",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(474700,478700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-474700-178200-4.tif": {
+    "sha256": "fe9ab086f126497f71adc897371c058d4a073f1ec71849a3c36e0ae66da43dfa",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(474700,478700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-478700-166200-4.tif": {
+    "sha256": "651313e131ce706382e5ffe4c93480e60ac9a1cdb22db5189c0e46ed60f9ee6c",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(478700,482700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-478700-170200-4.tif": {
+    "sha256": "1ebb82710d12f1601c8d53ea4d2ec92e177cdf64d4a5ea70acf9ae89e43c4efe",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(478700,482700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-478700-174200-4.tif": {
+    "sha256": "40a3349af254c48dd4bd073abee3989e79ea4bb7febfdc3bae815020db52cfe0",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(478700,482700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm-478700-178200-4.tif": {
+    "sha256": "a75f47eccdaf46983d29a4ba09b2f096c3eebc0eb2da208b9283b3b00643fdf7",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m&subset=E(478700,482700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.25"
+  },
+  "dtm.xml": {
+    "sha256": "2d35eee9aec93d4452dfb8b37b7639bf3cd2bae3eb45d4fbfe62ebc391a44db1",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs?request=GetCapabilities&service=WCS&version=2.0.1"
+  },
+  "first-466700-166200-2.tif": {
+    "sha256": "88e55e21074d7f8ca488ffb5f7d5d70f93045b2837acba5632f7b509fd3b7fc6",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(466700,470700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-466700-170200-2.tif": {
+    "sha256": "2726764a4e6d73f310d924213768b7f04629dacb93647db947d9bb98729b0269",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(466700,470700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-466700-174200-2.tif": {
+    "sha256": "a3250eb9515712100c42b7741ec4cf1251b7911b8a542c2d4a592f32560f77ca",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(466700,470700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-466700-178200-2.tif": {
+    "sha256": "0c2158c55e4f89e696eccb7ba7d83a558e79f3072b86a4205f239012ee707cba",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(466700,470700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-470700-166200-2.tif": {
+    "sha256": "e57a1c48b7aaba4725370eb192f1f45ea64fb386a55aee6f3bcf77e107a567bb",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(470700,474700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-470700-170200-2.tif": {
+    "sha256": "388ccb6da9b62b78ad61ecab19f31598755f58caa622165d01aaa16ef303a273",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(470700,474700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-470700-174200-2.tif": {
+    "sha256": "2b2233fffc4c4d0dfc5c2b3e74525d7d5acf1a4502ec982b166eeb783ee1b398",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(470700,474700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-470700-178200-2.tif": {
+    "sha256": "76a8ef376132dd075f3fe6c29af4f39226659d879ab073b51e2fd27184996f99",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(470700,474700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-474700-166200-2.tif": {
+    "sha256": "b9995ec6e30139477c38ce8813075468fdae64e1f727c66f8ddf5e4554c4351b",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(474700,478700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-474700-170200-2.tif": {
+    "sha256": "8c508acba904b0a57f6736e5107327e9d53200b41e993f1f616f07ce92f3310e",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(474700,478700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-474700-174200-2.tif": {
+    "sha256": "e0362d503a95020917d2899b450d1f81bdbe7233fcb54ddd090a2a5c8c7d5595",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(474700,478700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-474700-178200-2.tif": {
+    "sha256": "29e9a2138bca5ffc38e2866062950c13f4f3047ea2e6597fbe07612b9f6c485e",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(474700,478700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-478700-166200-2.tif": {
+    "sha256": "c5b1073f0deb1b3cf44af1ab90c02c770004bb2077d8a6b697889940f9b53380",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(478700,482700)&subset=N(166200,170200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-478700-170200-2.tif": {
+    "sha256": "f060078a12bbd54ec76fceb75a4ec2e77c920c7538df564d301609e8134dbe15",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(478700,482700)&subset=N(170200,174200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-478700-174200-2.tif": {
+    "sha256": "baa248b168ec89370b156cd94e5d49ac07993cb18dc957a0bedb6d90db1ba5be",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(478700,482700)&subset=N(174200,178200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first-478700-178200-2.tif": {
+    "sha256": "4fdb4a5ef2d546b44582fa9418344b8dbbfd141477634575082f74921af9cb33",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb__Lidar_Composite_Elevation_FZ_DSM_1m&subset=E(478700,482700)&subset=N(178200,182200)&format=image/tiff&scalefactor=0.5"
+  },
+  "first.xml": {
+    "sha256": "96d642a436c91fedcfbf9648096ad3d31da467ff9d4a5a612188684023012d39",
+    "source": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-surface-model-first-return-dsm-1m/wcs?request=GetCapabilities&service=WCS&version=2.0.1"
+  },
+  "oxfordshire.osm.pbf": {
+    "sha256": "09b6d5196850b9215a1de88957559d656af18df5f97f0bcbe516994d4d72a6c2",
+    "source": "https://download.geofabrik.de/europe/united-kingdom/england/oxfordshire-latest.osm.pbf"
+  }
+}

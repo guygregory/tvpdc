@@ -3,13 +3,15 @@
 Run with the construction environment after read_blend.py. No source
 assets, PDFs or model files are changed. See README.md for the two stages.
 """
+import json
 from shapely import Point
 
-from design import (G, S, PLAN, TOP, SHARED, OPTIONS, FLOOR, SHEETS, Stage, STUDY,
+from design import (G, S, PLAN, TOP, SHARED, OPTIONS, FLOOR, SHEETS, Stage, STUDY, EXPORT,
                     polys, projected)
 from centre import build_centre, PLANT, OFFICE, ROTOR, RPM
 from utilities import build_utilities, slab, FLUES
 from siteworks import build_site
+from undercrofts import build_access
 from study_views import BOOKMARKS, TOUR
 
 def shells(option):
@@ -34,6 +36,8 @@ def shells(option):
 
 def main():
     STUDY.mkdir(parents=True,exist_ok=True)
+    if 'study' in json.loads((EXPORT/'catalogue.json').read_text()):
+        raise ValueError('Read .work/proposal/existing.blend first. The current export already includes the study.')
     # Independent site and floor sheets have slightly different outlines.
     # The following tolerances check this particular registered drawing set.
     # They do not imply that the underlying survey is accurate to that scale.
@@ -52,7 +56,9 @@ def main():
     build_centre(stage)
     build_utilities(stage)
     counts=build_site(stage)
+    links=build_access()
     stage.save(dict(views=BOOKMARKS,film=TOUR,obstacles={o:shells(o) for o in OPTIONS},
+                    existingLinks=links,
                     rotor=dict(prototype=ROTOR,rpm=RPM),
                     levels=dict(main=G,sub=S,tops=TOP),counts=counts,
                     roofArea=round(PLANT.area,2),

@@ -60,8 +60,12 @@ def fields(mode,study,poses,source):
         fill(solid,zone['xy'],.51 if zone['id']=='sub' and mode!='parameters' else .96)
     for x,y,a in APPROACH_LIGHTS:glow(lights,x,y,a,1)
     for x,y,_,a,_ in luminaires(source,mode):glow(lights,x,y,a,0)
+    # Shared parking and planting cast the same contact shadows in both
+    # illustrations. The envelope scene only has retained surroundings.
+    layers=('dc:proposed:','dc:'+mode+':')
+    if mode!='parameters':layers+=('dc:illustration:',)
     for name in poses.files:
-        if not name.startswith(('dc:proposed:','dc:'+mode+':')):continue
+        if not name.startswith(layers):continue
         key=name.split(':')[-1]
         for x,y,_,_,_,a,sx,sy,sz in poses[name]:
             if key.startswith('street'):

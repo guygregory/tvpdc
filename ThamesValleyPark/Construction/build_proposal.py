@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 
 import bpy
+import bmesh
 import numpy as np
 from mathutils import Vector
 
@@ -43,6 +44,13 @@ uses Synergy in Motion. The cooling bank impellers turn at an illustrative
 120 rpm using scene time. Their geometry is shared across 288 placements.
 Groups are shared between scenes. The layer and source drawing appear
 in each group's custom properties. Duplicate before making a local change.
+11 · Shared site works and planting holds the IP-0001 landscape for both
+illustrations. Only the eastern turning area has alternative trees.
+20 | Thames floodplain / Horizon contains surveyed relief and simplified
+roof and canopy profiles, shared by all scenes for distant views.
+12 | Approaches and links is exclusive to the existing campus. The two
+links meet the rear paving. The B1, B2 and B4 approach grades and closed
+shutters are illustrative, based on mapped roads and a rear photograph.
 
 Grid north is +Y. Metres. OSGB36, origin E 474700 N 174200, Z 42 m ODN.
 The platform elevations are 42.50 and 45.00 m ODN. Heights include plant.
@@ -130,6 +138,16 @@ def drive_rotors(tree,rpm):
     tree.links.new(spin.outputs[0],rotation)
 
 
+def campus_importer(before,add):
+    def material(name):
+        return bpy.data.materials.get(name) or generate(name)
+    importer=Assembler(FOLDER,add,material,validate=True)
+    for obj in before.objects:
+        if 'prototype' in obj:importer.prototypes[obj['prototype']]=obj
+        if 'instancer' in obj:
+            importer.groups[obj['instancer']]=next(m.node_group for m in obj.modifiers if m.type=='NODES')
+    return importer
+
 def build_layers(before,meta):
     collections={}
     def collection(path):
@@ -145,13 +163,7 @@ def build_layers(before,meta):
             source.objects.link(obj)
         else:collection(path).objects.link(obj)
         return obj
-    def material(name):
-        return bpy.data.materials.get(name) or generate(name)
-    importer=Assembler(FOLDER,add,material,validate=True)
-    for obj in before.objects:
-        if 'prototype' in obj:importer.prototypes[obj['prototype']]=obj
-        if 'instancer' in obj:
-            importer.groups[obj['instancer']]=next(m.node_group for m in obj.modifiers if m.type=='NODES')
+    importer=campus_importer(before,add)
     result={}
     for tag,settings in meta['layers'].items():
         pack=json.loads((FOLDER/tag/'index.json').read_text())
@@ -171,6 +183,131 @@ def build_layers(before,meta):
     rotor=meta['rotor']
     drive_rotors(importer.groups[rotor['prototype']],rotor['rpm'])
     return result
+
+def campus_access(before):
+    """Cut the original triangles in place in the existing scene only.
+
+    The retained proposal grounds have already been built independently
+    from the unmodified source. Check the face order before applying a cut.
+    """
+    tag='campus-access'
+    cut=np.load(FOLDER/tag/'cut.npz')
+    remove,centres=cut['remove'],cut['centres']
+    def key(x,y):return round(float(x),3),round(float(y),3)
+    shifts={key(x,y):z for x,y,z in cut['anchors']}
+    found=set()
+    offset=count=bridges=0
+    for ob in list(before.objects):
+        section=ob.get('section','')
+        if section.startswith('Linkways / Bridge'):
+            mesh=ob.data
+            bpy.data.objects.remove(ob,do_unlink=True)
+            bpy.data.meshes.remove(mesh)
+            bridges+=1
+            continue
+        if ob.get('instancer','').startswith(('canopy-','street')):
+            for v in ob.data.vertices:
+                k=key(v.co.x,v.co.y)
+                if k in shifts:
+                    v.co.z+=shifts[k]
+                    found.add(k)
+            ob.data.update()
+            continue
+        if ob.get('pack')=='terrain':
+            n=len(ob.data.polygons)
+            assert n==len(ob.data.loop_triangles)
+            indices=np.flatnonzero(remove[offset:offset+n])
+            offset+=n
+            if not len(indices):continue
+            bm=bmesh.new()
+            bm.from_mesh(ob.data)
+            bm.faces.ensure_lookup_table()
+            faces=[bm.faces[int(i)] for i in indices]
+            xyz=[list(ob.matrix_basis @ face.calc_center_median()) for face in faces]
+            assert np.allclose(xyz,centres[count:count+len(faces)],atol=.0001,rtol=0)
+            count+=len(faces)
+            bmesh.ops.delete(bm,geom=faces,context='FACES')
+        elif section=='Roads / Precast kerbs':
+            # Each separately cast unit in civil.py has eight vertices.
+            xyz=np.empty((len(ob.data.vertices),3),'f')
+            ob.data.vertices.foreach_get('co',xyz.ravel())
+            x,y,_=(xyz.reshape(-1,8,3).mean(axis=1)+np.array(ob.location)).T
+            discard=np.zeros(len(x),bool)
+            for fx,fy,c,s,left,back,right,front in cut['kerbs']:
+                u=c*(x-fx)+s*(y-fy)
+                v=c*(y-fy)-s*(x-fx)
+                discard|=(u>left)&(u<right)&(v>back)&(v<front)
+            bm=bmesh.new()
+            bm.from_mesh(ob.data)
+            bm.verts.ensure_lookup_table()
+            verts=[bm.verts[int(i)] for i in np.flatnonzero(discard.repeat(8))]
+            bmesh.ops.delete(bm,geom=verts,context='VERTS')
+        else:continue
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.update()
+    assert offset==len(remove) and count==len(centres) and bridges==3
+    assert found==shifts.keys(),shifts.keys()-found
+
+    root=folder('12 | Approaches and links',before.collection,colour=5)
+    groups={}
+    def add(name,data,path):
+        if path not in groups:groups[path]=folder(path.split(' / ')[-1],root)
+        obj=bpy.data.objects.new(name,data)
+        groups[path].objects.link(obj)
+        return obj
+    importer=campus_importer(before,add)
+    pack=json.loads((FOLDER/tag/'index.json').read_text())
+    pack['tag']=tag
+    for entry in pack['meshes']:
+        obj=importer.geometry(pack,entry)
+        obj['pack']='terrain' if entry['name'].startswith('Ground /') else 'court'
+    for entry in pack['instances']:importer.placements(pack,entry)
+    for obj in root.all_objects:
+        if 'instancer' in obj:obj['pack']='trees'
+        obj['Existing access']=True
+        obj['Source']='Mapped campus roads and rear photograph. Grades and finishes illustrative.'
+
+
+def horizon(before):
+    """Replace the old unmeasured backdrop in the common floodplain collection."""
+    old,=[ob for ob in before.objects if ob.get('section')=='Horizon / Folds of the valley']
+    group,=old.users_collection
+    original=old.data
+    bpy.data.objects.remove(old,do_unlink=True)
+    bpy.data.meshes.remove(original)
+    image=bpy.data.images.load(str(HERE/'Data/horizon.webp'))
+    finish=bpy.data.materials.new('Reading · Distant landscape')
+    finish['web_finish']='Distant green'
+    finish.use_nodes=True
+    nodes=finish.node_tree.nodes
+    shader=nodes.get('Principled BSDF')
+    shader.inputs['Roughness'].default_value=.98
+    paint=nodes.new('ShaderNodeTexImage')
+    paint.image=image
+    paint.location=(-580,220)
+    for src,dest in (('Color','Base Color'),('Alpha','Alpha')):
+        finish.node_tree.links.new(paint.outputs[src],shader.inputs[dest])
+
+    data=np.load(HERE/'Data/horizon.npz')
+    verts,uv,faces=data['vertices'],data['uv'],data['faces']
+    ground=int(data['ground'])
+    for detail,(title,tris) in enumerate((('Surveyed relief',faces[:ground]),
+                                          ('Distant tree and roof profiles',faces[ground:]))):
+        selected,indices=np.unique(tris,return_inverse=True)
+        mesh=bpy.data.meshes.new(title)
+        mesh.from_pydata(verts[selected].tolist(),[],indices.reshape(-1,3).tolist())
+        mesh.uv_layers.new().uv.foreach_set('vector',uv[tris].ravel())
+        mesh.materials.append(finish)
+        mesh.update()
+        obj=bpy.data.objects.new(title,mesh)
+        obj['pack']='horizon'
+        obj['detail']=detail
+        obj['section']='Horizon / '+title
+        obj['Source']='Environment Agency composite LiDAR, OpenStreetMap contributors. Simplified distant view.'
+        obj.visible_shadow=False
+        group.objects.link(obj)
+
 
 def shared_collections(before,meta):
     groups=[c for c in before.collection.children
@@ -256,7 +393,9 @@ def assemble(target):
     before.frame_set(1)
     meta=json.loads((FOLDER/'study.json').read_text())
     print('Importing proposal packs',flush=True)
+    campus_access(before)
     layers=build_layers(before,meta)
+    horizon(before)
     shared=shared_collections(before,meta)
     gallery,track=cameras()
     scenes=[]
@@ -314,6 +453,14 @@ def check(target):
     bpy.context.window.scene=before
     bpy.context.view_layer.update()
     inspect(before)
+    distance={ob for ob in before.objects if ob.get('pack')=='horizon'}
+    assert len(distance)==2 and all(not ob.visible_shadow for ob in distance)
+    assert all({ob for ob in scene.objects if ob.get('pack')=='horizon'}==distance for scene in bpy.data.scenes)
+    assert not any(ob.get('section')=='Horizon / Folds of the valley' for ob in before.objects)
+    access={ob['section'] for ob in before.objects if ob.get('Existing access')}
+    assert all(f'Undercrofts / B{i} shutter' in access for i in (1,2,4))
+    assert all(f'Linkways / B{i}–B{i+1} retaining face' in access for i in (1,2))
+    assert not any(ob.get('section','').startswith('Linkways / Bridge') for ob in before.objects)
     for name,options in meta['scenes'].items():
         scene=bpy.data.scenes['TVPDC · '+name]
         bpy.context.window.scene=scene
@@ -332,12 +479,16 @@ def check(target):
         expected={f'IP-010{n%3} · Data hall {n+1:02}' for n in range(12)}
         assert rooms==(set() if options[0]=='parameters' else expected)
         present=set();vehicles=0;maxima={}
+        canopies={}
         for obj in scene.objects:
+            assert not obj.get('Existing access')
             assert not any(k in obj for k in ('Drive','Driving','Hub','Indicator'))
             tag=obj.get('pack','')
             if 'prototype' in obj:continue
             if 'linked' in obj or 'instancer' in obj:
                 key=obj.get('linked',obj.get('instancer'))
+                if key.startswith('canopy-') and tag.startswith('dc-site-'):
+                    canopies[tag]=canopies.get(tag,0)+len(obj.data.vertices)
                 if key.startswith(('Estate-','Hatch-','Saloon-')):
                     assert obj.animation_data is None
                     vehicles+=1 if 'linked' in obj else len(obj.data.vertices)
@@ -347,6 +498,9 @@ def check(target):
                 if tag in active:maxima[tag]=max(maxima.get(tag,-100),mesh_max(obj))
             if 'scheme' in obj:present.add(tag)
         assert active==present and vehicles==(131 if options[0]=='parameters' else 150), (present^active,vehicles)
+        if 'dc-site-common' in active:
+            variant=options[0]
+            assert canopies=={'dc-site-common':193,'dc-site-'+variant:7 if variant=='kv33' else 3}
         caps=({'parameters':31} if options[0]=='parameters' else
               {'office':23,'halls':23,'cooling':27.23,'fuel':17,'vessels':10.5,'backup':31,
                'grid-'+options[0]:10.5,options[1]:31})

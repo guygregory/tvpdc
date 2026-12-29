@@ -22,7 +22,8 @@ export function activeLayers(id,facade){
 
 export function clearances(plan,id){
     const old=plan.buildings.map(xy=>({xy,top:22.07}));
-    return id==='existing'?old:[...old.slice(3),...plan.study.obstacles[id]];
+    return id==='existing'?[...old,...(plan.study?.existingLinks??[])]:
+        [...old.slice(3),...plan.study.obstacles[id]];
 }
 
 export function eyeFloor(ground,obstacles,pos,buffer=5) {

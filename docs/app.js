@@ -86,7 +86,7 @@ function buildRail(){
         b.title=text+' ('+(i+1)+')';
         const image=new Image();
         image.alt='';
-        image.src=asset('./assets/'+stillPath(key,layout,facade,true)+'?v=13');
+        image.src=asset('./assets/'+stillPath(key,layout,facade,true)+'?v=14');
         const label=document.createElement('span');
         label.textContent=text;
         b.append(image,label);
@@ -293,7 +293,7 @@ function still(key,slide=null){
     posterState=state;
     const old=slide!==null && layout==='existing';
     const image=old?'film/'+stops[slide][0]+'.webp':stillPath(key,layout,facade);
-    poster.src=asset('./assets/'+image+'?v=13');
+    poster.src=asset('./assets/'+image+'?v=14');
     const entry=[...studyViews,...originalViews].find(([id])=>id===key);
     poster.alt=old?stops[slide][3]:layoutName(layout)+' · '+(entry?.[1]||'Overview');
 }

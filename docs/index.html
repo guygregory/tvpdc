@@ -22,23 +22,25 @@
   <link rel="canonical" href="https://tvpdc.guygregory.com/">
   <meta property="og:type" content="website">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="preload" href="./assets/overview.webp?v=13" as="image" fetchpriority="high">
+  <link rel="preload" href="./assets/overview.webp?v=14" as="image" fetchpriority="high">
   <link rel="preload" href="./map/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css?v=10">
   <!-- Keep both renderers on the same motion and lighting formats. -->
   <script type="importmap">
     {"imports":{
-      "./scene.js":"./scene.js?v=14",
+      "./scene.js":"./scene.js?v=15",
+      "./scenarios.js":"./scenarios.js?v=2",
       "./site-views.js":"./site-views.js?v=2",
-      "./site-map.js":"./site-map.js?v=3",
+      "./site-map.js":"./site-map.js?v=4",
       "./navigation.js":"./navigation.js?v=13",
-      "./world.js":"./world.js?v=19",
+      "./world.js":"./world.js?v=20",
+      "./woodland.js":"./woodland.js?v=2",
       "./weather.js":"./weather.js?v=2",
       "./motion.js":"./motion.js?v=5",
       "./score.js":"./score.js?v=10",
-      "./lighting.js":"./lighting.js?v=13",
-      "./shaders.js":"./shaders.js?v=9",
-      "./portable.js":"./portable.js?v=11"
+      "./lighting.js":"./lighting.js?v=14",
+      "./shaders.js":"./shaders.js?v=10",
+      "./portable.js":"./portable.js?v=12"
     }}
   </script>
   <link rel="modulepreload" href="./vendor/engine.js">
@@ -78,7 +80,7 @@
 </svg>
 <main id="viewer" aria-label="Thames Valley Park Data Centre">
   <canvas id="world" tabindex="-1" aria-label="3D site model. Drag to orbit, scroll to zoom, right drag to pan. Use Home for the lake overview."></canvas>
-  <img id="poster" src="./assets/overview.webp?v=13" fetchpriority="high" alt="Illustrative 33 kV layout across the lake at Thames Valley Park">
+  <img id="poster" src="./assets/overview.webp?v=14" fetchpriority="high" alt="Illustrative 33 kV layout across the lake at Thames Valley Park">
   <div class="edges"></div>
   <header>
     <button id="title" disabled title="Return to the lake overview" aria-label="Thames Valley Park Data Centre, return to the lake overview">
@@ -207,6 +209,8 @@
   <p>The main platform is shown at 42.50 m above Ordnance Datum and the substation platform at 45.00 m. The submitted 30.5 m height for the halls includes roof plant. The flue zone has the same height limit.</p>
   <p>The roof plans differ. The model keeps the rear strip above the electrical area at the lower roof level. Ground levels at the security lodge and pressure station are estimates.</p>
   <p>Architectural drawings set the dimensions. Images from the planning documents and consultation website inform appearance. Glazing, landscaping, open gates, parked cars and equipment are illustrative. The roof fans turn at an assumed 120 rpm.</p>
+  <p>In <strong>Before</strong>, the covered walkways meet the rear paving. The slopes and depths of the undercroft entrances at Buildings 1, 2 and 4 are estimates.</p>
+  <p>Switching power options keeps the 33 kV planting and layout fixed outside the eastern substation and access road. Both views share the same distant landscape. Survey heights and map data guide the simplified roofs, trees and fields.</p>
   <h3>Explore</h3>
   <dl>
     <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
@@ -220,8 +224,8 @@
   <h3>About this study</h3>
   <p>An independent exterior model by <a href="https://github.com/guygregory" target="_blank" rel="noopener noreferrer">Guy Gregory</a>, made in Blender and Three.js. This unofficial study is unaffiliated with the applicant, site occupiers and planning authority.</p>
   <p>The proposal tour uses <a href="./assets/thames-valley-blueprint.mp3" target="_blank" rel="noopener noreferrer"><em>Thames Valley Blueprint</em></a>. The existing campus tour uses <a href="./assets/synergy-in-motion-003352.mp3" target="_blank" rel="noopener noreferrer"><em>Synergy in Motion</em></a>.</p>
-  <p class="fine">Contains Environment Agency information under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>. Skies and surface textures from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a>.</p>
+  <p class="fine">Contains Environment Agency information © Environment Agency and/or database right under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>. Skies and surface textures from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a>.</p>
 </dialog>
-<script type="module" src="./app.js?v=20"></script>
+<script type="module" src="./app.js?v=21"></script>
 </body>
 </html>

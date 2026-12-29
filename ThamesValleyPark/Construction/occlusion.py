@@ -68,7 +68,9 @@ def bake(names):
     layers=meta['layers']
     def mode(label):return [k for k,v in layers.items() if v['mode']==label]
     retained=mode('proposed')
-    common=mode('illustration')
+    # The shared parking pack uses the same ground contact fields as the
+    # rest of the site works. Keep it out of the architectural AO pass.
+    common=[k for k in mode('illustration') if not k.startswith('dc-site-')]
     groups=[(retained[1:],retained+['office4','office5','neighbours']),
             (common,common+['dc-ground-kv33'])]
     for facade in ('fins','louvres'):

@@ -1,3 +1,5 @@
+import { atmosphereWeights } from './shaders.js';
+
 // Branch cards and the projected crowns use a compact program of their
 // own. No need to run the architectural glass and road optics per leaf.
 export const woodVertex=`
@@ -13,6 +15,7 @@ varying vec3 wood;
 varying vec3 shadeUV;
 varying vec2 distanceFog;
 varying float kind;
+${atmosphereWeights}
 void main(){
     vec3 pos=position;
     int key=int(stamp.x*255.+.5);
@@ -48,9 +51,7 @@ void main(){
     #endif
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     #ifndef DEPTH_PASS
-        float d=length(cameraPosition-p);
-        float fog=obscurity*d;
-        distanceFog=vec2(d,1.-exp(-fog*(.56+min(1.,fog))));
+        distanceFog=airWeights(length(cameraPosition-p));
         float tint=id*.75+.25*fract(float(key)*.381);
         vec3 direct=sunTint*sunPower*(.38+.48*max(.0,sunRay.y));
         vec3 base=paint.rgb*paint.rgb;
@@ -110,7 +111,7 @@ void main(){
             float visible=step(shadeUV.z-bias,texture2D(shade,shadeUV.xy).r);
             lit*=1.-.402*sunPower*(1.-visible);
         }
-        gl_FragColor=vec4(sqrt(max(vec3(0.),mix(lit,mistColour,distanceFog.y))),1.);
+        gl_FragColor=vec4(sqrt(max(vec3(0.),lit*distanceFog.x+mistColour*distanceFog.y)),1.);
     #endif
 }
 `;

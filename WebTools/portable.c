@@ -29,7 +29,7 @@ enum {
     SOLID,GLASS,SOLAR,CLEAR,SPANDREL,ROAD,SOIL,GRASS,SHRUB,BARK,WATER,SPRAY,SIGN,OFFICE,LAMP,
     CAR_GLASS,TAIL,HEAD,PAINT,LEAF,COPSE,BLOOM,TOWN,ROOF,LAND,DISTRICT,STATUS
 };
-enum {NORMAL,TREE,BRANCH};
+enum {NORMAL,TREE,BRANCH,HORIZON,PROFILE};
 #define API __attribute__((visibility("default")))
 #define F(x) __builtin_fabsf(x)
 #define ROOT(x) __builtin_sqrtf(x)
@@ -82,7 +82,7 @@ static inline float random(int x,int y) {
 static State *s;
 static Paint *paints;
 static Pixel *samples;
-static u32 *image,*maps[6];
+static u32 *image,*maps[7];
 static float *sunmap;
 static int W,H,shadow,shadows;
 static Pixel *steady;
@@ -171,6 +171,17 @@ static void raster(Point a,Point b,Point c,u32 tag,u32 normal,int leaf) {
             }
         } else if(!leaf){
             for(int x=x0;x<x1;x++,i++)sunmap[i]=MAX(sunmap[i],start+zx*(x-a.x));
+        } else if(leaf==PROFILE){
+            // Preserve the sampled colour in the normal slot. Only opaque
+            // portions of each distant section contribute to depth.
+            float u=a.u+uy*dy,v=a.v+vy*dy;
+            for(int x=x0;x<x1;x++,i++){
+                float dx=x-a.x,z=start+zx*dx;
+                if(z<samples[i].z)continue;
+                int ix=(int)MIN(1019.f,MAX(0.f,u+dx*ux)),iy=(int)MIN(1019.f,MAX(0.f,v+dx*vx));
+                u32 texel=maps[6][iy*1020+ix];
+                if((texel>>24)>=100)samples[i]=(Pixel){z,texel,tag};
+            }
         } else {
             float u=a.u+uy*dy,v=a.v+vy*dy;
             for(int x=x0;x<x1;x++,i++){
@@ -258,6 +269,11 @@ API void draw(int count,const V *xyz,const u32 *stamp,const M *model,const M *po
             int leaf=actor==BRANCH && (stamp[i]>>16)!=0;
             u32 exposure=(((stamp[i]>>8)&255)+((stamp[i+1]>>8)&255)+((stamp[i+2]>>8)&255)+1)/3;
             u32 tag=(stamp[i]&255)|(exposure<<8)|((u32)actor<<16);
+            if(actor==HORIZON && (stamp[i]>>16)!=0){
+                leaf=PROFILE;
+                tag=(tag&65535)|(PROFILE<<16);
+                for(int k=0;k<3;k++){v[k].u*=1020.f;v[k].v*=1020.f;}
+            }
             if(!shadow&&MIN(MIN(v[0].z,v[1].z),v[2].z)<zmin)clipped(v,tag,normal,leaf);
             else raster(v[0],v[1],v[2],tag,normal,leaf);
         }
@@ -371,7 +387,24 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
     int ground=kind==ROAD||kind==SOIL||kind==GRASS||kind==LAND;
     int glass=kind==GLASS||kind==SOLAR||kind==CLEAR||kind==SPANDREL||kind==CAR_GLASS||kind==DISTRICT;
     float bulb=0;
-    if(kind==LEAF||kind==SHRUB||kind==COPSE){
+    if(actor==HORIZON||actor==PROFILE){
+        // The portable copy has half the atlas resolution. The upper left
+        // 768 square covers 16 km in survey axes, with north at the top.
+        V rgb;
+        if(actor==PROFILE)rgb=color(cell.normal);
+        else {
+            float u=MIN(766.999f,MAX(0.f,(p.x+8000.f)*.048f-.5f));
+            float v=MIN(766.999f,MAX(0.f,(p.z+8000.f)*.048f-.5f));
+            const u32 *row=maps[6]+1020*(int)v+(int)u;
+            rgb=lerp(lerp(color(row[0]),color(row[1]),frac(u)),
+                     lerp(color(row[1020]),color(row[1021]),frac(u)),frac(v));
+        }
+        float crown=ease(.018f,.15f,rgb.y-rgb.x);
+        base=lerp(mul(rgb,rgb),V3(.34f,.131f,.035f),s->autumn*crown*.87f);
+        base=lerp(base,V3(.131f,.105f,.069f),crown*(1.f-s->leaf)*.85f);
+        if(actor==PROFILE)base=times(base,.88f);
+        n=V3(0.f,1.f,0.f);
+    }else if(kind==LEAF||kind==SHRUB||kind==COPSE){
         float pick=frac(id*.38432f);
         V fire=lerp(V3(.41f,.076f,.012f),V3(.61f,.36f,.034f),pick);
         base=lerp(base,fire,sat(s->autumn*(pick+.59f)*(kind==SHRUB?.24f:.92f)));
@@ -390,7 +423,7 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
         base=times(base,1.f+(sample.x-.5f)*(kind==GRASS?1.11f:.675f)*(1.f-ease(87.f,271.f,distance)));
     }
     if(s->snow>.01f && !glass && kind!=WATER) {
-        float dust=kind==ROAD?.26f:kind==LEAF?.24f:1.f;
+        float dust=actor==PROFILE?.18f:actor==HORIZON?.84f:kind==ROAD?.26f:kind==LEAF?.24f:1.f;
         base=lerp(base,V3(.873f,.92f,1.f),s->snow*dust*ease(.32f,.95f,n.y));
     }
     if((ground||p.y<2.f) && n.y>.06f && MAX(F(p.x),F(p.z))<299.9f){
@@ -466,9 +499,15 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
     }else if(kind==STATUS)lit=V3(1.74f,.056f,.02f);
     else if(kind==SPRAY)lit=plus(lit,times(V3(.21f,.261f,.31f),.31f+.69f*s->day));
     float air=distance*s->fog;
+    V mist=s->mist;
+    if(distance>1000.f){
+        float clearAir=1.f-ease(.00038f,.0011f,s->fog);
+        air-=.000242f*(distance-1000.f)*clearAir;
+        mist=times(mist,1.f-.13f*ease(1300.f,6200.f,distance)*clearAir);
+    }
     float t=air*(.55f+sat(air));
     float fade=1.f-1.f/(1.f+t*(1.f+t*(.49f+t*.19f)));
-    return lerp(lit,s->mist,fade);
+    return lerp(lit,mist,fade);
 }
 // For a static camera retain an opaque colour/depth pass beneath the fountain.
 API void restore(void){

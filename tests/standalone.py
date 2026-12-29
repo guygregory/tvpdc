@@ -68,7 +68,12 @@ def check(file, engine, graphics):
         expect(get("#world")).to_be_visible()
         expect(get("#sceneLabel")).to_have_text("Illustrative · 33 kV · Vertical fins")
         expect(get("#mapFrame")).to_have_count(0)
-        assert get("#world").evaluate("c=>c.width>300 && c.height>200")
+        # The controls appear before requestAnimationFrame sizes the canvas.
+        # WebKit can still report the initial 300 × 150 backing store here.
+        page.wait_for_function("""() => {
+            const c = document.querySelector('#world');
+            return c.width > 300 && c.height > 200;
+        }""")
         assert get("#world").evaluate("c=>Boolean(c.getContext('webgl2'))") == (graphics != "portable")
         print(engine, graphics, "· 3D loaded from the standalone HTML", flush=True)
         get("#explore").click()

@@ -85,6 +85,10 @@ const Evidence = (() => {
       if (!refs.includes(html)) refs.push(html);
     }
     if (el.source!=='MODEL') ref(el.source,el.page);
+    if (el.comparison) {
+      ref('IP-0001');
+      extra.push('For comparison, the viewer keeps the 33 kV layout and planting outside the eastern substation and its access road.');
+    }
     if (layer==='photos') {
       tag='Summer viewpoint · 25 August 2026';
       body='Camera at E '+el.easting+', N '+el.northing+' facing '+el.direction.toLowerCase()+

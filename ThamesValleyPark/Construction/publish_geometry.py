@@ -5,7 +5,7 @@ aligned arrays, scales and triangle cutoffs for each draw. XYZ columns and
 placements use integer differences. Positions stay in survey axes.
 The loader and materials in docs/ are the other half of this format.
 """
-import argparse,gzip,json,struct
+import argparse,gzip,json,shutil,struct
 from pathlib import Path
 import numpy as np
 from palette import finishes, put
@@ -194,14 +194,26 @@ def landscape_tables(land,mode=None):
     scene=EmbreeScene()
     keys=('dc-kept-terrain','dc-ground-'+mode) if mode else ('terrain','valley')
     surfaces=[TriangleMesh(scene,np.load(SOURCE/(key+'.npz'))['p']) for key in keys]
+    if not mode and 'horizon' in catalogue['geometry']:
+        rim=np.load(SOURCE/'horizon.npz')
+        surfaces.append(TriangleMesh(scene,rim['p'][rim['detail']==0]))
     def height(x,y):
         rays=np.column_stack((x.ravel(),y.ravel(),np.full(x.size,100.))).astype('f')
         direction=np.zeros_like(rays)
         direction[:,2]=-1
-        result=100-scene.run(rays,direction,query='DISTANCE').reshape(x.shape)
+        result=100-scene.run(rays,direction,query='DISTANCE')
+        # At coincident XY vertices on the campus/valley seam a vertical
+        # ray can miss both triangle edges. Require a hit on both sides
+        # within 1 mm and take the higher surface for camera clearance.
+        missing=result<=-40
+        if missing.any():
+            delta=np.array([.0007,.0007,0],dtype='f')
+            adjacent=[100-scene.run(rays[missing]+sign*delta,direction[missing],query='DISTANCE')
+                      for sign in (-1,1)]
+            if np.all(np.array(adjacent)>-40):result[missing]=np.max(adjacent,axis=0)
         if not np.all((result>-40)&(result<100)):
             raise ValueError('Missing terrain under camera clearance grid')
-        return result
+        return result.reshape(x.shape)
     lights=[]
     for name,high in [('street · curved column',1),('street · lantern',0)]:
         names=['dc:proposed:'+name,'dc:'+mode+':'+name] if mode else [name]
@@ -221,8 +233,9 @@ def landscape_tables(land,mode=None):
         ground_maps(lights,OUT)
     land.table('lamps'+('/'+mode if mode else ''),np.array(lights),1000)
     if mode:
-        # Beyond the new work use the original campus and then valley grids.
-        x,y=np.meshgrid(np.arange(-180,181),np.arange(-245,76))
+        # Include the retained B4 approach. Beyond this field the camera
+        # uses the Before grid, which now has a deeper ramp at that corner.
+        x,y=np.meshgrid(np.arange(-180,181),np.arange(-245,108))
         land.table('ground/'+mode,height(x,y),100,origin=[-180,-245],step=1)
         return
     # The detailed campus field gives centimetre clearance in close views.
@@ -252,6 +265,18 @@ def groups():
         uv=a['uv'] if 'uv' in a else None
         context=key.removeprefix('dc-kept-')
         added=key.startswith('dc-')
+        if key=='horizon':
+            # Preserve byte-aligned UVs on the upright sections. The continuous
+            # ground needs metre precision, so both renderers project it from XYZ.
+            uv[d==0]=0
+            assert np.all(np.any(uv[d==1]>0,axis=2))
+            # Sort by grid bearing. Both tours look away from the seam at
+            # north, so off-screen spans can be skipped within one draw.
+            x,y=p.mean(axis=1).T[:2]
+            order=np.argsort(np.arctan2(x,y)%(2*np.pi),kind='stable')
+            far.mesh(key,p[order],m[order],None,uv=uv[order])
+            shutil.copyfile(HERE/'Data/horizon.webp',OUT/'horizon.webp')
+            continue
         if context=='gateway':
             p,m,d,ao=web_splitter(p,m,d,ao,K)
         if context in ('neighbours','city'):

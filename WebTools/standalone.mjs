@@ -35,7 +35,7 @@ for(const [id] of studyViews){
     }
 }
 for(const key of ['campus','landscape','reading','proposal'])add('assets/'+key+'.bin','application/octet-stream');
-for(const key of ['sky','surfaces','leaf','grounds','woodland','ice',
+for(const key of ['sky','surfaces','leaf','grounds','woodland','ice','horizon',
     'grounds-kv33','grounds-kv132','grounds-parameters',
     'thumb-campus','thumb-fountain',...[3,4,5,6].flatMap(i=>['thumb'+i,'view'+i]),
     ...[2,5,6,7,8,9].map(i=>'film/'+i)])add('assets/'+key+'.webp','image/webp');

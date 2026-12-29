@@ -517,6 +517,49 @@ const Atlas = (() => {
     return response.json();
   }
 
+  // Match the linked 3D comparison. The separate drawing review keeps
+  // the unmodified geometry and symbol counts of each registered plan.
+  function comparePower(f) {
+    const ctx=document.createElement('canvas').getContext('2d');
+    // Clip the two sheets at the service verge and emergency crossover
+    // in the Blender plan's local axes, rotated back to grid north.
+    function patch(x,y,w,h) {
+      const rect=new Path2D(),inside=new Path2D();
+      rect.rect(x,y,w,h);
+      inside.addPath(rect,new DOMMatrix().rotate(28.888));
+      const outside=new Path2D(inside);
+      outside.rect(-500,-500,1000,1000);
+      return {inside,outside};
+    }
+    const verge=patch(54,-118,69,138),gate=patch(57.7,-9,12.3,15);
+    const service=f['kv132-service'].path;
+    const reference=f['kv33-trees'].points;
+    const trees=f['kv132-trees'];
+    // Keep each IP-0001 symbol's original radius, including the symbol
+    // omitted at the rear of IP-0002. Replace only the turning-head group.
+    const fixed=reference.map(([x,y],i)=>[x,y,i]).filter(([x,y])=>!ctx.isPointInPath(service,x,y));
+    const added=trees.points.filter(([x,y])=>ctx.isPointInPath(verge.inside,x,y) &&
+      !reference.some(([u,v])=>x===u && y===v));
+    trees.points=fixed.concat(added);
+    trees.comparison=true;
+
+    for (const el of Object.values(f)) {
+      if (el.layer!=='kv132' || ['sub','service','trees'].includes(el.key)) continue;
+      const base=f['kv33-'+el.key];
+      if (['green','crowns','drive'].includes(el.key)) {
+        // Use the same clip on the two renders. Otherwise the rasteriser
+        // rounds antialiased edges differently along the shared perimeter.
+        base.patch=el.patch=el.key==='drive'?gate:verge;
+        base.basePath=el.basePath=base.path;
+        el.comparison=true;
+      } else {
+        el.path=base.path;
+        el.bounds=base.bounds;
+        el.source=base.source;
+      }
+    }
+  }
+
   async function load() {
     const bundled=window.REVIEW_FILES;
     const geo=bundled ? bundled.overlay : await localJSON('data/site.geojson');
@@ -529,6 +572,7 @@ const Atlas = (() => {
         new DecompressionStream('gzip'))).json() : JSON.parse(new TextDecoder().decode(bytes));
     const features=geo.features.map(f=>geometry(f,geo.metadata.origin));
     const lookup=Object.fromEntries(features.map(f=>[f.id,f]));
+    if (document.querySelector('meta[name="viewer-map"]')) comparePower(lookup);
     await Promise.all([document.fonts.load('750 14px Manrope'), document.fonts.ready]);
     return {info:geo.metadata,features,lookup,base:indexContext(raw)};
   }
@@ -677,19 +721,25 @@ const Atlas = (() => {
     const visibleSite=shown(v,[-176,-234,176,55],25);
     const check=element=>{if (element && !hit.includes(element)) hit.push(element);};
 
-    function area(el,fill,stroke,width=1,dash=[],interactive=true) {
-      if (!el) return;
+    function paint(path,fill,stroke,width,dash,clip) {
+      if (clip) {ctx.save();ctx.clip(clip,'evenodd');}
       if (fill) {
         ctx.fillStyle=fill;
-        ctx.fill(el.path,'evenodd');
+        ctx.fill(path,'evenodd');
       }
       if (stroke) {
         ctx.setLineDash(dash.map(n=>n/z));
         ctx.strokeStyle=stroke;
         ctx.lineWidth=width/z;
-        ctx.stroke(el.path);
+        ctx.stroke(path);
         ctx.setLineDash([]);
       }
+      if (clip) ctx.restore();
+    }
+    function area(el,fill,stroke,width=1,dash=[],interactive=true) {
+      if (!el) return;
+      if (el.patch) paint(el.basePath,fill,stroke,width,dash,el.patch.outside);
+      paint(el.path,fill,stroke,width,dash,el.patch?.inside);
       if (interactive) check(el);
     }
     function hatch(el,colour,spacing,reverse=false) {
@@ -732,8 +782,8 @@ const Atlas = (() => {
         if (crowns) area(crowns,'#b7ceae','#849f7f',.65,[3,3]);
         const trees=current('trees');
         if (trees && z>.72) {
-          for (const [i,[x,y]] of trees.points.entries()) {
-            const r=1.6+(i%5)*.19;
+          for (const [i,[x,y,symbol=i]] of trees.points.entries()) {
+            const r=1.6+(symbol%5)*.19;
             dot(x,y,r,'#86b477bb','#578755',.62);
             if (z>1.45) dot(x,y,.44,'#467b49');
           }
@@ -978,10 +1028,11 @@ const Atlas = (() => {
     for (let i=hit.length-1;i>=0;i--) {
       const el=hit[i];
       if (el.points.length) continue;
-      if (ctx.isPointInStroke(el.path,a,b)) { edge=el; break; }
+      const path=el.patch && !ctx.isPointInPath(el.patch.inside,a,b)?el.basePath:el.path;
+      if (ctx.isPointInStroke(path,a,b)) { edge=el; break; }
       // Large transparent layers should leave their underlying elements selectable.
       if (el.key==='boundary') continue;
-      if (el.type.includes('Polygon') && ctx.isPointInPath(el.path,a,b,'evenodd')) {
+      if (el.type.includes('Polygon') && ctx.isPointInPath(path,a,b,'evenodd')) {
         if (el.layer==='zones' || el.layer==='grade') { inside ??= el; continue; }
         inside=el;break;
       }
@@ -1081,6 +1132,10 @@ const Evidence = (() => {
       if (!refs.includes(html)) refs.push(html);
     }
     if (el.source!=='MODEL') ref(el.source,el.page);
+    if (el.comparison) {
+      ref('IP-0001');
+      extra.push('For comparison, the viewer keeps the 33 kV layout and planting outside the eastern substation and its access road.');
+    }
     if (layer==='photos') {
       tag='Summer viewpoint · 25 August 2026';
       body='Camera at E '+el.easting+', N '+el.northing+' facing '+el.direction.toLowerCase()+

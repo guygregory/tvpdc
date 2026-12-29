@@ -4,16 +4,17 @@ Keep the original Blender meshes intact. Clip their evaluated survey triangles
 at the work boundary once for all proposal scenes. Connect the replacement
 surface to the actual triangulated edges, including on sloping approach roads.
 """
+from dataclasses import dataclass
 import math
 
 import numpy as np
 import shapely as sh
 from scipy.spatial import cKDTree
 
-from kit import indexed, codes, triangulate, spread
+from kit import Pack, indexed, codes, triangulate, spread
 from design import (AXES, PLAN, MAIN, SUB, CUT, CUT_GRID, EDGE, G, EXPORT,
                     OPTIONS, CARS, PRESERVE, grade, old, part, projected, strips)
-from access import Routes, Surface, gates, kerbs, lighting, paint_roads
+from access import POWER_MARGIN, Routes, Surface, gates, kerbs, lighting, paint_roads
 import terrain
 
 CACHED = np.load(EXPORT/'placements.npz')
@@ -203,8 +204,7 @@ def parking(pack,bays,mode):
                 for a in (-1.26,1.26):
                     d.block('DC grille',u,a,1.26,.096,.096,2.52)
 
-def landscape(pack,r,surface,lights):
-    from shapely.ops import nearest_points
+def retained_trees(pack,r,surface,lights):
     mode=r.mode
     g=PLAN[mode+('-green' if not r.drawn else '-crowns')]
     # Preserve compatible old trees, including trees on the strip of verge
@@ -225,50 +225,104 @@ def landscape(pack,r,surface,lights):
             h=surface.height(u,v)
             pack.instance(key,(x,y,h),rz,(sx,sy,sz),'Retained tree cover',ry,rx)
             kept+=1
-    if not r.drawn:return kept,0,0
-    rng=np.random.default_rng(3301)
-    trees=PLAN[mode+'-trees'].geoms
+    return kept
+
+
+def tree_clearance(r,lights):
     # DAS 4.1 calls for new trees to stand off the fence. Move only the
     # few diagram symbols which fall in a clearance, to its closest edge.
     blocked=sh.union_all([r.roads.buffer(1.9),r.slots.buffer(1.45),r.walk.buffer(1.3),
                           r.fence.buffer(3.03),r.channel,sh.MultiPoint(lights).buffer(1.42)])
-    available=CUT.difference(blocked)
-    shifted=0
-    for i,p in enumerate(trees):
-        if not available.covers(p):
-            q=nearest_points(p,available)[1]
-            assert q.distance(p)<3.,(i,q.distance(p))
-            p=q
-            shifted+=1
-        assert r.vehicles.distance(p)>1.4 and r.fence.distance(p)>2.99
-        x,y=p.coords[0]
-        w=rng.uniform(.42,.63)
-        pack.instance(f'canopy-{i%8:02}',AXES(x,y,surface.height(x,y)),rng.uniform(0.,math.tau),
-                      (w,w*rng.uniform(.9,1.13),w*rng.uniform(.86,1.18)),'Illustrative trees')
+    return CUT.difference(blocked)
+
+
+def shrub_beds(r):
     beds=r.green.intersection(CUT).difference(MAIN.union(SUB))
     beds=beds.difference(r.keep_clear.buffer(.96)).difference(r.channel)
-    beds=beds.difference(PLAN[mode+'-pressure'].buffer(1.11))
+    beds=beds.difference(PLAN['kv33-pressure'].buffer(1.11))
     beds=beds.difference(r.fence.buffer(.8))
     sh.prepare(beds)
+    return beds
+
+
+@dataclass(frozen=True)
+class Site:
+    details: Pack
+    routes: Routes
+    surface: Surface
+    lights: list
+
+
+def landscape(shared,sites,stats):
+    """Build the IP-0001 landscape once for both illustrative layouts.
+
+    The order of symbols in IP-0002 differs even at identical coordinates.
+    Only the turning head east of the substation needs alternate trees.
+    """
+    from shapely.ops import nearest_points
+    standard,extended=sites['kv33'],sites['kv132']
+    r,surface=standard.routes,standard.surface
+    kept=retained_trees(shared,r,surface,standard.lights)
+    for mode in sites:
+        stats[mode].update(retainedCanopies=kept,treeSymbols=len(PLAN[mode+'-trees'].geoms),
+                           plantedTrees=0,adjustedTrees=0)
+    # Derive the removals from the actual turning surface. IP-0002 also
+    # omits one unrelated rear symbol, which stays in the shared planting.
+    def trees(site):
+        mode=site.routes.mode
+        available=tree_clearance(site.routes,site.lights)
+        rng=np.random.default_rng(3301)
+        for i,p in enumerate(PLAN[mode+'-trees'].geoms):
+            # Preserve the original IP-0001 variation and subsequent shrub
+            # sequence, including the slots for the seven displaced stems.
+            w=rng.uniform(.42,.63)
+            angle=rng.uniform(0.,math.tau)
+            size=(w,w*rng.uniform(.9,1.13),w*rng.uniform(.86,1.18))
+            if mode=='kv132':
+                if PLAN['kv33-trees'].intersects(p) or not POWER_MARGIN.covers(p):continue
+                target=site.details
+            else:
+                target=site.details if extended.routes.service.covers(p) else shared
+            shifted=not available.covers(p)
+            if shifted:
+                q=nearest_points(p,available)[1]
+                assert q.distance(p)<3.,(i,q.distance(p))
+                p=q
+            for key in (sites if target is shared else [mode]):
+                route=sites[key].routes
+                assert route.vehicles.distance(p)>1.4 and route.fence.distance(p)>2.99
+                stats[key]['plantedTrees']+=1
+                stats[key]['adjustedTrees']+=int(shifted)
+            x,y=p.coords[0]
+            target.instance(f'canopy-{i%8:02}',AXES(x,y,site.surface.height(x,y)),angle,size,'Illustrative trees')
+        return rng
+
+    rng=trees(standard)
+    trees(extended)
+    beds=shrub_beds(r)
+    alternate=shrub_beds(extended.routes)
     island=r.garden.buffer(-.83).difference(r.keep_clear.buffer(.79))
     for i,(x,y) in enumerate(rng.uniform(island.bounds[:2],island.bounds[2:],(152,2))):
         if not island.contains(sh.Point(x,y)):continue
         t=rng.uniform(.22,.43)
-        pack.instance(f'thicket-{i%5:02}',AXES(x,y,G),rng.uniform(0.,math.tau),
-                      (t,t,t*.81),'Eastern parking garden')
+        shared.instance(f'thicket-{i%5:02}',AXES(x,y,G),rng.uniform(0.,math.tau),
+                        (t,t,t*.81),'Eastern parking garden')
     for i,(x,y) in enumerate(rng.uniform(beds.bounds[:2],beds.bounds[2:],(2470,2))):
         if not sh.contains_xy(beds,x,y):continue
         key=f'thicket-{i%5:02}'
         t=rng.uniform(.31,.61)
-        pack.instance(key,AXES(x,y,surface.height(x,y)),rng.uniform(0.,math.tau),
-                      (t,t,t*.86),'Indicative shrubs')
+        # Keep shrubs in place except where the wider approach displaces
+        # their planting bed. Never reseed the rest of the site.
+        target=shared if sh.contains_xy(alternate,x,y) else standard.details
+        if target is standard.details:assert sh.contains_xy(POWER_MARGIN,x,y)
+        target.instance(key,AXES(x,y,surface.height(x,y)),rng.uniform(0.,math.tau),
+                        (t,t,t*.86),'Indicative shrubs')
     for i,distance in enumerate(np.arange(.3,r.swale.length,1.74)):
         x,y=r.swale.interpolate(distance).coords[0]
         x,y=np.array((x,y))+rng.uniform(-1.4,1.4,2)
         t=rng.uniform(.28,.66)
-        pack.instance(f'reed-{i%3}',AXES(x,y,surface.height(x,y)),rng.uniform(0.,math.tau),
-                      (t,t,t*.89),'Swale grasses')
-    return kept,len(trees),shifted
+        shared.instance(f'reed-{i%3}',AXES(x,y,surface.height(x,y)),rng.uniform(0.,math.tau),
+                        (t,t,t*.89),'Swale grasses')
 
 def perimeter(pack,r,surface):
     posts=part(pack,'06 · Perimeter posts and rails')
@@ -309,6 +363,9 @@ def perimeter(pack,r,surface):
 def build_site(stage):
     seam=retained(stage)
     stats={}
+    sites={}
+    shared=stage.pack('site-common','illustration','11 · Shared site works and planting',
+                      'IP-0001, PP-0003, DAS 4.1–4.11, drainage fig. 9')
     for o in OPTIONS:
         source={'parameters':'PP-0002','kv33':'IP-0001','kv132':'IP-0002'}[o]
         desc={'parameters':'Envelope','kv33':'33 kV','kv132':'132 kV'}[o]
@@ -317,15 +374,25 @@ def build_site(stage):
                            source+', PP-0003, DAS 4.1–4.11, drainage fig. 9, lighting App. B')
         r=Routes(o)
         surface,triangles,margin=ground_mesh(ground,r,seam)
-        parking(details,r.bays,o)
-        perimeter(details,r,surface)
-        kerbs(details,r,surface)
-        gates(details,r,surface)
-        paint_roads(details,r,surface)
+        if o!='kv132':
+            owner=shared if r.drawn else details
+            parking(owner,r.bays,o)
+            perimeter(owner,r,surface)
+            gates(owner,r,surface)
+        else:
+            # The longer drive diverges beyond the shared emergency gate.
+            assert r.fence.difference(r.gaps).equals(r.fence.difference(sites['kv33'].routes.gaps))
+        kerbs(details,shared,r,surface)
+        paint_roads(details,shared,r,surface)
         lights=lighting(details,r,surface)
-        kept,added,shifted=landscape(details,r,surface,lights)
-        stats[o]=dict(gradedTriangles=triangles,joinError=margin,retainedCanopies=kept,
-                      treeSymbols=added,adjustedTrees=shifted,parking=len(r.bays),
+        stats[o]=dict(gradedTriangles=triangles,joinError=margin,parking=len(r.bays),
                       openings=len(r.openings),crossings=len(list(r.crossings())) if r.drawn else 0)
+        if r.drawn:
+            sites[o]=Site(details,r,surface,lights)
+        else:
+            stats[o].update(retainedCanopies=retained_trees(details,r,surface,lights),
+                            treeSymbols=0,plantedTrees=0,adjustedTrees=0)
+    landscape(shared,sites,stats)
+    for o in OPTIONS:
         print(o,stats[o],flush=True)
     return stats
