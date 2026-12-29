@@ -9,7 +9,7 @@ const shadowSize=1536, capacity=1200000;
 const frame=(exe,location,array)=>new Float32Array(exe.memory.buffer,location,array.length).set(array);
 
 export async function software(canvas){
-    const r=await fetch(asset('./portable.wasm?v=10'));
+    const r=await fetch(asset('./portable.wasm?v=11'));
     if(!r.ok)throw Error('Software graphics unavailable');
     const {instance}=await WebAssembly.instantiate(await r.arrayBuffer());
     return new Portable(canvas,instance.exports);
@@ -130,7 +130,7 @@ class Portable {
             const repeated=!!mesh.instanceMatrix,n=repeated?mesh.count:1;
             if(repeated)frame(gl,this.placements,mesh.instanceMatrix.array.subarray(0,n*16));
             const actor=mesh.material===this.light.crown?1:mesh.material===this.light.plant?2:
-                mesh.material===this.light.horizon?3:0;
+                mesh.material===this.light.horizon?3:mesh.material===this.light.impeller?4:0;
             const office=mesh.material.userData.office||0;
             gl.draw(count,record[0]+12*start,record[1]+4*start,this.model,
                 repeated?this.placements:0,n,actor|(office<<8));

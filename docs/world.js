@@ -169,7 +169,7 @@ export class World {
             const g=geometry(name==='Crown'?this.fountain:part);
             if(name===rotor?.prototype){
                 if(shafts){
-                    this.fans=fanBank(g,light.normal,shafts,rotor.rpm);
+                    this.fans=fanBank(g,light.impeller,shafts,rotor.rpm);
                     this.root.add(this.fans.mesh);
                 }
                 continue;

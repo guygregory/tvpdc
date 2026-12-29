@@ -111,6 +111,10 @@ export class Lighting {
         this.plantDepth=botanical(false,true);
         this.crownDepth=botanical(true,true);
         this.normal=material();
+        // The moving blades share their finish with the fixed hubs. Keep
+        // all weather lighting, but give just the blades zero accumulation.
+        this.impeller=material();
+        this.impeller.uniforms.snow=uniform(0);
         this.offices=new Map(offices.map(({mesh,ceilings,on},i)=>{
             const m=material();
             m.uniforms.ceilings.value.fromArray(ceilings);

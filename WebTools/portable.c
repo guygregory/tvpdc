@@ -29,7 +29,7 @@ enum {
     SOLID,GLASS,SOLAR,CLEAR,SPANDREL,ROAD,SOIL,GRASS,SHRUB,BARK,WATER,SPRAY,SIGN,OFFICE,LAMP,
     CAR_GLASS,TAIL,HEAD,PAINT,LEAF,COPSE,BLOOM,TOWN,ROOF,LAND,DISTRICT,STATUS
 };
-enum {NORMAL,TREE,BRANCH,HORIZON,PROFILE};
+enum {NORMAL,TREE,BRANCH,HORIZON,IMPELLER,PROFILE};
 #define API __attribute__((visibility("default")))
 #define F(x) __builtin_fabsf(x)
 #define ROOT(x) __builtin_sqrtf(x)
@@ -422,7 +422,7 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
         V sample=tile(p,n,mat);
         base=times(base,1.f+(sample.x-.5f)*(kind==GRASS?1.11f:.675f)*(1.f-ease(87.f,271.f,distance)));
     }
-    if(s->snow>.01f && !glass && kind!=WATER) {
+    if(s->snow>.01f && actor!=IMPELLER && !glass && kind!=WATER) {
         float dust=actor==PROFILE?.18f:actor==HORIZON?.84f:kind==ROAD?.26f:kind==LEAF?.24f:1.f;
         base=lerp(base,V3(.873f,.92f,1.f),s->snow*dust*ease(.32f,.95f,n.y));
     }

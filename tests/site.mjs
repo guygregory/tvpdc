@@ -1401,6 +1401,23 @@ test('switching at a fixed camera replaces the visible meshes, lamps and contact
     }
     nav.controls.dispose();
 });
+test('only the rotating blades stay clear of snow on the cooling banks',()=>{
+    const {prototype}=project.study.rotor;
+    const parts=geometry.filter(m=>[prototype,'dc-cooling'].includes(m.name)).map(scenePart);
+    const renderer={domElement:{height:720},capabilities:{maxTextureSize:4096}};
+    const light=new Lighting(renderer,project,{},1);
+    const world=new World([parts,[data.lamps,data['add/illustration/'+prototype]]],project,light,1);
+    const blades=world.fans.mesh.material.uniforms;
+    const fixed=world.index.get('dc-cooling').material.uniforms;
+    const shower=atmosphere('live',{temperature_2m:1,weather_code:71,precipitation:.2});
+    for(const weather of [atmosphere('snow'),day,shower]){
+        light.set(weather);
+        assert.equal(blades.snow.value,0);
+        assert.equal(fixed.snow.value,weather.snow);
+        assert.equal(blades.sunRay,fixed.sunRay);
+        assert.equal(blades.wet,fixed.wet);
+    }
+});
 test('the cooling banks turn at the exported speed, including with a stationary camera',()=>{
     const {prototype,rpm}=project.study.rotor;
     const axes=data['add/illustration/'+prototype];
