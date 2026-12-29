@@ -54,7 +54,9 @@ class Frame:
     def __call__(self,x,y,z=0.):
         return self.x+self.c*x-self.s*y,self.y+self.s*x+self.c*y,self.z+z
     def inv(self,x,y):
-        x-=self.x;y-=self.y
+        # Coordinates may be column views of a mesh shared by several
+        # grading operations. Keep the source in the survey frame.
+        x,y=x-self.x,y-self.y
         return self.c*x+self.s*y,-self.s*x+self.c*y
     def child(self,x=0,y=0,z=0,a=0):return Frame(*self(x,y,z),self.a+a)
     def planar(self,p):return Polygon([self.xy(*q) for q in p])

@@ -3,6 +3,9 @@ frame origin is on the entrance axis at the principal cladding plane."""
 from kit import *
 from functools import lru_cache
 import gzip
+# The two straight approach columns are part of the entrance mesh.
+# The other lights have individual placements in the Blender model.
+APPROACH_LIGHTS=((-187.37,-41.935,-1.32),(-195.71,-50.24,1.45))
 buildings={
  1: Frame(-64.1,-56.85,-.03,radians(186.36)),
  2: Frame(.67,-41.90,.50,radians(199.68)),

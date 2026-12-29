@@ -1,154 +1,114 @@
-# Construction and publication
+# Blender and browser workflow
 
-The native scene and the website are usable as checked in. The steps below are for changing the model. Keep a copy of any hand edits to the master before rebuilding. The assembly script replaces its output file.
+Open [TVPDC.blend](../TVPDC.blend) with Blender 4.5 LTS. It opens on the illustrative 33 kV scheme with vertical fins, seen across the lake. Textures, daylight HDR and both tour tracks are packed. The historical [Thames_Valley_Park.blend](../Thames_Valley_Park.blend) remains unchanged. Check that Git LFS has downloaded both files.
 
-## Coordinate system
+The editable file can travel on its own. Its media paths use `//Assets/`, relative to the model. The existing campus and proposal share identical surface textures, so edits to a shared texture affect both.
 
-The local origin is British National Grid 474700 E, 174200 N, at 42 m above Ordnance Datum Newlyn. One unit is one metre. In Blender, X points east, Y points north and Z points up. Three.js rotates the root about X by −90°. A site point `[x, y, z]` therefore becomes `[x, z, -y]` in web coordinates.
+Use the **Scene** selector to switch between the four combinations of power layout and façade, the submitted parameters and the existing campus. Blender's Text Editor contains **Start here · TVPDC** and **TVPDC · Model index.json**. See [model notes](../../proposal/alignment/model.md) for source drawings, the agreed registration, conflicting evidence and the limits of the study.
 
-[Data](Data/README.md) contains the fixed OpenStreetMap and Environment Agency survey inputs. The five footprints and heights are the basis of the geometry. Repeated bays, inferred returns and planting are adjusted against the [drawings and photo references](../References/Sources.csv). The neighbourhood and city are deliberately less detailed than the offices.
+## Coordinates and editable collections
 
-## Build the native master
+The local origin is British National Grid E 474700, N 174200, at 42 m above Ordnance Datum Newlyn. One unit is one metre. In Blender X points east, Y points grid north and Z points up. To locate a plan point, subtract this origin from the easting, northing and **absolute** AOD height. For a stated height above ground, first add the applicable ground level. Three.js applies one rotation at the root, giving `[x, z, -y]` in web world coordinates.
 
-Use Blender 4.5 LTS, Git LFS and a separate Python 3.12 environment. Fetch Git LFS objects first. The Python versions in [requirements.txt](requirements.txt) match the construction environment. Small ancillary labels use Noto Sans and Noto Sans Display when installed. The Microsoft lettering is already outlined in `Data/raceway.json`.
+- In the proposal scenes, **00 · Study cameras** holds nine shared bookmarks and six timeline passes from [study_views.py](study_views.py). View a still by selecting its camera and using **Ctrl + Numpad 0**. Scrubbing the timeline restores the marked camera. The existing campus keeps its original visit from [visit.py](visit.py). Each tour lasts 1,080 frames at 24 fps.
+- Collections 01–03 hold the lake elevation, halls and cooling deck. The twelve hall rooms are individually editable in Blender. The web export omits enclosed room solids and the glazing lining. Collections 04a and 04b share the shell and switch the blades, cladding, fascia and rooftop screen together.
+- Collections 05–09 contain generators, fuel cells, tanks, the lodge and pressure station, and one of the two substations. Collections 10 and 11 hold the selected platforms, access and landscape. The parameters scene substitutes coloured height zones for the detailed buildings.
+- Collection names beginning with 20 identify retained cut surfaces and placements. The surrounding townscape, offices 4–5, fountain and sun are shared. Inspect the **Layer** and **Source** collection properties. An edit to a linked object affects every scene that uses it.
+- In **Existing campus**, collections 01–05 retain all five offices. The entrance arms stay lowered and all 241 vehicles are parked. Both illustrated layouts retain 131 vehicles outside the work area and add 19 parked cars in the drawn bays. The parameter scene keeps the 131 outside only.
+- Collection 99 holds linked source meshes. Keep it disabled for rendering. Geometry Nodes instances use placement vertices with `angles` and `scale` attributes. The scene property **Summer foliage** switches between bare branches and full crowns.
 
-From this folder on Linux or macOS, with Blender on your path, run
+Preserve the `pack`, `scheme`, `section`, `detail`, `linked`, `prototype` and `instancer` properties and the names in [palette.py](palette.py) when editing. The indexed material table has a limit of 256 entries. The exporter reads meshes before optional bevel modifiers. A proposal object with `detail=2` stays in Blender. Edit the construction scripts and regenerate if a change affects the plan, heights, camera clearance polygons, tour paths or linked placements. Changing a material in Blender alone does not update the browser palette.
+
+## Check the working file
+
+Run from this directory. The following commands check the saved model without writing a Blender file or rendering frames.
 
 ```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-
-python campus.py
-python terrain.py
-python facades.py
-python civil.py
-python lake.py
-python sprays.py
-python trees.py
-python traffic.py
-python city.py
-python lodge.py
-python gateway.py
-python driving.py
-python check_paths.py
-
-blender -b --factory-startup -P stage.py -- --validate --out ../Thames_Valley_Park.blend
+blender -b --factory-startup -P build_proposal.py -- --check --out ../TVPDC.blend
+blender -b --factory-startup -P prepare_tvpdc.py -- --check
 blender -b --factory-startup -P render.py
 ```
 
-A separate environment with the official `bpy` 4.5.18 Python wheel can also run the two Blender scripts. For example, use that interpreter with `stage.py -- --validate --out ../Thames_Valley_Park.blend`. The two Python environments can use different NumPy versions. The last command, `render.py` with no frames specified, checks the packed scene and exits.
+An isolated Python 3.11 interpreter with the official `bpy==4.5.18` wheel can run the same checks. Replace `blender -b --factory-startup -P` with that interpreter and omit the extra `--` separator. The first check reopens all six scenes and verifies the original file digest, linked layers, packed media, vehicles, rooms, maximum heights, rotor motion and camera passes. The other two check the existing campus in isolation. The default invocation of [render.py](render.py) is a validation run.
 
-The build writes intermediate meshes to `.work`. Run the steps in order after a clean checkout. The project uses local assets and builds without a live weather feed. The packed cue is [Synergy in Motion](../Assets/Audio/Synergy-in-Motion.wav), 48 kHz stereo, exactly 2,160,000 sample frames. It uses the first 45 seconds of the [web MP3, take 003352](../../docs/assets/synergy-in-motion-003352.mp3) at its original speed.
+## Rebuild the editable model
 
-## Make a change
-
-| Files | Responsibilities |
-| --- | --- |
-| `sitegrid.py`, `campus.py`, `terrain.py` | Office coordinate frames, roads, paths, terrain, surface heights and kerbs |
-| `facades.py`, `lettering.py`, `palette.py` | Individual elevations, roof details, raised signs and shared finishes |
-| `civil.py`, `lake.py`, `city.py` | Site furniture, links, water, fountain and surrounding buildings |
-| `trees.py`, `sprays.py` | Tree varieties, the belt of trees beside the lodge, shrubs, branch textures and placement |
-| `gateway.py`, `railings.py` | SG-1, its gravel apron, the diamond-section timber rail and road markings |
-| `lodge.py`, `driving.py`, `traffic.py`, `wheels.py` | Gate arms, paths, stops, vehicle geometry, steering and wheel rotation |
-| `parking.py` | Assign contrasting body styles and colours across nearby occupied bays |
-| `views.py`, `animate.py` | Six bookmarks, overview, lodge cameras, nine paired camera moves and synchronised audio |
-| `stage.py`, `finishes_blender.py` | Native collections, Geometry Nodes, linked objects, lighting, shaders and packing |
-
-The opening rise follows the entrance sign for five seconds. The kerb, road markings and timber rail share the curve defined by `sign_bend` in `campus.py`. The lawn extends from the lake to the kerb below the sign. The opposite verge and traffic island share the roadside grass. The entrance outline constrains the terrain heights and has no separate grass finish.
-
-The next shot shows all five buildings. It picks up the camera position and speed of the closing lake shot. In these two aerial views, the `filmGrove` mesh screens the two empty car parks beyond Building 5. The viewer hides this mesh in Explore.
-
-The road surface uses fine aggregate with continuous colour and relief across tile boundaries. `asphalt.py` bakes both `campus_asphalt` maps from the same seeded field. They are checked into `Assets/Surfaces`. To regenerate them, run `python asphalt.py` before building the packed model. The browser keeps the original `asphalt_02` slot in its material table. Run `python -c "import maps; maps.surfaces()"` to refresh that atlas without rebuilding geometry. The packed model uses the original bitumen texture only beneath the metal roofs.
-
-Each set of nine yellow bars follows the road surface and meets the inner yellow line on either side. The last set splits around the traffic island. The parking pass preserves all 241 occupied bays and varies both the vehicle shape and paint within six metres, including across adjacent decks.
-
-The Microsoft sign on Building 1 is a separate assembly. In `facades.py`, `headquarters_sign` hangs the lettering on two metal rails between the side walls of the recessed atrium. The plates and rail positions are estimated from the reference photograph. The rails clear the glass by about a metre.
-
-The glass canopy projects over an open landing. The front edge of the revolving door is flush with the atrium glass at a depth of 4.05 m. The curtain wall has an opening for the drum and the interior backing is recessed behind it.
-
-Buildings 1, 4 and 5 have recessed entrances. The two inner walls use matte silver panels between the floors and between inset window bays. Their panel widths follow the reference photograph and vary with the depth of the recess. Building 2 retains its curved drum and Building 3 has a flush entrance.
-
-At each of the three recessed entrances, the vertical frames run continuously through the upper glazing to the roof. The top panes are twice the height of the row below at the centre and taper towards the sides. Building 4 has a pitched roof over the entrance. Buildings 1 and 5 have curved roofs.
-
-The gate routes are sampled at 20 Hz. Each car brakes to a stop, waits 0.81 seconds and stays stationary for the 1.71-second lift. It moves off after a further 0.22 seconds. Closing begins 0.51 seconds after the rear of the car clears by at least 1.06 m. The descent lasts 2.05 seconds. The 126-second daytime circuit has its own timing. In the 90-second cinematic circuit the identical cars are 45 seconds apart, so the cut loops smoothly. The web player’s Barriers preset uses `docs/barriers.js` to schedule cars on the daytime route. It varies the gaps, picks from 12 paint finishes and sometimes sends a second car down the same lane. The second car stops 6.65–7.25 m behind the first, waits for the arm to close and then rolls up to the reader for a separate cycle. All three cameras share the same queue and clock.
-
-Each moving saloon has four separate wheels. The rear axle follows the body heading and each front wheel turns along its own path. The distance each hub travels determines its rotation, using a nominal tyre radius of 327 mm. The effective radius varies by less than 0.7 mm to close a complete lap. Blender uses continuous angles for motion blur. The viewer stores the same angles modulo one turn so pausing, skipping and changing frame rate keep the wheels in sync.
-
-## Refresh the website
-
-Run the construction steps first so the terrain, routes, lamp and gate metadata are available. The exporter reads geometry and named placements from the packed master at frame 1, before the optional bevel modifiers. Preserve the custom object fields and material names when editing by hand.
+Skip this section when exporting existing Blender edits. To reconstruct the six scenes from the archived model and registered drawings, run the following from this directory. Use Python 3.12 for the construction dependencies and Blender's Python for the native file operations. Keep both output filenames unused. Neither Blender builder overwrites existing files.
 
 ```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+blender -b --factory-startup -P prepare_tvpdc.py -- --out .work/proposal/existing.blend
+blender -b --factory-startup -P read_blend.py -- --file .work/proposal/existing.blend
+.venv/bin/python model_proposal.py
+blender -b --factory-startup -P build_proposal.py -- --out .work/proposal/candidate.blend
+```
+
+[prepare_tvpdc.py](prepare_tvpdc.py) retains the source mesh coordinates, removes moving traffic and retimes the original visit. [design.py](design.py) checks the saved planning overlay against the registration and floor reports. [model_proposal.py](model_proposal.py) builds named mesh groups using [centre.py](centre.py), [utilities.py](utilities.py), [siteworks.py](siteworks.py) and [access.py](access.py). The access model reads the [registered lighting plan](../../proposal/alignment/lighting.json). [build_proposal.py](build_proposal.py) imports these into a fresh file, shares the retained collections and checks the saved result. The private PDF archive is unnecessary for this rebuild.
+
+Keep [the supplied proposal MP3](../../docs/assets/thames-valley-blueprint.mp3) in place. The builder packs it once and shares it across all five proposal scenes. Before keeps the original WAV. The Geometry Nodes rotation uses the scene clock, a common 120 rpm and individual starting angles. The browser exports the impeller mesh once and rotates its 288 placements from elapsed time in one instanced draw. This speed is illustrative.
+
+Check the candidate before adopting it as `../TVPDC.blend`. Rebuilding from the original source bypasses subsequent hand edits. To stage an export directly from a candidate, give [read_blend.py](read_blend.py) the corresponding `--file` path.
+
+## Export to the web
+
+Use the Python 3.12 environment above, or create it using the first two commands below. A normal export reuses the checked-in texture atlases. It requires no procedural site rebuild, online service or movie render.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 blender -b --factory-startup -P read_blend.py
-python occlusion.py
-python maps.py
-python woodland.py
-python publish_geometry.py
+.venv/bin/python occlusion.py
+.venv/bin/python publish_geometry.py --out .work/stage
 ```
 
-The `campus`, `landscape` and `reading` bundles use gzip and a small directory of typed arrays. Geometry and camera data remain in site coordinates. The browser unpacks these arrays in workers. It chooses a subset of each mesh according to distance and screen size. The projected tree library has separate coverage for leaves and dormant wood. The WebGL shaders and the software renderer use the same palette, source meshes and motion data.
+1. [read_blend.py](read_blend.py) extracts the existing scene and each shared proposal mesh once. It writes geometry, instance transforms, bookmarks and camera schedules under `.work/export`.
+2. [occlusion.py](occlusion.py) uses Embree to bake short-range occlusion. It separates alternative scenes to avoid casting shadows from hidden structures. Run it after extracting geometry changes.
+3. [publish_geometry.py](publish_geometry.py) sorts detail levels, tiles terrain, samples camera clearance, quantises positions and compresses the data. [insets.py](insets.py) joins the distant ribbon windows to their wall edges to avoid competing surfaces. [maps.py](maps.py) and [proposal_maps.py](proposal_maps.py) generate ground shadows and lamp fields for each layout. [splitter.py](splitter.py) preserves the original entrance bollard detail.
+4. Review and copy the nine staged files together to [docs/assets](../../docs/assets/). They are `campus.json`, `campus.bin`, `landscape.bin`, `reading.bin`, `proposal.bin`, `grounds.webp` and the three `grounds-{kv33,kv132,parameters}.webp` maps. Omitting `--out` writes directly to that directory. There is no deployment step.
+5. From the repository root, run `proposal/.venv/bin/python tests/study_stills.py --graphics high --out docs/assets` after updating the model or cameras. This captures the 54 matched views, the original campus bookmarks, their thumbnails and the remaining Before tour stills from the browser. Use `--only kv33-fins --views 0 1` to check just two images in the default staging directory. Rebuild the offline copy after site changes.
 
-During web export, [splitter.py](splitter.py) replaces the four simple boxes on the entrance island with a moulded keep-left bollard. The two approach faces and yellow side panels light up with the streetlights. This step leaves the packed film scene unchanged.
+The original construction modules remain useful for understanding local coordinates and the authored detail. [Data](Data/README.md) holds the fixed map and survey inputs. The procedural tools use intermediate files under `.work/site`. [stage.py](stage.py) assembles separate study files from those intermediate packs. It is outside the standard working-model export. [traffic.py](traffic.py) and [parking.py](parking.py) deal only with parked vehicles. The historical film and production notes stay outside the site.
 
-For new bookmark images only, run
+## Browser architecture
 
-```sh
-blender -b --factory-startup -P render.py -- --dest ../Renders/Bookmarks --width 1752 --samples 18 --frames -1
-blender -b --factory-startup -P render.py -- --dest ../Renders/Bookmarks --width 3840 --samples 16 --title landscape
-blender -b --factory-startup -P render.py -- --dest ../Renders/Bookmarks --width 1920 --samples 12 --title portrait
-blender -b --factory-startup -P render.py -- --dest ../Renders/Bookmarks --width 4224 --samples 12 --title wide
-blender -b --factory-startup -P render.py -- --dest ../Renders/Bookmarks --width 2080 --samples 24 --frames -3 -4 -5 -6 -7
-python stills.py
-```
+- [app.js](../../docs/app.js) opens the 3D viewer, manages the tour, weather, controls, history and stills fallback. [visit.js](../../docs/visit.js) defines the tour stops and converts map features to camera poses.
+- [scene.js](../../docs/scene.js) chooses WebGL 2 or the portable WebAssembly renderer. [decode.js](../../docs/decode.js) unpacks the four geometry bundles in workers. [world.js](../../docs/world.js) handles instancing, visibility and detail selection. [scenarios.js](../../docs/scenarios.js) picks the active layers and evaluates camera obstructions. Both renderers share the same data and [camera controls](../../docs/navigation.js). Each tour pass keeps a stable near plane to improve depth precision at the flues, side buildings and roof screen. Free exploration adapts the near plane to preserve close views.
+- [lighting.js](../../docs/lighting.js), [weather.js](../../docs/weather.js) and [fountain.js](../../docs/fountain.js) handle the environment. [score.js](../../docs/score.js) unlocks sound only on request, selects the cue by layout and ignores delayed downloads after a change of scene. A blocked audio device still allows a silent tour.
+- [site-map.js](../../docs/site-map.js) loads the same-origin map on demand. The parent accepts scenario keys and feature IDs from its own map frame. It gets coordinates from a generated lookup. It suspends rendering while the map is open. The [proposal guide](../../proposal/README.md) explains how to regenerate the map.
 
-The entrance still retains the photograph’s 4:3 aspect. The title uses the Building 1 bookmark. All three renders use the same camera position, direction and focal length. The 3840 × 2560 image matches the 3:2 reference. The portrait render extends the frame above and below the building, and the ultrawide render includes more of the scene at the sides. The browser selects one of the three files for the screen shape.
+Set `?graphics=portable`, `?graphics=balanced` or `?graphics=high` to exercise a particular path. Use `weather=day|sunset|night|rain|mist|snow|live`, `mode=map`, `plan=existing|illustration|parameters`, `kv=33|132`, `facade=fins|louvres` and a camera fragment such as `#campus`, `#frontage`, `#power` or `#location-photos-vp2`. Missing graphics support falls back to a lower tier.
 
-The Blender bookmarks for the entrance and five buildings remain available through direct web links. The web player shows Entrance, Building 1, Building 5, Fountain, Barriers and Campus. Fountain uses the midpoint of the sixth shot at 27.500 s. Barriers opens the lodge demonstration. Campus uses the start of the second shot at 5.000 s. The last three thumbnails come from the two matching film stills and `docs/assets/view-barriers.webp`, a capture from the rear car park showing two different cars waiting in the same lane.
+## Local tests
 
-The website runs the camera moves directly in the browser after the visitor chooses **Play cinematic**. The nine 1440 × 810 stills in `docs/assets/film` follow the same shot order for browsers without a renderer. Both versions start with the sign at the roundabout.
-
-The browser replaces the preview spray at the aerator with 32 jets. `docs/fountain.js` traces droplets and splashes in site coordinates and uses the same 45-second clock as the camera. Both browser renderers use these positions.
-
-## Web development and tests
-
-From the repository root, serve `docs` locally. The checked-in renderer and Three.js bundle need no compilation. To rebuild the Three.js bundle with Node 22 or newer, run `npm ci --prefix WebTools` and `npm run vendor --prefix WebTools`. To rebuild the 3D software path install `ziglang==0.13.0` in the active Python environment, then run `npm run portable --prefix WebTools`. It is compiled from [portable.c](../../WebTools/portable.c) without external imports.
-
-The viewer detects graphics support automatically. Add `?graphics=portable` to use software rendering, `?graphics=balanced` to try the mobile WebGL settings or `?graphics=high` for the larger shadow and reflection maps. The `weather` parameter accepts `day`, `sunset`, `night`, `rain`, `mist`, `snow` and `live`. Combine them with a camera fragment, for example `?weather=mist#lodge`.
+From the repository root, use Node 22 or later and the Python environment in the [proposal guide](../../proposal/README.md). Install the required Playwright browser and system libraries first. The tests use an ephemeral loopback server.
 
 ```sh
 node --test tests/site.mjs
-python -m pip install playwright
-python -m playwright install chromium
-python tests/browser.py --loop
+proposal/.venv/bin/python proposal/tools/viewer.py --check
+proposal/.venv/bin/python tests/browser.py --loop
+proposal/.venv/bin/python tests/browser.py --engine webkit
+proposal/.venv/bin/python tests/browser.py --engine firefox
 ```
 
-The browser test starts a temporary local HTTP server, checks the controls and watches one complete music and camera cycle. It can also run against an existing server with `--url`. The test writes no movie.
+The Node tests check the exported geometry, including placement against road and parking triangles, access gradients, the old sign, lamp counts, the depth buffer and moving fans. The browser checks exercise the map link, viewpoint changes, mobile controls, snapshots, tour and fallback. Firefox needs a functioning audio output or a local virtual sink for the sound assertions. The optional `--loop` follows a complete 45-second cycle. `--graphics balanced` and `--graphics high` exercise WebGL.
 
-## Publish on GitHub Pages
+## Offline copy
 
-The editable site lives in [docs](../../docs) on `main`. GitHub Pages serves the root of the `gh-pages` branch, which contains only the contents of that directory. The domain is in [CNAME](../../docs/CNAME). The native scene and source HDR images use Git LFS outside the published site.
-
-This repository publishes [tvp.guygregory.com](https://tvp.guygregory.com/). The earlier Fable site runs separately at [tvpfable.guygregory.com](https://tvpfable.guygregory.com/). If you change the custom domain in Pages settings, copy the resulting `CNAME` from `gh-pages` into `docs/CNAME` and update the canonical URL, sharing metadata, HTTPS redirect and documentation before publishing again.
-
-After testing and pushing your changes to `main`, run the following from the repository root in a POSIX shell. This publishes the committed site directly from Git, leaves your working tree untouched and skips publication when the site is unchanged.
+The [single-file builder](../../WebTools/standalone.mjs) bundles the same viewer with an explicit list of resources. Run these commands from the repository root.
 
 ```sh
-(
-  set -eu
-  git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/gh-pages:refs/remotes/origin/gh-pages
-  revision=$(git rev-parse origin/main)
-  site=$(git rev-parse "$revision:docs")
-  previous=$(git rev-parse origin/gh-pages)
-  test "$(git show "$previous:CNAME")" = "$(git show "$site:CNAME")" || {
-    echo "Synchronise docs/CNAME with the live Pages domain before publishing." >&2
-    exit 1
-  }
-  if [ "$site" != "$(git rev-parse "$previous^{tree}")" ]; then
-    next=$(git commit-tree "$site" -p "$previous" -m "Publish viewer from $revision")
-    git push origin "$next:refs/heads/gh-pages"
-  fi
-)
+npm ci --prefix WebTools
+npm run standalone --prefix WebTools
+proposal/.venv/bin/python tests/standalone.py
+proposal/.venv/bin/python tests/standalone.py --engine webkit
+proposal/.venv/bin/python tests/standalone.py --engine firefox
 ```
 
-Check [Pages deployments](https://github.com/guygregory/tvp-astra/actions/workflows/pages/pages-build-deployment) and run `python tests/browser.py --url https://tvp.guygregory.com/ --loop` once deployment has finished.
+Open `.work/TVPDC-viewer.html` directly, or pass an absolute output path after `--` in the npm command. Keep this file outside `docs`. The test rejects every external request. It opens the file from disk in WebKit and Firefox and supplies the identical document from memory in Chromium, where local file URLs may be disabled. Use `--graphics high` in Chromium for a separate WebGL 2 check. The map works offline even in stills mode. Live weather and publisher links still need a connection.
+
+## Renderer builds
+
+To rebuild the checked-in renderer after changing its source, run `npm ci --prefix WebTools` and `npm run vendor --prefix WebTools`. The portable build uses `python -m pip install ziglang==0.13.0` in an active environment followed by `npm run portable --prefix WebTools`. The WebAssembly module has no external imports.
+
+Serve only [docs](../../docs/) locally. The GitHub Pages source for the custom domain is `main` → `/docs`. Keep draft research, archived media and the native model out of web assets.

@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<!-- Generated from proposal/review by proposal/tools/viewer.py -->
+<meta name="viewer-map" content="1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfdf9">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Thames Valley Park Data Centre · Independent site study</title>
+<link rel="icon" href="../mark.svg">
+<style>
+@font-face{font-family:Manrope;src:url("fonts/manrope-latin.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{
+  --ink:#183c39;--quiet:#58706b;--muted:#6b7c78;--green:#11675c;--deep:#144f48;
+  --line:#e1e8e3;--pale:#eef3f0;--paper:#fffffd;--head:76px;--margin:22px;
+  --left:330px;--shadow:0 3px 8px #143c3310,0 12px 32px #143c3311,0 0 0 1px #1a4b3512;
+  font-family:Manrope,Arial,sans-serif;color:var(--ink);background:#e6ecdf;
+  font-synthesis:none;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p{margin:0}
+body{overflow:hidden;height:100vh;height:100dvh;display:flex;flex-direction:column}
+a,button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,.download{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:0;text-decoration:none;font-weight:700}
+button:hover,.download:hover{color:var(--green);background:#eff5f1}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #4487c7;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+svg{display:block;height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprite{height:0;width:0;position:absolute}
+[hidden]{display:none!important}
+header{height:var(--head);flex:none;display:flex;align-items:center;justify-content:space-between;background:var(--paper);padding:0 27px;box-shadow:0 1px 0 #19372a17;position:relative;z-index:5}
+.identity,nav{display:flex;align-items:center;gap:13px}
+.mark{width:42px;height:42px;stroke:none}
+h1{font-size:20px;letter-spacing:-.75px;line-height:1.24;font-weight:800}
+.byline{color:var(--quiet);font-size:12px;letter-spacing:.04px;margin-top:4px;font-weight:600}
+.byline b{padding:0 4px}
+nav{gap:5px;font-size:13px}
+nav button,.download{padding:0 15px;height:41px;border-radius:10px}
+.download{background:var(--deep);color:white;margin-left:7px;padding:0 18px}
+.download:hover{background:#0a3c35;color:white}
+#seeLocation{width:auto;white-space:nowrap;margin:0 30px 14px 0;height:37px;font-size:13px;padding:0 14px}
+#backToScene{width:auto;white-space:nowrap;padding:0 13px}
+main{flex:1;isolation:isolate;min-height:0;position:relative;overflow:hidden}
+#plan{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#plan.dragging{cursor:grabbing}
+.loading,noscript{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:12px;background:var(--paper);padding:18px 25px;font-size:14px;z-index:6;box-shadow:var(--shadow)}
+.surface{border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+.panel{position:absolute;top:var(--margin);left:var(--margin);width:var(--left);overflow:auto;scrollbar-width:thin;max-height:calc(100% - var(--margin) - 60px);z-index:3;overscroll-behavior:contain}
+.modes{padding:21px 20px 19px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:21px;line-height:1.28;font-weight:800;letter-spacing:-.68px}
+.status{background:#edf4ea;border-radius:18px;font-size:11px;font-weight:750;color:#406643;padding:5px 10px}
+.segmented{display:grid;grid-template-columns:1fr 1.1fr .9fr;background:#edf1ef;border-radius:10px;gap:2px;padding:4px;margin:17px 0 11px}
+.segmented button,.voltages button{padding:0 6px;min-height:34px;font-size:12.5px;border-radius:7px;color:var(--quiet);font-weight:750}
+.segmented button[aria-pressed=true]{background:var(--deep);color:white;box-shadow:0 1px 3px #11251f14}
+.segmented button:hover:not([aria-pressed=true]){color:var(--deep);background:#ffffff8c}
+.description{font-size:12.5px;color:var(--quiet);line-height:1.57;font-weight:550}
+.option-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;font-size:13px;font-weight:700}
+.voltages{display:flex;gap:6px}
+.voltages button{min-width:72px;border:1px solid #d9e2df;border-radius:8px}
+.voltages button[aria-pressed=true]{border-color:var(--green);color:#0e6257;background:#e7f5ef;box-shadow:inset 0 0 0 .5px var(--green);font-weight:800}
+#showLayers,#mobileNote{display:none}
+#layersPanel{padding:16px 20px 17px;border-top:1px solid var(--line)}
+h3{font-size:15px;font-weight:800;letter-spacing:-.33px}
+.reset{font-size:11.5px;color:var(--quiet);gap:5px;border-radius:6px;padding:4px 6px;margin-right:-5px}
+.reset svg{width:14px;height:14px}
+#layers{margin-top:10px}
+.layer{display:flex;gap:12px;width:100%;align-items:center;justify-content:flex-start;min-height:39px;line-height:1.32;font-size:13px;font-weight:650;border-radius:7px;padding:6px 0;text-align:left}
+.layer:hover{box-shadow:6px 0 #eff5f1,-6px 0 #eff5f1}
+.toggle{height:18px;width:32px;flex:none;border-radius:12px;background:#dbe1de;padding:3px;transition:background .13s;margin-left:auto}
+.toggle:before{content:"";display:block;width:12px;height:12px;background:white;border-radius:50%;box-shadow:0 1px 3px #15312822;transition:transform .13s}
+.layer[aria-checked=true] .toggle{background:var(--green)}
+.layer[aria-checked=true] .toggle:before{transform:translateX(14px)}
+.layer small{font-size:11px;line-height:1.4;color:var(--quiet);display:block;margin-top:3px;font-weight:600}
+.sample{display:inline-grid;place-items:center;width:20px;height:14px;border-radius:3px;flex-shrink:0}
+.sample.boundary{border:1.7px dashed #c74736;background:#fff8f5}
+.sample.green{background:#cfe3bb;border:1px solid #92b67c}
+.sample.roads{background:linear-gradient(90deg,#a4afae 0 22%,white 22% 28%,#a4afae 28% 72%,white 72% 78%,#a4afae 78% 100%);border:1px solid #819592}
+.sample.demolition{border:1px dashed #a23e2e;background:repeating-linear-gradient(-45deg,#fff4ed 0 3px,#d89076 3px 4px)}
+.sample.zones{border:1px dashed #604788;background:repeating-linear-gradient(45deg,#f1edf6 0 3px,#9b8fbc 3px 4px)}
+.sample.grade{border:1px dashed #00625c;background:#eaf7f5;font-size:13px;font-weight:800;color:#00625c;line-height:11px}
+.sample.constraints{border-top:2px dashed #304b68;border-bottom:2px dashed #007b9e;border-radius:0;background:repeating-linear-gradient(45deg,#fff 0 3px,#bd5a95 3px 4px)}
+.sample.photos{color:#233d66;height:18px}
+.sample.photos svg{width:18px;height:18px}
+.sample.impact{color:#417552;height:17px}
+.sample.impact svg{width:18px;height:18px}
+.key-note{display:flex;gap:9px;align-items:center;color:var(--quiet);font-size:11.5px;line-height:1.5;margin-top:11px;padding-top:15px;border-top:1px solid var(--line);font-weight:550}
+.sample.dashed{height:0;width:20px;border-top:2px dashed #5e766d;border-radius:0}
+.tools{position:absolute;top:var(--margin);right:var(--margin);display:grid;justify-items:center;gap:12px}
+.north{display:grid;justify-items:center;font-weight:800;font-size:12px;text-shadow:0 0 5px white,0 0 4px white;margin-bottom:3px;user-select:none}
+.north svg{width:23px;height:27px;stroke-width:1.6;filter:drop-shadow(0 1px 2px #334b3b1c)}
+.stack{display:flex;flex-direction:column;align-items:center;border-radius:11px}
+.stack button{width:42px;height:42px;border-radius:0;position:relative}
+.stack button:first-child{border-radius:11px 11px 0 0}
+.stack button:last-child{border-radius:0 0 11px 11px}
+.stack button+button:before{position:absolute;content:"";top:0;width:26px;border-top:1px solid var(--line)}
+.stack button[aria-pressed=true]{background:var(--green);color:white}
+.stack button svg{width:21px;height:21px}
+.coordinates,.credits{position:absolute;bottom:0;background:#fffffbee;font-weight:650;font-size:10px;color:#48605a;line-height:18px;padding:2px 9px}
+.coordinates{left:0;display:flex;align-items:center;gap:13px;font-size:11px;line-height:19px;font-variant-numeric:tabular-nums;border-radius:0 7px 0 0}
+#position{min-width:150px}
+#scale{min-width:38px;position:relative;display:inline-block;text-align:center;padding-bottom:2px;font-size:10px;line-height:15px}
+#scale:after{content:"";position:absolute;bottom:1px;left:0;right:0;height:4px;border:solid var(--ink);border-width:0 1.5px 1.5px}
+.credits{right:0;border-radius:7px 0 0 0;letter-spacing:.03px}
+#inspect{position:absolute;bottom:22px;transform:translateX(-50%);padding:0 16px;height:42px;gap:9px;font-size:12.5px;border-radius:22px}
+#inspect svg:last-child{width:14px;transform:rotate(180deg)}
+#tooltip{position:absolute;pointer-events:none;padding:7px 11px;color:white;background:#163f3bef;box-shadow:var(--shadow);border-radius:7px;font-size:12px;font-weight:700;z-index:2;max-width:260px}
+.detail{position:absolute;right:var(--margin);bottom:36px;width:min(365px,calc(100% - 2 * var(--margin)));padding:20px 21px;max-height:calc(100% - 78px);overflow:auto;overscroll-behavior:contain;z-index:4}
+.dismiss{width:32px;height:32px;border-radius:50%;background:#f0f4f1;flex-shrink:0}
+.dismiss svg{width:16px;height:16px}
+.detail .dismiss{position:absolute;right:15px;top:15px}
+#detailBody h2{font-size:19px;margin:5px 24px 8px 0}
+#detailBody p{font-size:13px;line-height:1.6;margin:8px 0;color:#395652}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.1px;color:var(--green);text-transform:uppercase}
+.measurements{margin:13px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#eef5ef;padding:10px;border-radius:9px}
+.measurements strong{font-size:16px;display:block}
+.measurements span{font-size:10px;color:var(--quiet);font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.links a,.textlink{font-size:12px;font-weight:750;text-decoration:none;display:inline-flex;gap:4px;align-items:center;background:#eef5ef;color:var(--green);border-radius:6px;padding:6px 9px}
+.links a:hover,.textlink:hover{text-decoration:underline}
+.links svg,.textlink svg,.source-link svg{width:13px;height:13px}
+dialog{color:var(--ink);background:var(--paper);border:none;box-shadow:0 16px 70px #072f303b;border-radius:20px;padding:0;width:min(590px,calc(100% - 32px));max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0d2e2b55;backdrop-filter:blur(3px)}
+.modal-top{position:sticky;top:0;background:var(--paper);z-index:1;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding:20px 24px}
+.modal-body{padding:20px 25px 27px;font-size:14px;font-weight:500;line-height:1.65;color:#395651}
+.modal-body h3{color:var(--ink);margin:18px 0 7px}
+.modal-body p+p,.modal-body details+p{margin-top:10px}
+.modal-body summary{font-size:14px;cursor:pointer;color:var(--green);padding:11px 0;font-weight:750}
+.modal-body details{margin:9px 0;border-bottom:1px solid var(--line)}
+.modal-body details p{padding:0 0 14px}
+.modal-body small{display:block;line-height:1.57}
+.source-link,#featureButtons button{display:flex;width:100%;padding:10px 0;align-items:center;justify-content:space-between;text-align:left;text-decoration:none;border-top:1px solid var(--line);font-size:13px;color:var(--green);gap:12px}
+.source-link:hover{text-decoration:underline}
+#featureButtons button{padding:11px 5px;border-radius:4px}
+#featureButtons button svg{width:15px;height:15px}
+#featureButtons h3{margin-top:20px}
+@media(max-height:800px) and (min-width:801px){
+  :root{--head:66px;--margin:16px;--left:313px}
+  .modes{padding:16px 17px}
+  .segmented{margin:12px 0 8px}
+  .option-row{margin-top:10px}
+  #layersPanel{padding:12px 17px}
+  .layer{min-height:32px;font-size:12.5px;padding:5px 0}
+  .panel{max-height:calc(100% - var(--margin) - 35px)}
+  #layers{margin-top:6px}
+  .key-note{padding-top:10px;margin-top:8px;font-size:11px}
+}
+@media(max-width:1000px){
+  :root{--left:300px;--margin:15px}
+  header{padding:0 18px}
+  h1{font-size:18px}
+  nav button{padding:0 10px}
+  .modes{padding:17px}
+  .segmented button{padding:0 4px;font-size:12px}
+  #layersPanel{padding:14px 17px}
+  .description,.key-note{font-size:11.5px}
+  #inspect{bottom:30px}
+}
+@media(max-width:800px), (max-height:540px) {
+  :root{--head:62px;--margin:12px}
+  header{padding:0 14px}
+  .mark{height:34px;width:34px}
+  .identity{gap:9px}
+  h1{font-size:16px;letter-spacing:-.5px}
+  .byline{font-size:10px;margin-top:2px}
+  nav{gap:2px}
+  nav button,.download{width:37px;height:38px;padding:0;margin-left:0}
+  nav span{display:none}
+  .panel{top:auto;bottom:max(24px,env(safe-area-inset-bottom));width:auto;max-height:calc(100% - 45px);right:var(--margin);overflow:hidden;border-radius:15px}
+  .modes{display:grid;grid-template-columns:1fr auto;gap:10px 8px;align-items:center;padding:12px}
+  .modes .section-head,.description{display:none}
+  .segmented{grid-column:1/-1;margin:0}
+  .segmented button{font-size:13px;min-height:34px}
+  .option-row{margin:0;justify-content:flex-start;font-size:12px}
+  .voltages{gap:4px}
+  .voltages button{min-width:57px;font-size:12px;min-height:35px}
+  #mobileNote{display:inline;color:var(--quiet);font-size:11px;font-weight:650}
+  #showLayers{display:flex;grid-column:2;height:35px;padding:0 10px;gap:6px;border-radius:7px;background:var(--pale);font-size:12px}
+  #showLayers svg{width:16px;height:16px}
+  #showLayers svg:last-child{width:13px}
+  #showLayers[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+  #layersPanel{display:none;max-height:calc(100dvh - var(--head) - 170px);overflow-y:auto;padding:10px 16px 12px}
+  .panel.expanded #layersPanel{display:block}
+  .layer{min-height:39px}
+  .stack button{width:38px;height:39px}
+  .tools{gap:9px;top:14px}
+  .north{font-size:10px;margin-bottom:0}
+  .north svg{height:23px;width:20px}
+  .coordinates,.credits{font-size:8.5px;padding:1px 5px;background:#fffffbbf;line-height:16px}
+  #position{display:none}
+  #scale{font-size:9px}
+  #inspect{left:var(--margin)!important;top:var(--margin);transform:none;bottom:auto;height:36px;font-size:12px;padding:0 12px;gap:6px}
+  #inspect svg{width:16px;height:16px}
+  #tooltip{display:none}
+  .detail{bottom:max(24px,env(safe-area-inset-bottom));max-height:58%;width:auto;left:var(--margin);padding:17px}
+  .modal-top{padding:16px}
+  .modal-top h2{font-size:18px}
+  .modal-body{padding:16px;font-size:13px}
+}
+@media(max-width:520px){
+  :root{--head:62px;--margin:10px}
+  header{padding:0 10px}
+  h1{font-size:14px;line-height:1.2}
+  h1 span{display:block}
+  .byline{display:none}
+  .stack button{height:37px;width:37px}
+  .stack button svg{height:19px;width:19px}
+  .tools{top:12px}
+  #inspect{height:35px;font-size:11.5px}
+  .option-row{gap:7px}
+  #showLayers{padding:0 7px}
+  .linked .mark{display:none}
+  #backToScene{font-size:12px;padding:0 10px;gap:4px}
+}
+@media(max-width:385px){
+  .linked h1{font-size:12px}
+  #backToScene svg{display:none}
+  .option-row>span{display:none}
+  .modes{padding:10px}
+  .identity{gap:6px}
+  h1{font-size:13px}
+  nav button,.download{width:34px;height:36px}
+}
+@media(max-height:540px){
+  :root{--head:48px;--margin:8px}
+  .byline,.north{display:none}
+  .panel{left:8px;right:auto;max-width:295px;bottom:24px}
+  .modes{padding:8px;gap:7px}
+  .segmented button,.voltages button{font-size:11px;min-height:28px}
+  .option-row>span{display:none}
+  .stack button{height:32px;width:34px}
+  #layersPanel{max-height:calc(100dvh - 208px)}
+  .detail{left:auto;max-width:330px;max-height:calc(100% - 30px)}
+  .tools{top:8px}
+}
+@media(max-width:599px) and (max-height:735px){
+  .tools{top:11px;display:flex;gap:8px;align-items:center}
+  .stack{flex-direction:row}
+  .stack button{width:35px;height:36px}
+  .stack button:first-child{border-radius:11px 0 0 11px}
+  .stack button:last-child{border-radius:0 11px 11px 0}
+  .stack button+button:before{width:1px;height:21px;top:8px;left:0}
+  .north{display:grid;gap:0}
+  .north svg{height:19px;width:18px}
+  #inspect{width:37px;padding:0}
+  #inspect span,#inspect svg:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.linked #standalone{display:none}
+#standalone{width:auto;padding:0 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5q-5-3-10 1v14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 3 2 6v15l7-3 6 3 7-3V3l-7 3-6-3Zm0 0v15m6-12v15"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18M8 3v18m8-18v18"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 3 16 8-7 2.5-3 7.5L4 3Z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2c-3.1 0-5 2-5.4 5A5.4 5.4 0 0 0 8 17.6h8A5.4 5.4 0 0 0 17.4 7C17 4 15 2 12 2Z M12 11v11m0-7 3-3"/></symbol>
+</svg>
+<header>
+  <div class="identity">
+    <svg class="mark" aria-hidden="true" viewBox="0 0 44 44">
+      <rect width="44" height="44" rx="12" fill="#114d48"/>
+      <path d="m8 15 14-7 14 7-14 7Z" fill="#c0e2bc"/>
+      <path d="M8 22l5-2.5 9 4.5 9-4.5 5 2.5-14 7Z" fill="#86c9b5"/>
+      <path d="M8 29l5-2.5 9 4.5 9-4.5 5 2.5-14 7Z" fill="#fdfdf9"/>
+    </svg>
+    <div><h1>Thames Valley Park <span>Data Centre</span></h1>
+      <div class="byline">Independent site study <b>·</b> Wokingham 262274</div>
+    </div>
+  </div>
+  <nav aria-label="Review documents">
+    <button data-dialog="help" title="Map guide" aria-label="Map guide"><svg><use href="#i-info"/></svg><span>Map guide</span></button>
+    <button data-dialog="sources" title="Sources and design references" aria-label="Sources and design references"><svg><use href="#i-book"/></svg><span>Sources</span></button>
+    <a id="standalone" class="download" href="../">Open 3D</a>
+    <button class="download" id="backToScene" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Back to 3D
+    </button>
+  </nav>
+</header>
+
+<main id="stage">
+  <canvas id="plan" aria-label="Interactive site plan. Use the arrow keys to pan, plus and minus to zoom, and Home to return to the site. Use Inspect features for a list." tabindex="0">
+    Enable canvas to compare the proposal with the existing campus.
+  </canvas>
+  <div class="loading" id="loading" role="status">Preparing the site map…</div>
+  <noscript>Enable JavaScript to use this map.</noscript>
+
+  <section class="panel surface" id="panel" aria-label="Site plan controls">
+    <div class="modes">
+      <div class="section-head">
+        <h2>Site plan</h2>
+        <span class="status">Outline application</span>
+      </div>
+      <div class="segmented" id="modes" role="group" aria-label="Plan view">
+        <button data-view="illustration" aria-pressed="true">Illustrative</button>
+        <button data-view="parameters" aria-pressed="false">Parameters</button>
+        <button data-view="existing" aria-pressed="false">Existing</button>
+      </div>
+      <p class="description" id="description"></p>
+      <div class="option-row" id="option">
+        <span>Substation</span>
+        <div class="voltages" role="group" aria-label="Illustrative substation voltage">
+          <button data-voltage="33" aria-pressed="true">33 kV</button>
+          <button data-voltage="132" aria-pressed="false">132 kV</button>
+        </div>
+      </div>
+      <span id="mobileNote"></span>
+      <button id="showLayers" aria-expanded="false" aria-controls="layersPanel"><svg><use href="#i-layers"/></svg> Layers <svg><use href="#i-chevron"/></svg></button>
+    </div>
+    <div id="layersPanel">
+      <div class="section-head"><h3>Map layers</h3>
+        <button class="reset" id="reset" title="Restore default layers"><svg><use href="#i-reset"/></svg> Reset</button>
+      </div>
+      <div id="layers"></div>
+      <div class="key-note"><span class="sample dashed"></span>Dashed lines show approximate positions.</div>
+    </div>
+  </section>
+  <div class="tools">
+    <div class="north" aria-label="Grid north is up" title="Grid north"><b>N</b>
+      <svg viewBox="0 0 24 27" aria-hidden="true"><path d="M12 2 3 24l9-5 9 5Z" fill="white" stroke="#244840"/><path d="M12 2v17l-9 5Z" fill="#244840" stroke="#244840"/></svg>
+    </div>
+    <div class="stack surface">
+      <button id="in" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+      <button id="out" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+    </div>
+    <div class="stack surface">
+      <button id="fit" title="Fit the application site (Home)" aria-label="Fit site"><svg><use href="#i-fit"/></svg></button>
+      <button id="region" title="Show the full 6 × 4 km area" aria-label="Show wider area"><svg><use href="#i-map"/></svg></button>
+      <button id="gridToggle" title="British National Grid" aria-label="British National Grid" aria-pressed="false"><svg><use href="#i-grid"/></svg></button>
+    </div>
+  </div>
+
+  <div class="coordinates" aria-hidden="true">
+    <span id="scale"></span><span id="position"></span>
+  </div>
+  <button id="inspect" class="surface" data-dialog="inspectList" aria-label="Inspect features">
+    <svg><use href="#i-cursor"/></svg><span>Inspect features</span><svg><use href="#i-chevron"/></svg>
+  </button>
+  <button class="credits" data-dialog="sources" title="Map data and licences">© OpenStreetMap contributors · Environment Agency</button>
+  <div id="tooltip" hidden></div>
+  <section class="detail surface" id="detail" aria-label="Selected feature" hidden>
+    <button class="dismiss" aria-label="Close feature details" id="closeDetail"><svg><use href="#i-close"/></svg></button>
+    <button class="download" id="seeLocation" hidden>See location in 3D</button>
+    <div id="detailBody" aria-live="polite"></div>
+  </section>
+</main>
+
+<dialog id="inspectList" aria-labelledby="inspectTitle">
+  <div class="modal-top"><h2 id="inspectTitle">Inspect features</h2>
+    <button class="dismiss" aria-label="Close feature list"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal-body"><p>Choose a feature on the visible layers to see its evidence and position.</p>
+    <div id="featureButtons"></div>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="modal-top"><h2 id="helpTitle">Map guide</h2>
+    <button class="dismiss" aria-label="Close map guide"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p>This independent study compares an outline application for a data centre at Thames Valley Park, Reading, with the existing campus. The council record lists all matters except access as reserved.</p>
+    <h3>Compare the plans</h3>
+    <p><strong>Illustrative</strong> opens on the 33 kV example. Select 132 kV to see the alternative substation, service road and landscaping. Switch on <strong>Tree changes</strong> to locate the four individual trees that differ in the revised report.</p>
+    <p><strong>Parameters</strong> shows the submitted zones and height labels above proposed ground. Use <strong>Ground levels</strong> to compare platform levels with existing spot labels. All elevations use metres above Ordnance Datum (AOD).</p>
+    <p><strong>Existing</strong> shows the current model. The hatched areas mark demolition on DM-0000. Compare them with the solid outlines of Buildings 1–3. Switching views preserves your position and scale.</p>
+    <p><strong>Summer viewpoints</strong> fits the four August camera positions in the landscape appraisal. Arrows show general viewing directions. Select a label to open its source links. This map makes no visibility prediction.</p>
+    <h3>Move and inspect</h3>
+    <p id="linkedHelp" hidden>Select a feature and choose <strong>See location in 3D</strong> to see that part of the selected layout. Summer viewpoints use the printed positions and approximate directions with a perspective camera. These views are unsuitable for assessing visibility. Choose <strong>Back to 3D</strong> to compare the selected layout from your previous camera position where possible.</p>
+    <p>Drag to move the map. Pinch or scroll to zoom. Select a shape or use the feature list to see the underlying plan, evidence and limitations. The focus button fits the site, the folded map shows the wider area and the grid displays eastings and northings.</p>
+    <p>With the map focused, use the arrow keys to move, + and − to zoom, Home for the site or End for the wider area. Escape closes a feature or dialog.</p>
+    <h3>Reading the evidence</h3>
+    <p>Dashed outlines and plotted symbols show approximate positions. Colours identify uses. Building colours do not specify finishes. Plans take priority over rendered views. The study is unsuitable for measurements, legal boundaries or construction.</p>
+    <p><button class="textlink" data-dialog="sources">See sources and design references <svg><use href="#i-arrow"/></svg></button></p>
+  </div>
+</dialog>
+<dialog id="sources" aria-labelledby="sourceTitle">
+  <div class="modal-top"><h2 id="sourceTitle">Sources &amp; design references</h2>
+    <button class="dismiss" aria-label="Close sources"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal-body" id="citations"></div>
+</dialog>
+<script>
+/* Shared north-up cartography for the screen map and the printed review.
+ * Coordinates stay in local metres east and north until the canvas transform.
+ */
+'use strict';
+const Atlas = (() => {
+  const degrees = Math.PI / 180;
+  const font = 'Manrope, Arial, sans-serif';
+  const siteBounds = [-169, -240, 171, 66];
+  const photoBounds = [-485,-473,255,468];
+  const areaBounds = [-4700, -1300, 1300, 2700];
+  const defaults = {
+    view: 'illustration', voltage: 33, boundary: true, green: true, roads: true,
+    demolition: false, zones: false, grade: false, constraints: false, impact: false,
+    photos: false, grid: false, selected: null,
+  };
+  const ink = '#183c40';
+  const colours = {
+    halls: ['#176863','#114e4b','#ffffff'],
+    admin: ['#8ed0b8','#327966','#133d39'],
+    electrical: ['#80b6c2','#346b78','#123b46'],
+    generators: ['#b8ccdb','#557189','#223f54'],
+    flues: ['#6989a3','#394f6b','#ffffff'],
+    fuel: ['#a5cbd4','#547f8b','#204854'],
+    sub: ['#efbc6a','#995710','#51300c'],
+    tanks: ['#90a7b8','#4e6e88','#142c38'],
+    pressure: ['#edc382','#995710','#533916'],
+    lodge: ['#d9af73','#8a5e30','#533916'],
+  };
+  const constrain = (x, low, high) => Math.max(low, Math.min(high, x));
+  const point = (v,x,y) => [v.cx+(x-v.x)*v.z, v.cy-(y-v.y)*v.z];
+  const world = (v,x,y) => [v.x+(x-v.cx)/v.z, v.y-(y-v.cy)/v.z];
+  const shown = (v, bounds, pad=0) =>
+    bounds[2] >= v.left-pad && bounds[0] <= v.right+pad &&
+    bounds[3] >= v.bottom-pad && bounds[1] <= v.top+pad;
+
+  function fit(width, height, bounds=siteBounds, padding=20) {
+    const [l,b,r,t] = bounds;
+    return {x:(l+r)/2, y:(t+b)/2,
+      z:Math.min((width-2*padding)/(r-l), (height-2*padding)/(t-b))};
+  }
+
+  // Index the context in 200 m groups. Paths are built lazily, only once
+  // for each group visible on screen. Preserve winding for polygon holes.
+  function indexContext(data) {
+    const cells = {};
+    function add(kind, coords, width, rings, circle=false) {
+      const category = cells[kind] ??= new Map();
+      const tile = Math.floor(coords[0]/2000)+','+Math.floor(coords[1]/2000)+','+width;
+      let batch = category.get(tile);
+      if (!batch) {
+        batch = {bounds:[Infinity,Infinity,-Infinity,-Infinity], width:width/10,
+                 rings:[], circle, path:null};
+        category.set(tile,batch);
+      }
+      const b=batch.bounds;
+      for (let i=0; i+1<coords.length; i+=2) {
+        const x=coords[i]/10, y=coords[i+1]/10;
+        b[0]=Math.min(b[0],x); b[1]=Math.min(b[1],y);
+        b[2]=Math.max(b[2],x); b[3]=Math.max(b[3],y);
+      }
+      batch.rings.push(...rings);
+    }
+    for (const [name,polys] of Object.entries(data.polygons))
+      for (const poly of polys) add(name,poly[0],0,poly);
+    for (const [name,lines] of Object.entries(data.lines))
+      for (const [width,line] of lines) add(name,line,width,[line]);
+    for (let i=0; i<data.crowns.length; i+=3) {
+      const mark = data.crowns.slice(i,i+3);
+      add('crown'+((mark[0]+mark[1])&1),mark,0,[mark],true);
+    }
+    return Object.fromEntries(Object.entries(cells).map(([k,g]) => [k,[...g.values()]]));
+  }
+
+  function makeBatch(batch) {
+    const path=new Path2D();
+    for (const ring of batch.rings) {
+      const x=ring[0]/10, y=ring[1]/10;
+      if (batch.circle) {
+        path.moveTo(x+ring[2]/10,y);
+        path.arc(x,y,ring[2]/10,0,Math.PI*2);
+      } else {
+        path.moveTo(x,y);
+        for (let i=2; i<ring.length; i+=2) path.lineTo(ring[i]/10,ring[i+1]/10);
+        if (!batch.width) path.closePath();
+      }
+    }
+    batch.rings=null;
+    return path;
+  }
+
+  function geometry(feature, origin) {
+    const path=new Path2D(), points=[];
+    const {type,coordinates:c}=feature.geometry;
+    const bounds=[Infinity,Infinity,-Infinity,-Infinity];
+    function local([x,y]) {
+      x-=origin[0]; y-=origin[1];
+      bounds[0]=Math.min(bounds[0],x); bounds[1]=Math.min(bounds[1],y);
+      bounds[2]=Math.max(bounds[2],x); bounds[3]=Math.max(bounds[3],y);
+      return [x,y];
+    }
+    function line(coords, close=false) {
+      path.moveTo(...local(coords[0]));
+      for (let i=1;i<coords.length;i++) path.lineTo(...local(coords[i]));
+      if (close) path.closePath();
+    }
+    if (type==='Point') points.push(local(c));
+    if (type==='MultiPoint') points.push(...c.map(local));
+    if (type==='LineString') line(c);
+    if (type==='MultiLineString') for (const l of c) line(l);
+    if (type==='Polygon') for (const ring of c) line(ring,true);
+    if (type==='MultiPolygon') for (const poly of c) for (const ring of poly) line(ring,true);
+    return {id:feature.id,...feature.properties,path,points,type,bounds};
+  }
+
+  async function localJSON(path) {
+    const response=await fetch(path);
+    if (!response.ok) throw Error(path+' · HTTP '+response.status);
+    return response.json();
+  }
+
+  async function load() {
+    const bundled=window.REVIEW_FILES;
+    const geo=bundled ? bundled.overlay : await localJSON('data/site.geojson');
+    const bytes=bundled ? Uint8Array.from(atob(bundled.context),c=>c.charCodeAt(0)) :
+      new Uint8Array(await (await fetch(document.querySelector('meta[name="viewer-map"]') ?
+        'data/context.json':'data/context.json.gz')).arrayBuffer());
+    // Some HTTP servers automatically decompress the .gz file.
+    const raw=bytes[0]===31 && bytes[1]===139 ?
+      await new Response(new Blob([bytes]).stream().pipeThrough(
+        new DecompressionStream('gzip'))).json() : JSON.parse(new TextDecoder().decode(bytes));
+    const features=geo.features.map(f=>geometry(f,geo.metadata.origin));
+    const lookup=Object.fromEntries(features.map(f=>[f.id,f]));
+    await Promise.all([document.fonts.load('750 14px Manrope'), document.fonts.ready]);
+    return {info:geo.metadata,features,lookup,base:indexContext(raw)};
+  }
+
+  function context(ctx,v,base) {
+    const {z}=v;
+    ctx.save();
+    ctx.fillStyle='#e3e8e5';
+    ctx.fillRect(v.left,v.bottom,v.right-v.left,v.top-v.bottom);
+    ctx.fillStyle='#f4f3eb';
+    ctx.fillRect(-4700,-1300,6000,4000);
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    function draw(name,fill,stroke,width=0,extra=0,dash=null) {
+      const items=base[name];
+      if (!items) return;
+      if (fill) ctx.fillStyle=fill;
+      if (stroke) ctx.strokeStyle=stroke;
+      if (dash) ctx.setLineDash(dash);
+      for (const group of items) {
+        if (!shown(v,group.bounds,12)) continue;
+        const p=group.path ??= makeBatch(group);
+        if (fill) ctx.fill(p);
+        if (stroke) {
+          ctx.lineWidth=width || group.width+extra;
+          ctx.stroke(p);
+        }
+      }
+      if (dash) ctx.setLineDash([]);
+    }
+    draw('park','#e3ebd9');
+    draw('wood','#cfdcc7');
+    draw('grass','#e4ebda');
+    draw('lawn','#e0ebd5');
+    draw('water','#b2d8de','#91bcc4',.7/z);
+    draw('stream',null,'#a7cfd6');
+    draw('paving','#e3e2d9');
+    if (z>.32) draw('foot',null,'#fdfbf5');
+    for (const name of ['road','major']) draw(name,null,'#d9d9cf',0,1.7/z);
+    for (const name of ['road','major']) draw(name,null,'#fffef9');
+    draw('deck','#e2dfd4');
+    draw('kerb','#cecec4');
+    draw('parking','#e2e1d9');
+    draw('street','#fffdf6');
+    draw('walk','#f8f7ee');
+    draw('court','#efebdf');
+    if (z>.85) draw('bay',null,'#cdd0c8',Math.max(.11,.7/z));
+    draw('row',null,'#a3bb91');
+    draw('hedge','#abc69d');
+    draw('rail',null,'#bcb9af',Math.max(.46/z,1.95));
+    if (z>.52) draw('rail',null,'#f9f7ed',1.08,0,[2.6,3.1]);
+    if (z>.2) {
+      draw('crown0','#bed2aeaa',z>1?'#a7bf988c':null,.6/z);
+      draw('crown1','#a8c599a6',z>1?'#97b5888a':null,.6/z);
+    }
+    draw('house','#d9dbd4',z>.3?'#c3c9c2':null,.8/z);
+    draw('link','#b7bfb8','#939f9a',.7/z);
+    ctx.restore();
+  }
+
+  function label(ctx,v,coord,text,options={}) {
+    const {size=12, weight=700, color=ink, angle=0, halo, bg, dy=0, dx=0,
+           pad=6, radius=5, tracking=0, maxWidth=10000, align='center'}=options;
+    const [x,y]=point(v,...coord);
+    if (x<-240 || x>v.w+240 || y<-120 || y>v.h+120) return;
+    ctx.save();
+    ctx.translate(x+dx,y+dy);
+    ctx.rotate(angle*degrees);
+    ctx.textAlign=align;
+    ctx.textBaseline='middle';
+    ctx.font=weight+' '+size+'px '+font;
+    if (tracking) ctx.letterSpacing=tracking+'px';
+    const lines=Array.isArray(text)?text:[text];
+    const width=Math.min(maxWidth,Math.max(...lines.map(s=>ctx.measureText(s).width)));
+    const step=size*1.27;
+    const height=step*lines.length;
+    if (v.print) {
+      const cosine=Math.abs(Math.cos(angle*degrees)), sine=Math.abs(Math.sin(angle*degrees));
+      const halfW=(cosine*width+sine*height)*.5+3, halfH=(sine*width+cosine*height)*.5+3;
+      const x0=x+dx+(align==='left'?width*.5:align==='right'?-width*.5:0);
+      if (x0<halfW || x0>v.w-halfW || y+dy<halfH || y+dy>v.h-halfH) {
+        ctx.restore();
+        return;
+      }
+    }
+    if (bg) {
+      ctx.fillStyle=bg;
+      ctx.beginPath();
+      const offset=align==='center' ? -width/2 : align==='right' ? -width : 0;
+      ctx.roundRect(offset-pad,-height/2-pad*.77,width+pad*2,height+pad*1.54,radius);
+      ctx.fill();
+    }
+    lines.forEach((s,i)=>{
+      const y0=(i-(lines.length-1)/2)*step;
+      if (halo) {
+        ctx.strokeStyle=halo;
+        ctx.lineJoin='round';
+        ctx.lineWidth=3.4;
+        ctx.strokeText(s,0,y0,maxWidth);
+      }
+      ctx.fillStyle=color;
+      ctx.fillText(s,0,y0,maxWidth);
+    });
+    ctx.restore();
+  }
+
+  function surroundingLabels(ctx,v,s) {
+    const z=v.z;
+    const options={size:constrain(10+z,10,13),weight:600,color:'#63746b',halo:'#f7f8f1ee',tracking:.5};
+    const place=(xy,name,angle=0,other={})=>label(ctx,v,xy,name,{...options,angle,...other});
+    if (z>.58) {
+      if (z<1.2) place([-628,293],'River Thames',-40,{color:'#356d83'});
+      place([-102,55],'Campus lake',-20,{color:'#397081',halo:'#c5e2e7'});
+      place([-165,71],'Thames Valley Park Drive',-36,{size:constrain(7+2.8*z,10,13)});
+      place(z>1.45?[85,-227]:[5,-244],'Great Western Main Line',-12.3,{tracking:.8});
+      if (z>1.2) place([170,133],'Campus Park Drive',-65);
+    } else {
+      if (z>=.34 || !s.boundary) place([-315,145],'Thames Valley Park',0,{size:12});
+      place([0,-310],'Great Western Main Line',-14,{size:10});
+      if (z>.1) place([-651,270],'River Thames',-41,{color:'#356d83'});
+      place([-790,-1015],'Palmer Park');
+      place([-3300,-706],'Reading',0,{size:16,weight:800});
+      place([-3200,1080],'Caversham');
+      place([746,1460],'Sonning');
+    }
+    if (z<.43 && s.boundary) {
+      label(ctx,v,[0,50],'Application site',{size:12,dy:-20,bg:ink,color:'white',pad:8});
+    }
+  }
+
+  function draw(canvas,data,settings,camera,viewport) {
+    const s={...defaults,...settings};
+    const {w,h,ratio=1,cx=w/2,cy=h/2}=viewport;
+    const {z}=camera;
+    const v={...camera,w,h,cx,cy,print:viewport.print,left:camera.x-cx/z,right:camera.x+(w-cx)/z,
+             top:camera.y+cy/z,bottom:camera.y-(h-cy)/z};
+    if (canvas.width!==Math.round(w*ratio)) canvas.width=Math.round(w*ratio);
+    if (canvas.height!==Math.round(h*ratio)) canvas.height=Math.round(h*ratio);
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    const f=data.lookup;
+    const hit=[];
+    const existing=s.view==='existing', pp=s.view==='parameters';
+    const option=pp?'parameters':'kv'+s.voltage;
+    const current=k=>f[option+'-'+k];
+    const visibleSite=shown(v,[-176,-234,176,55],25);
+    const check=element=>{if (element && !hit.includes(element)) hit.push(element);};
+
+    function area(el,fill,stroke,width=1,dash=[],interactive=true) {
+      if (!el) return;
+      if (fill) {
+        ctx.fillStyle=fill;
+        ctx.fill(el.path,'evenodd');
+      }
+      if (stroke) {
+        ctx.setLineDash(dash.map(n=>n/z));
+        ctx.strokeStyle=stroke;
+        ctx.lineWidth=width/z;
+        ctx.stroke(el.path);
+        ctx.setLineDash([]);
+      }
+      if (interactive) check(el);
+    }
+    function hatch(el,colour,spacing,reverse=false) {
+      ctx.save();
+      ctx.clip(el.path,'evenodd');
+      const path=new Path2D();
+      const d=reverse?-1:1;
+      for (let x=-520; x<520; x+=spacing/z) {
+        path.moveTo(x-240*d,-270); path.lineTo(x+240*d,210);
+      }
+      ctx.lineWidth=1/z;
+      ctx.strokeStyle=colour;
+      ctx.stroke(path);
+      ctx.restore();
+    }
+    function dot(x,y,r,fill,stroke,width=1) {
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle=fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle=stroke;
+        ctx.lineWidth=width/z;
+        ctx.stroke();
+      }
+    }
+    ctx.save();
+    ctx.translate(cx-camera.x*z,cy+camera.y*z);
+    ctx.scale(z,-z);
+    context(ctx,v,data.base);
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    const boundary=f['application-boundary'];
+    if (!existing && visibleSite) {
+      // Mask existing development only inside the red line.
+      area(boundary,'#fcfaf3',null,0,[],false);
+      if (s.green) {
+        area(current('green'),'#d0e4bb','#b0c69e',.65,[3,3]);
+        const crowns=current('crowns');
+        if (crowns) area(crowns,'#b7ceae','#849f7f',.65,[3,3]);
+        const trees=current('trees');
+        if (trees && z>.72) {
+          for (const [i,[x,y]] of trees.points.entries()) {
+            const r=1.6+(i%5)*.19;
+            dot(x,y,r,'#86b477bb','#578755',.62);
+            if (z>1.45) dot(x,y,.44,'#467b49');
+          }
+          check(trees);
+        }
+      }
+      if (s.roads) {
+        for (const k of ['drive','service']) area(current(k),'#a4afae','#718582',.8,[4,3]);
+        area(current('parking'),null,'#fcfdf8',constrain(.36*z,.75,2));
+      }
+    }
+    for (const i of [1,2,3,4,5]) {
+      const el=f['campus-b'+i];
+      if (i>3 || existing)
+        area(el, i>3?'#ccd2c9':'#95b7b7',i>3?'#8d9e96':'#235c63',i>3?.9:1.75);
+    }
+    if (visibleSite && !existing) {
+      for (const k of ['green','drive','service','parking']) {
+        if ((k==='green'?s.green:s.roads) && current(k)) check(current(k));
+      }
+      for (const key of Object.keys(colours)) {
+        const el=current(key);
+        if (!el) continue;
+        const [fill,stroke]=colours[key];
+        area(el,fill,'#fffdf7',2.25,[],false);
+        area(el,null,stroke,1.1,[4,3]);
+      }
+      if (s.zones) {
+        for (const k of ['main','sub']) {
+          const el=f['zones-'+k];
+          area(el,'#7a63a819','#604788',2,[7,4]);
+          hatch(el,'#5f46893a',10);
+        }
+        area(f['zones-band'],'#ffb75ba8',null);
+        area(f['zones-front'],null,'#ca5912',2.9,[9,2]);
+      }
+      if (s.constraints) {
+        area(f['constraints-gas'],null,'#b44685aa',Math.min(z*.5,1.1));
+        for (const k of ['fence','walls']) {
+          const el=pp?f['constraints-'+k]:current(k);
+          area(el,null,k==='fence'?'#304b68':'#007b9e',k==='fence'?1.7:3,[6,3]);
+        }
+      }
+    }
+    if (s.grade && visibleSite && !existing) {
+      for (const k of ['main','sub']) {
+        const el=f['grade-'+k];
+        area(el,'#3c988e21','#00625c',2,[7,3]);
+        hatch(el,'#ffffff63',9,true);
+      }
+      for (const el of data.features.filter(e=>e.layer==='edge')) check(el);
+    }
+    if (s.demolition && visibleSite) {
+      for (const k of ['b1','b2','b3','link1','link2']) {
+        const dem=f['demolition-'+k];
+        area(dem,existing?'#f3a88e8e':'#ed937b55','#a23e2e',1.75,[5,3]);
+        hatch(dem,'#a44d3d9e',8,true);
+        if (!existing && k.startsWith('b')) area(f['campus-'+k],null,'#12434fd9',1.15);
+      }
+    }
+    if (s.boundary && visibleSite) {
+      area(boundary,null,'#fffef9ef',4.3,[],false);
+      area(boundary,null,'#c74736',2.15,[8,4]);
+    }
+    if (s.grid) {
+      const step=z<.21?500:z<.61?200:z<1?100:50;
+      ctx.lineWidth=.75/z;
+      ctx.strokeStyle='#274d5a43';
+      ctx.beginPath();
+      for (let x=Math.ceil(v.left/step)*step; x<v.right; x+=step) {
+        ctx.moveTo(x,v.bottom); ctx.lineTo(x,v.top);
+      }
+      for (let y=Math.ceil(v.bottom/step)*step;y<v.top;y+=step) {
+        ctx.moveTo(v.left,y); ctx.lineTo(v.right,y);
+      }
+      ctx.stroke();
+    }
+    if (visibleSite && !existing && s.roads)
+      for (const k of ['main','second']) check(f['access-'+k]);
+    const targets=[];
+    const impacts=data.features.filter(e=>e.layer==='impact');
+    if (s.impact && !existing && !pp && visibleSite) {
+      for (const el of impacts) {
+        check(el);
+        const [x,y]=el.points[0];
+        const col=s.voltage===33?'#24613d':'#aa341e';
+        // True stem anchor. T36 and T37 are close, so place status badges
+        // at the ends of leader lines and keep both independently selectable.
+        dot(x,y,Math.min(1.1,3.5/z),col,'#fff',1);
+      }
+    }
+    const photos=s.photos ? data.features.filter(el=>el.layer==='photos') : [];
+    for (const el of photos) check(el);
+    const selected=hit.find(el=>el.id===s.selected);
+    if (selected && selected.layer!=='photos') {
+      if (selected.points.length) {
+        for (const [x,y] of selected.points)
+          dot(x,y,10/z,'#ffffff19','#ef712e',2.5);
+      } else {
+        area(selected,null,'#fffef5',5,[],false);
+        area(selected,null,'#dc591e',2.6,[6,3],false);
+      }
+    }
+    ctx.restore();
+    surroundingLabels(ctx,v,s);
+    if (s.grid) {
+      const step=z<.21?500:z<.61?200:z<1?100:50;
+      const [e,n]=data.info.origin;
+      const opt={size:10,weight:650,color:'#4a5b66',halo:'#fffffa'};
+      for (let x=Math.ceil(v.left/step)*step; x<v.right; x+=step)
+        label(ctx,v,[x,v.top],(x+e)+' E',{...opt,dy:13});
+      for (let y=Math.ceil(v.bottom/step)*step;y<v.top;y+=step)
+        label(ctx,v,[v.right,y],(y+n)+' N',{...opt,dx:-30});
+    }
+    if (z>.53) {
+      for (const [n,x,y] of [[1,-63,-81],[2,10,-69],[3,67,-26],[4,116,61],[5,113,132]]) {
+        if ((n<=3 && (existing || s.demolition)) || n>3) {
+          const dem = n<=3 && s.demolition;
+          const opts = dem || n<=3 ? {bg:dem?'#893f32':'#245962',color:'#fff',pad:7}
+            : {color:'#50665e',halo:'#f1f4ed',weight:650};
+          label(ctx,v,[x,y],z>=1.65?'Building '+n:'B'+n,{...opts,size:constrain(z*6.5,10,13)});
+        }
+      }
+    }
+    if (visibleSite && !existing && z>.55) {
+      const small=z<1.33;
+      if (!s.grade && !s.demolition) {
+        const block=(k,coord,title,angle,min,along,maxSize=13)=>{
+          if (z<min) return;
+          const el=current(k), text=pp?'+'+el.relativeM+' m':title;
+          const size=constrain(z*(k==='halls'?8:5.8),k==='halls'?12:10,maxSize);
+          label(ctx,v,coord,text,{angle,size,weight:800,color:colours[k][2],maxWidth:along*z});
+        };
+        block('halls',[-10,-77],'Data halls',-28.9,.55,113,18);
+        block('admin',[-20,-43],small?'Offices':'Administration',-28.9,.84,76);
+        block('electrical',[7,-110],'Electrical',-28.9,.84,106);
+        block('generators',[28,-147],'Generators',-28.9,.89,105);
+        for (const coord of [[-77,-142],[79.5,-55]]) block('fuel',coord,'Fuel cells',61.1,1.02,68);
+        if (pp) {
+          block('flues',[34,-157.7],'',-28.9,1.39,112,11);
+          block('tanks',[95,-103.6],'',-28.9,2.4,17,10.5);
+          block('tanks',[-38.8,-178],'',-28.9,3.2,10,10.5);
+          block('lodge',[-115,-54],'',5.8,2.15,16,10.5);
+          block('pressure',[-121.5,-73.1],'',61.1,6,5.4,10);
+        }
+      }
+      if (!s.grade && !(s.demolition && pp)) {
+        const subText=pp?'+7.5 m':s.voltage+' kV';
+        const centre=s.voltage===33 && !pp?[107,-41]:[103,-33.5];
+        label(ctx,v,centre,subText,{angle:-28.9,color:colours.sub[2],
+              size:constrain(z*6,10,14),weight:800,maxWidth:(pp||s.voltage===132?33:28)*z});
+      }
+      if (s.grade) {
+        for (const [xy,k] of [[[-10,-77],'main'],[[103,-33],'sub']]) {
+          const el=f['grade-'+k];
+          label(ctx,v,xy,small?'+'+el.groundAOD+' m':[el.name,'+'+el.groundAOD.toFixed(2)+' m AOD'],
+            {size:small?10:12,bg:'#155e58',color:'white',pad:7});
+        }
+        if (z>=1.08) for (const el of data.features.filter(e=>e.layer==='edge')) {
+          label(ctx,v,el.points[0],'+'+el.existingAOD.toFixed(2),
+            {size:z<1.5?10:11,weight:800,color:'#743920',bg:'#fff6e8f3',pad:3});
+        }
+      }
+      if (s.roads) {
+        for (const [k,angle,txt] of [['main',.7,'Main access'],['second',1.11,'Secondary access']]) {
+          const coord=f['access-'+k].points[0];
+          const [x,y]=point(v,...coord);
+          ctx.save();
+          ctx.translate(x,y);
+          ctx.rotate(angle);
+          ctx.fillStyle=ink;
+          ctx.strokeStyle='white';
+          ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-8,-7);ctx.lineTo(-4,0);
+          ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+          if (z>1.07 && !s.eastDetail) {
+            const offset=k==='main'&&z>1.6&&x>105?{dx:-16,dy:-11,align:'right'}:{dy:-25};
+            label(ctx,v,coord,txt,{...offset,color:ink,halo:'#fffefa',weight:800,size:11.5});
+          }
+        }
+      }
+      if (s.impact && !pp && z>.79) {
+        const colour=s.voltage===33?'#24613d':'#a63723';
+        for (const [i,el] of impacts.entries()) {
+          const [x,y]=point(v,...el.points[0]);
+          const dx=[15,29,18,25][i];
+          const dy=[14,Math.max(12,20-z*7),-19,-2][i];
+          const u=x+dx, t=y+dy;
+          ctx.save();
+          ctx.lineWidth=2.7;ctx.strokeStyle='#fffef8';
+          ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,t);ctx.stroke();
+          ctx.lineWidth=1.2;ctx.strokeStyle=colour;ctx.stroke();
+          ctx.restore();
+          const text=(s.voltage===132?'× ':'')+el.key.toUpperCase();
+          label(ctx,v,el.points[0],text,{dx,dy,size:10,weight:800,
+            color:'white',bg:el===selected?'#b34c0e':colour,pad:3});
+          targets.push({u,t,el});
+        }
+      }
+    }
+    // Arrows indicate published compass directions, never a line of sight.
+    // Keep neighbouring labels apart without moving their camera positions.
+    for (const el of photos) {
+      const [x,y]=point(v,...el.points[0]);
+      const offset=el.viewpoint===10?[18,16]:el.viewpoint===11?[-19,-4]:[-16,-18];
+      const [u,t]=[x+offset[0],y+offset[1]];
+      const color=el===selected?'#b34c0e':'#233d66';
+      ctx.save();
+      ctx.lineWidth=1.6;ctx.strokeStyle=color;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,t);ctx.stroke();
+      ctx.translate(x,y);
+      ctx.rotate((el.direction==='South'?180:el.direction==='South East'?135:0)*degrees);
+      ctx.fillStyle=color;
+      ctx.strokeStyle='#fffefa';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(6,5);ctx.lineTo(0,3);
+      ctx.lineTo(-6,5);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.restore();
+      label(ctx,v,el.points[0],'VP'+el.viewpoint,{size:10.5,weight:800,bg:color,
+            color:'white',pad:5,dx:offset[0],dy:offset[1]});
+      targets.push({u,t,el});
+    }
+    return {v,hit,ctx,targets};
+  }
+
+  function identify(result,x,y,radius=6) {
+    if (!result) return null;
+    const {ctx,v,hit}=result;
+    for (const {u,t,el} of result.targets) {
+      if (Math.abs(x-u)<18 && Math.abs(y-t)<11) return el;
+    }
+    const [a,b]=world(v,x,y);
+    let closest=null, dist=radius+6;
+    for (const el of hit) for (const [u,w] of el.points) {
+      const d=Math.hypot(u-a,w-b)*v.z;
+      if (d<dist) { closest=el; dist=d; }
+    }
+    if (closest) return closest;
+    ctx.save();
+    ctx.resetTransform();
+    ctx.lineWidth=radius*2/v.z;
+    let inside=null, edge=null;
+    for (let i=hit.length-1;i>=0;i--) {
+      const el=hit[i];
+      if (el.points.length) continue;
+      if (ctx.isPointInStroke(el.path,a,b)) { edge=el; break; }
+      // Large transparent layers should leave their underlying elements selectable.
+      if (el.key==='boundary') continue;
+      if (el.type.includes('Polygon') && ctx.isPointInPath(el.path,a,b,'evenodd')) {
+        if (el.layer==='zones' || el.layer==='grade') { inside ??= el; continue; }
+        inside=el;break;
+      }
+    }
+    ctx.restore();
+    return edge || inside;
+  }
+  return {defaults, colours, fit, point, world, load, draw, identify, siteBounds, areaBounds, photoBounds, constrain};
+})();
+
+</script>
+<script>
+/* Source pages refer to PDF page numbers, which can differ from printed folios. */
+'use strict';
+const Evidence = (() => {
+  const icon=name=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+  const external=(url,label,css='')=>'<a class="'+css+'" href="'+url+
+    '" target="_blank" rel="noopener noreferrer">'+label+icon('arrow')+'</a>';
+  const source=(info,key,page=1,label)=>{
+    const row=info.sources[key];
+    return external(row.url+'#page='+page,label || row.label+' · p. '+page);
+  };
+  const cite=(info,key,title)=>external(info.sources[key].url,
+    info.sources[key].label+' &nbsp; '+title,'source-link');
+
+  function overview(info) {
+    const plans=[
+      ['EX-0000','Location and grid'], ['EX-0001','Existing site'], ['DM-0000','Demolition'],
+      ['IP-0000','Illustrative proposal'],['IP-0001','33 kV example'],['IP-0002','132 kV example'],
+      ['IP-0100','Illustrative ground floor'], ['PP-0001','Ground levels'],
+      ['PP-0002','Building heights'],['PP-0003','Development zones'],['PP-0300','Sections'],
+    ];
+    const reports=['PS','TA','TR','TREES','DAS2','DAS3','DAS4','LVA','LVA7','SPRING','SUMMER'];
+    return '<p><strong>Evidence snapshot · 28 December 2026</strong></p>'+
+      '<p>'+external(info.url,'Wokingham application 262274')+
+      ' is an outline submission with all matters except access reserved. This independent study is unaffiliated with the applicant and planning authority. Check the register for later revisions and decisions.</p>'+
+      '<h3>Primary evidence · architectural drawings</h3>'+
+      '<p>The submitted plans establish the mapped geometry. The IP series illustrates a possible layout. The PP series describes the proposed parameters. The dashed site boundary is approximate and requires a measured survey.</p>'+
+      '<details><summary>Open individual plans and revisions</summary>'+
+      plans.map(([key,title])=>cite(info,key,title)).join('')+'</details>'+
+      '<h3>Secondary evidence · rendered views</h3>'+
+      '<p>The two façade studies in the Design and Access Statement correspond to different views on the consultation website. The renders inform appearance, screening and the treatment of planting. No dimensions, heights or locations are taken from them.</p>'+
+      '<div class="links">'+source(info,'DAS2',14,'Vertical fins · PDF p. 14')+
+      external('https://www.tvpdc.co.uk/','Website home')+'</div>'+
+      '<div class="links">'+source(info,'DAS2',16,'Horizontal louvres · PDF p. 16')+
+      external('https://www.tvpdc.co.uk/our-proposals','Proposals gallery')+'</div>'+
+      '<p>The vertical study shows closely spaced blades and a darker roof screen. The horizontal study uses pale bands and a curved glazed entrance corner. Neither represents a confirmed finish.</p>'+
+      '<h3>Photographic viewpoints</h3>'+
+      '<p>The summer layer uses the four August comparison sheets. The April baseline panoramas have separate camera locations and lens heights. The final summer sheet’s heading says VP10. The captions and landscape appraisal identify the Shepherds Avenue view as VP11.</p>'+
+      '<div class="links">'+source(info,'LVA',15,'Appraisal · p. 15')+source(info,'SUMMER',1,'Summer comparisons')+source(info,'SPRING',1,'Spring panoramas')+'</div>'+
+      '<h3>Checks and unresolved details</h3>'+
+      '<p>The '+source(info,'TR',2,'transport response received on 18 December')+
+      ' reports an expected preference for the 132 kV option (§1.5). The response does not confirm a final choice. The initial 33 kV view is a comparison setting.</p>'+
+      '<p>PP-0002 gives heights above proposed ground. The planning statement describes an approximate 30.5 m maximum on PDF p. 12 but uses “&gt;” before heights in its table on p. 15. This study reports the drawing labels without assigning a legal maximum or minimum.</p>'+
+      '<p>The revised tree report cites earlier R2-02 layouts. Its removal counts require checking against R2-03. Active charging figures differ between the statement, transport assessment and highways comments.</p>'+
+      '<details><summary>Open supporting documents</summary>'+
+      reports.map(k=>external(info.sources[k].url,info.sources[k].label,'source-link')).join('')+'</details>'+
+      '<details><summary>How the plans were aligned</summary>'+
+      '<p>British National Grid, EPSG:27700, in metres. The model origin is E 474700, N 174200 at 42 m Ordnance Datum. EX-0000 supplies 14 grid lines. Each other plan uses 10 common red-line segment centres, with 150 further centres checked independently of that fit.</p>'+
+      '<p>The largest discrepancy between aligned drawing samples is under 0.05 m. That tests matching linework on related sheets. The independent model comparison gives centre differences of 0.56, 0.42 and 2.02 m for Buildings 1, 2 and 3 respectively. No survey accuracy is implied. Do not scale these maps.</p></details>'+
+      '<h3>Map credits</h3><small>Map data © '+external('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')+
+      ' under '+external('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')+
+      '. Contains Environment Agency information © Environment Agency and/or database right under the '+
+      external('https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/','Open Government Licence v3.0')+
+      '. Canopy marks in the context map are indicative LiDAR returns. Manrope © The Manrope Project Authors, SIL Open Font License 1.1. Planning documents and consultation images belong to their respective rights holders.</small>';
+  }
+
+  const descriptions={
+    halls:'The illustrative ground floor shows four hall bays. The concept has three storeys with cooling equipment screened at roof level.',
+    admin:'The offices face the estate road. The rendered studies explore vertical fins and horizontal louvres. Final glazing, finishes and screening remain open.',
+    electrical:'The electrical zone lies behind the halls. Its footprint differs between the parameter and illustrative plans.',
+    fuel:'The examples show fuel cell compounds on both sides of the main building. The planning statement describes double-stacked solid oxide fuel cells.',
+    generators:'The backup generators occupy the rear strip. The height plan distinguishes the generators from their taller flues.',
+    flues:'The height plan assigns a separate label to the rear flue zone. The plan does not establish the final shape or number of stacks.',
+    tanks:'These areas correspond to ancillary plant and tanks. The symbols indicate locations only.',
+    lodge:'The entrance lodge is identified in the parameter plan. Its base lies outside both platforms with a stated proposed level.',
+    pressure:'The pressure reducing station lies near the western edge, outside the two areas with stated proposed ground levels.',
+    green:'The landscape zone includes retained and enhanced areas. The drawings do not guarantee how much screening planting will provide at opening or at maturity.',
+    crowns:'The muted green canopy areas trace symbols for existing trees on this illustration. Check proposed removals in the separate tree assessment. The size and extent of the symbols cannot establish actual screening.',
+    trees:'The green symbols come from the illustrative plan. They indicate planting intent. Use the revised tree report for retention and removal figures.',
+    drive:'The example has a drive around the main building. The design statement describes an 8 m one-way perimeter road and a 10 m central access road.',
+    service:'The eastern route serves the substation and emergency access. Its alignment and turning space change between the examples.',
+    parking:'Both examples show 72 car spaces, including 8 accessible spaces. The transport assessment lists 36 cycle spaces. Initial active EV provision is unresolved. The statement gives 7 spaces, the transport assessment describes 2 accessible plus 10 others and the highways comments cite 18.',
+    fence:'The fence follows the secure perimeter. The illustrative plans and parameter plan supply separate alignments. Its appearance remains open.',
+    walls:'The plans show indicative retaining wall positions. The wall varies with the existing ground and the proposed platform. A constant wall height would misrepresent the proposals.',
+    gas:'The hatching marks the planning exclusion zone along the west and south edges. This schematic is unsuitable for locating buried services.',
+    boundary:'The planning statement gives approximately 5.4 ha. The registered red line is consistent with that figure. The architects describe the underlying Land Registry image as approximate and call for a measured survey.',
+  };
+
+  function describe(data,el,s) {
+    const {info}=data;
+    const {layer,key}=el;
+    const refs=[], extra=[];
+    let tag='', name=el.name, body=descriptions[key]||'', table='';
+    function ref(k,p=1,caption) {
+      const html=source(info,k,p,caption);
+      if (!refs.includes(html)) refs.push(html);
+    }
+    if (el.source!=='MODEL') ref(el.source,el.page);
+    if (layer==='photos') {
+      tag='Summer viewpoint · 25 August 2026';
+      body='Camera at E '+el.easting+', N '+el.northing+' facing '+el.direction.toLowerCase()+
+        '. The sheet records a 50 mm lens at '+el.lensHeightM+' m above ground, a '+
+        el.horizontalFovDeg+'° cylindrical panorama and a Type '+el.viewType+' visualisation at '+el.time+'.';
+      extra.push('Use the existing and proposed images for visual context. The arrow indicates direction only.');
+      if (el.note) extra.push(el.note);
+      ref('LVA',15,'Appraisal · p. 15');
+      if (el.springPage) {
+        extra.push('The spring baseline uses a different camera position and a 1.70 m lens height.');
+        ref('SPRING',el.springPage,'Spring baseline · p. '+el.springPage);
+      }
+    } else if (layer==='application') {
+      tag='Application · approximate boundary';ref('PS',8);
+    } else if (layer==='demolition' || layer==='campus') {
+      tag=layer==='campus'?'Existing campus model':'Demolition plan · approximate';
+      if (layer==='campus') ref('EX-0001');
+      if (key.startsWith('link')) {
+        body='DM-0000 marks this connecting structure for demolition along with the three office buildings.';
+      } else {
+        const n=Number(key.slice(1));
+        if (n<=3) {
+          const diff=info.modelComparison[n-1];
+          body='DM-0000 marks Building '+n+' for demolition. The centres of the mapped demolition outline and existing model differ by about '+diff.offsetM.toFixed(2)+' m. Their intersection covers '+(diff.overlap*100).toFixed(1)+'% of their combined outline.';
+          extra.push('The original model stays in place. The difference may reflect how the two outlines were defined.');
+          ref('DM-0000');
+        } else {
+          body='Outside the application boundary. This building remains in the existing context model and is not highlighted for demolition on DM-0000.';
+          ref('DM-0000');
+        }
+      }
+    } else if (layer==='zones') {
+      tag='Submitted development zone';
+      body=key==='main'?'The data centre development area is the submitted zone for the main development. An illustrative footprint occupies only part of it.':
+        key==='sub'?'The parameter plan shows a single substation development area. The footprint and access in each illustrative option differ.':
+        'PP-0003 labels the fixed building frontage with a permitted deviation of ±2 m. The orange strip shows the band drawn on the sheet.';
+    } else if (layer==='grade') {
+      tag='Proposed ground level';
+      body='PP-0001 gives +'+el.groundAOD.toFixed(2)+' m AOD for this platform. That is +'+el.groundLocal.toFixed(2)+' m above the local model origin. AOD means above Ordnance Datum.';
+      ref('PS',15);
+    } else if (layer==='edge') {
+      tag='Existing ground · indicative location';
+      name='+'+el.existingAOD.toFixed(2)+' m AOD';
+      body='The value is printed on PP-0001. The map uses the centre of the label because the drawing gives no precise survey mark for this spot.';
+    } else if (layer==='access') {
+      tag='Access · outline application';
+      body=key==='main'?'The north-west entrance provides the main access from the estate road. The submission also describes removal of an adjacent road island.':
+        'The secondary eastern entrance serves emergency and operational access, including access to the substation.';
+      ref('PS',13);
+    } else if (layer==='impact') {
+      tag='Tree report · '+s.voltage+' kV';
+      body='The revised assessment lists this tree as retained for 33 kV and removed for 132 kV. Four individual trees and Group 1, a hornbeam group, differ between the options.';
+      extra.push('Approximate stem position from the report grid. The report cites the earlier R2-02 plans. Its conclusions need checking against R2-03.');
+      ref('TREES',24,'Tables 2 and 3 · p. 24');ref('TREES',87,'132 kV plan · p. 87');
+    } else if (layer==='constraints') {
+      tag='Planning constraint · indicative';
+    } else if (layer==='parameters') {
+      tag='Submitted parameter · stated label';
+      if (key==='sub') body='The height plan assigns one value to the substation zone. It does not select a voltage.';
+      if (el.relativeM!==undefined) {
+        const cells=[[el.relativeM+' m','Above grade'],
+          [el.groundAOD===null?'Open':el.groundAOD+' m','Ground AOD'],
+          [el.topAOD===null?'Open':el.topAOD+' m','Top AOD']];
+        table='<div class="measurements">'+cells.map(([n,title])=>'<div><strong>'+n+'</strong><span>'+title+'</span></div>').join('')+'</div>';
+        if (el.topAOD!==null) extra.push('The top elevation is calculated from the proposed ground and stated height. It corresponds to local Z +'+el.topLocal+' m.');
+        else extra.push('The ground datum needs confirmation before a top elevation can be calculated.');
+        ref('PP-0001');
+      }
+    } else {
+      tag='Illustrative plan · '+s.voltage+' kV';
+      if (key==='sub') {
+        const small=s.voltage===33;
+        body=small?'The smaller example sits east of the fuel cells. The transport response describes a reversing manoeuvre for an occasional large delivery. The 132 kV layout includes a turning area.':
+          'The larger example occupies more of the eastern landscape area. A separate service road and turning area are shown.';
+        extra.push((small?'75 individual trees removed and 56 retained.':'79 individual trees removed and 52 retained.')+' These figures come from the revised tree report, which cites earlier R2-02 layouts.');
+        extra.push('The December transport response reports an expected preference for 132 kV. The choice remains unconfirmed.');
+        ref('TREES',24);
+        ref('TR',2);
+        ref('TR',small?9:18);
+      }
+      if (data.lookup['parameters-'+key]?.relativeM!==undefined) {
+        extra.push('See Parameters for the separate height zone. The illustrative outline is approximate.');
+        ref('PP-0002');
+      }
+    }
+    if (key==='boundary' || key==='pressure') ref('PS',key==='boundary'?8:15);
+    if (key==='halls') {ref('IP-0100');ref('PP-0300');}
+    if (key==='admin') {ref('DAS2',14,'Vertical fins · p. 14');ref('DAS2',16,'Horizontal louvres · p. 16');}
+    if (key==='fuel') ref('PS',12);
+    if (key==='green' || key==='walls' || key==='fence') ref('DAS4',2);
+    if (key==='trees' || key==='crowns') ref('TREES',24);
+    if (key==='drive') ref('DAS4',10);
+    if (key==='service') ref('PS',13);
+    if (key==='parking') {ref('PS',16);ref('TA',37);ref('TR',17,'Highways comments · p. 17');}
+    return '<div class="eyebrow">'+tag+'</div><h2>'+name+'</h2>'+table+
+      [body,...extra].filter(Boolean).map(p=>'<p>'+p+'</p>').join('')+
+      '<div class="links">'+refs.join('')+'</div>';
+  }
+  return {overview,describe,icon};
+})();
+
+</script>
+<script>
+'use strict';
+(async () => {
+  const byId=id=>document.getElementById(id);
+  const plan=byId('plan'), panel=byId('panel'), stage=byId('stage');
+  const media=matchMedia('(max-width:800px), (max-height:540px)');
+  const landscape=matchMedia('(max-height:540px) and (min-width:600px)');
+  const icon=Evidence.icon;
+  const s={...Atlas.defaults};
+  const embedded=location.href==='about:srcdoc' && window.REVIEW_FILES && window.frameElement?.id==='mapFrame';
+  const query=new URLSearchParams(embedded?window.frameElement.dataset.plan:location.search);
+  const viewerOrigin=embedded?parent.location.origin:location.origin;
+  const diskFrame=embedded && parent.location.protocol==='file:';
+  const linked=window.parent!==window && query.has('linked') && (embedded || location.origin!=='null');
+  const send=(type,id)=>{if(linked) parent.postMessage({
+    channel:'tvpdc-map',type,id,view:s.view,voltage:s.voltage
+  },diskFrame?'*':viewerOrigin);};
+  const layerLabels={
+    boundary:'Application boundary',
+    green:'Landscape & planting',
+    roads:'Access & parking',
+    demolition:'Demolition outlines',
+    zones:'Development zones',
+    grade:'Ground levels',
+    constraints:'Walls, fence & gas zone',
+    impact:'Tree changes', photos:'Summer viewpoints',
+  };
+  const modes={
+    illustration:'The reported 132 kV preference is unconfirmed. Both plans are illustrative.',
+    parameters:'Heights above proposed ground, in metres. Purple hatching marks development zones.',
+    existing:'Solid building outlines show the existing model. Red hatching marks demolition.',
+  };
+  const groups={application:'Site boundary',campus:'Existing campus',demolition:'Demolition',
+    parameters:'Submitted parameters',kv33:'Illustration · 33 kV',kv132:'Illustration · 132 kV',
+    access:'Access',constraints:'Constraints',grade:'Platforms',edge:'Existing level labels',
+    photos:'Summer viewpoints · 25 August 2026',zones:'Development zones',impact:'Additional removals for 132 kV'};
+  let data, frame, camera, layout, pending=0, fitMode='site';
+  let previewURL;
+  const stored={};
+  const pointers=new Map();
+  let gesture, moved=false;
+
+  function initDownload() {
+    if (!window.REVIEW_FILES?.pdf) return;
+    const link=byId('download');
+    link.addEventListener('click',()=>{
+      if (!previewURL) {
+        const bytes=Uint8Array.from(atob(window.REVIEW_FILES.pdf),c=>c.charCodeAt(0));
+        previewURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+      }
+      link.href=previewURL;
+    });
+  }
+
+  function dimensions() {
+    const w=stage.clientWidth,h=stage.clientHeight;
+    const mobile=media.matches, wide=landscape.matches;
+    const margin=parseFloat(getComputedStyle(panel).left);
+    const reserve=mobile?(wide?panel.offsetWidth+16:0):panel.offsetWidth+margin+8;
+    const right=mobile?(wide?46:0):65;
+    const header=mobile?(wide?5:45):12;
+    const footer=mobile?(wide?18:byId('option').closest('.modes').offsetHeight+28):71;
+    const innerW=w-reserve-right,innerH=h-header-footer;
+    const cx=reserve+innerW/2,cy=header+innerH/2;
+    byId('inspect').style.left=cx+'px';
+    return {w,h,cx,cy,innerW,innerH,ratio:Math.min(window.devicePixelRatio||1,2.5)};
+  }
+
+  function fitted(mode) {
+    const bounds=mode==='area'?Atlas.areaBounds:mode==='photos'?Atlas.photoBounds:Atlas.siteBounds;
+    return Atlas.fit(layout.innerW,layout.innerH,bounds,media.matches?10:16);
+  }
+
+  function align() {
+    if (!stage.clientWidth || !stage.clientHeight) return;
+    layout=dimensions();
+    if (!camera || fitMode) camera=fitted(fitMode);
+    requestDraw();
+  }
+  function fit(mode) {
+    fitMode=mode;
+    camera=fitted(mode);
+    clearDetail();
+    collapse();
+    requestDraw();
+  }
+  function requestDraw() {
+    if (!pending) pending=requestAnimationFrame(paint);
+  }
+  function paint() {
+    pending=0;
+    if (!data || !layout || !camera) return;
+    frame=Atlas.draw(plan,data,s,camera,layout);
+    const lengths=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000];
+    const scale=lengths.filter(a=>a*camera.z<105).pop()||1;
+    byId('scale').textContent=scale>=1000?scale/1000+' km':scale+' m';
+    byId('scale').style.width=scale*camera.z+'px';
+    byId('out').disabled=camera.z<=fitted('area').z+.0001;
+    byId('in').disabled=camera.z>=18;
+    coordinates(camera.x,camera.y);
+  }
+  function coordinates(e,n) {
+    const [x,y]=data.info.origin;
+    byId('position').textContent='E '+Math.round(e+x)+'   ·   N '+Math.round(n+y);
+  }
+  function move(x,y,z=camera.z) {
+    fitMode=null;
+    const [l,b,r,t]=Atlas.areaBounds;
+    const minZ=fitted('area').z;
+    if (z<=minZ) {
+      camera=fitted('area'); fitMode='area';
+    } else {
+      camera={x:Atlas.constrain(x,l,r),y:Atlas.constrain(y,b,t),z:Math.min(18,z)};
+    }
+    hideTip();
+    requestDraw();
+  }
+  function zoom(factor,x=layout.cx,y=layout.cy) {
+    const z=Atlas.constrain(camera.z*factor,fitted('area').z,18);
+    move(camera.x+(x-layout.cx)*(1/camera.z-1/z),
+         camera.y-(y-layout.cy)*(1/camera.z-1/z),z);
+  }
+  function local(event) {
+    const rect=plan.getBoundingClientRect();
+    return [event.clientX-rect.left,event.clientY-rect.top];
+  }
+
+  function enabled(key) {
+    if (key==='photos') return true;
+    if (s.view==='existing') return key==='demolition' || key==='boundary';
+    return s.view==='illustration' || key!=='impact';
+  }
+  function buildLayers() {
+    for (const [key,label] of Object.entries(layerLabels)) {
+      const button=document.createElement('button');
+      button.className='layer';
+      button.dataset.layer=key;
+      button.setAttribute('role','switch');
+      const symbol=key==='grade'?'+':key==='impact'?icon('tree'):key==='photos'?icon('camera'):'';
+      button.innerHTML='<span aria-hidden="true" class="sample '+key+'">'+symbol+'</span><span>'+
+        label+(key==='impact'?'<small id="treeCount"></small>':'')+'</span><i class="toggle"></i>';
+      byId('layers').append(button);
+    }
+  }
+  function sync() {
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===s.view));
+    document.querySelectorAll('[data-voltage]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.voltage===s.voltage));
+    byId('description').textContent=modes[s.view];
+    byId('option').hidden=s.view!=='illustration';
+    byId('mobileNote').hidden=s.view==='illustration';
+    byId('mobileNote').textContent=s.view==='parameters' ?
+      (s.grade?'Ground levels · m AOD':'Heights above ground') :
+      (s.demolition?'Hatching marks demolition':'Existing campus model');
+    byId('gridToggle').setAttribute('aria-pressed',s.grid);
+    document.querySelectorAll('[data-layer]').forEach(b=>{
+      const key=b.dataset.layer;
+      b.hidden=!enabled(key);
+      b.setAttribute('aria-checked',!!s[key]);
+    });
+    byId('treeCount').textContent=s.voltage===33?'75 removed · 56 retained':'79 removed · 52 retained';
+    byId('treeCount').hidden=!s.impact;
+    if (s.view==='parameters' && !s.zones)
+      byId('description').textContent='Heights above proposed ground, in metres. Enable Development zones to see the limits.';
+    if (s.view==='existing' && !s.demolition)
+      byId('description').textContent='Solid outlines show the existing model. Enable Demolition outlines to compare with DM-0000.';
+    if (s.grade && s.view!=='existing')
+      byId('description').textContent='Platforms and existing edge labels in metres above Ordnance Datum (AOD).';
+    hideTip();
+    requestDraw();
+    send('plan');
+  }
+  function resetLayers(restore=true) {
+    for (const key of Object.keys(layerLabels)) s[key]=Atlas.defaults[key];
+    if (restore && fitMode==='photos') fit('site');
+    s.demolition=s.view==='existing';
+    s.zones=s.view==='parameters';
+    s.grid=false;
+    clearDetail();
+    sync();
+  }
+  function changeView(view) {
+    if (s.view===view) return;
+    stored[s.view]=Object.fromEntries(Object.keys(layerLabels).map(k=>[k,s[k]]));
+    s.view=view;
+    const {grid,photos}=s;
+    resetLayers(false);
+    Object.assign(s,stored[view]||{},{grid,photos});
+    sync();
+    collapse();
+    // The same location and scale are used across scenarios.
+    layout=dimensions();
+    requestDraw();
+  }
+  function collapse() {
+    byId('showLayers').setAttribute('aria-expanded','false');
+    panel.classList.remove('expanded');
+  }
+  function clearDetail() {
+    s.selected=null;
+    byId('detail').hidden=true;
+    byId('inspect').hidden=false;
+    requestDraw();
+  }
+  function select(el,focus=false) {
+    collapse();
+    hideTip();
+    if (!el) { clearDetail(); return; }
+    s.selected=el.id;
+    const detail=byId('detail');
+    byId('detailBody').innerHTML=Evidence.describe(data,el,s);
+    detail.hidden=false;
+    detail.scrollTop=0;
+    byId('inspect').hidden=true;
+    if (focus) {
+      const [l,b,r,t]=el.bounds;
+      const {innerW,innerH}=layout;
+      const padding=Math.min(65,innerW*.14,innerH*.14);
+      const fit=Atlas.fit(innerW,innerH,[l-4,b-4,r+4,t+4],padding);
+      fit.z=Math.min(6,fit.z);
+      if (media.matches && !landscape.matches)
+        fit.y-=Math.max(0,(detail.clientHeight-120)/2)/fit.z;
+      else if (innerW<720) fit.x+=Math.min(130,innerW*.16)/fit.z;
+      move(fit.x,fit.y,fit.z);
+      byId('closeDetail').focus({preventScroll:true});
+    }
+    requestDraw();
+  }
+  function hideTip() {
+    byId('tooltip').hidden=true;
+    plan.style.cursor='';
+  }
+  function hover(event) {
+    if (!frame || event.pointerType!=='mouse') return;
+    const [x,y]=local(event);
+    coordinates(...Atlas.world(frame.v,x,y));
+    const el=Atlas.identify(frame,x,y,4);
+    if (!el || s.selected===el.id) {hideTip();return;}
+    const tip=byId('tooltip');
+    tip.textContent=el.name+(el.relativeM!==undefined?' · +'+el.relativeM+' m':'');
+    tip.hidden=false;
+    tip.style.left=Math.max(5,Math.min(x+15,layout.w-tip.offsetWidth-10))+'px';
+    tip.style.top=Math.max(5,y-tip.offsetHeight-10)+'px';
+    plan.style.cursor='pointer';
+  }
+
+  function featureList() {
+    const list=byId('featureButtons');
+    list.replaceChildren();
+    // Include all enabled features even when the map has been panned away.
+    const temp=document.createElement('canvas');
+    const visible=Atlas.draw(temp,data,s,{x:0,y:-80,z:1},{w:400,h:360}).hit;
+    for (const [group,title] of Object.entries(groups)) {
+      const els=visible.filter(e=>e.layer===group);
+      if (!els.length) continue;
+      const heading=document.createElement('h3');
+      heading.textContent=title;list.append(heading);
+      for (const el of els) {
+        const button=document.createElement('button');
+        button.textContent=el.name+(el.existingAOD?' · '+el.existingAOD.toFixed(2)+' m':'')+
+          (el.relativeM?' · +'+el.relativeM+' m':'');
+        button.insertAdjacentHTML('beforeend',icon('arrow'));
+        button.onclick=()=>{byId('inspectList').close();select(el,true);};
+        list.append(button);
+      }
+    }
+  }
+  function showDialog(name) {
+    document.querySelectorAll('dialog[open]').forEach(el=>el.close());
+    if (name==='inspectList') featureList();
+    hideTip();
+    byId(name).showModal();
+    byId(name).scrollTop=0;
+  }
+
+  function anchor() {
+    const p=[...pointers.values()];
+    if (!p.length) return;
+    const [x,y]=p[0], [u,v]=p[1]||p[0];
+    gesture={start:{...camera},x:(x+u)/2,y:(y+v)/2,d:Math.hypot(u-x,v-y)};
+    if (p.length>1) moved=true;
+  }
+  function bind() {
+    if (linked) {
+      const back=byId('backToScene');
+      document.body.classList.add('linked');
+      back.hidden=false;
+      back.onclick=()=>send('close');
+      byId('linkedHelp').hidden=false;
+      byId('seeLocation').hidden=query.has('stills');
+      byId('seeLocation').onclick=()=>send('location',s.selected);
+      window.addEventListener('message',event=>{
+        const msg=event.data;
+        if((event.origin!==viewerOrigin && !(diskFrame && event.origin==='null')) || event.source!==parent ||
+           msg?.channel!=='tvpdc-viewer' || !Object.hasOwn(modes,msg.view) ||
+           ![33,132].includes(msg.voltage)) return;
+        byId('seeLocation').hidden=msg.stills;
+        back.lastChild.textContent=msg.stills?' Back to views':' Back to 3D';
+        if (s.voltage!==msg.voltage) {
+          s.voltage=msg.voltage;
+          clearDetail();
+        }
+        changeView(msg.view);
+        sync();
+        align();
+      });
+    }
+    document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>showDialog(b.dataset.dialog));
+    document.querySelectorAll('dialog').forEach(d=>{
+      d.querySelector('.dismiss').onclick=()=>d.close();
+      d.onclick=event=>{if(event.target===d) d.close();};
+    });
+    document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>changeView(b.dataset.view));
+    document.querySelectorAll('[data-voltage]').forEach(b=>b.onclick=()=>{
+      s.voltage=+b.dataset.voltage;
+      clearDetail();
+      sync();
+    });
+    byId('layers').onclick=e=>{
+      const layer=e.target.closest('[data-layer]')?.dataset.layer;
+      if (!layer) return;
+      s[layer]=!s[layer];
+      clearDetail();
+      sync();
+      if (layer==='impact' && s.impact && media.matches) collapse();
+      if (layer==='photos') {
+        if (s.photos) fit('photos');
+        else if (fitMode==='photos') fit('site');
+      }
+    };
+    byId('reset').onclick=resetLayers;
+    byId('showLayers').onclick=()=>{
+      const open=panel.classList.toggle('expanded');
+      byId('showLayers').setAttribute('aria-expanded',open);
+      clearDetail();
+    };
+    byId('closeDetail').onclick=()=>{clearDetail(); plan.focus({preventScroll:true});};
+    byId('gridToggle').onclick=()=>{s.grid=!s.grid;sync();};
+    byId('fit').onclick=()=>fit('site');
+    byId('region').onclick=()=>fit('area');
+    byId('in').onclick=()=>zoom(1.4);
+    byId('out').onclick=()=>zoom(1/1.4);
+    plan.addEventListener('wheel',e=>{
+      e.preventDefault();
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?layout.h:1);
+      zoom(Math.exp(-Atlas.constrain(delta,-250,250)*.0025),...local(e));
+    },{passive:false});
+    plan.onpointerdown=e=>{
+      if (e.button!==0) return;
+      if (!pointers.size) moved=false;
+      pointers.set(e.pointerId,local(e));
+      plan.setPointerCapture(e.pointerId);
+      hideTip();
+      plan.classList.add('dragging');
+      anchor();
+    };
+    plan.onpointermove=e=>{
+      if (!pointers.has(e.pointerId)) { if (!pointers.size) hover(e); return; }
+      pointers.set(e.pointerId,local(e));
+      const p=[...pointers.values()];
+      const [x,y]=p[0], [u,v]=p[1]||p[0];
+      const px=(x+u)/2, py=(y+v)/2;
+      const {start,x:gx,y:gy,d}=gesture;
+      if (!moved && Math.hypot(px-gx,py-gy)<4) return;
+      moved=true;
+      const z=Atlas.constrain(start.z*(d>0?Math.hypot(u-x,v-y)/d:1),fitted('area').z,18);
+      move(start.x+(gx-layout.cx)/start.z-(px-layout.cx)/z,
+           start.y-(gy-layout.cy)/start.z+(py-layout.cy)/z,z);
+    };
+    plan.onpointerleave=hideTip;
+    plan.onpointerup=plan.onpointercancel=plan.onlostpointercapture=e=>{
+      if (!pointers.delete(e.pointerId)) return;
+      if (pointers.size) { anchor(); return; }
+      plan.classList.remove('dragging');
+      if (e.type==='pointerup' && !moved) {
+        if (panel.classList.contains('expanded')) collapse();
+        else select(Atlas.identify(frame,...local(e),e.pointerType==='mouse'?4:8));
+      }
+    };
+    plan.onkeydown=e=>{
+      const amount=(e.shiftKey?160:55)/camera.z;
+      switch (e.key) {
+        case 'ArrowLeft': move(camera.x-amount,camera.y);break;
+        case 'ArrowRight': move(camera.x+amount,camera.y);break;
+        case 'ArrowUp': move(camera.x,camera.y+amount);break;
+        case 'ArrowDown': move(camera.x,camera.y-amount);break;
+        case 'Home': fit('site');break;
+        case 'End': fit('area');break;
+        case '+': case '=': zoom(1.4);break;
+        case '-': case '_': zoom(1/1.4);break;
+        case 'Enter': showDialog('inspectList');break;
+        default: return;
+      }
+      e.preventDefault();
+    };
+    window.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        if (s.selected || panel.classList.contains('expanded')) {clearDetail();collapse();}
+        else if (linked) send('close');
+      }
+    });
+    new ResizeObserver(align).observe(stage);
+  }
+  try {
+    initDownload();
+    data=await Atlas.load();
+    byId('citations').innerHTML=Evidence.overview(data.info);
+    buildLayers();
+    bind();
+    if (query.get('kv')==='132') s.voltage=132;
+    if (Object.hasOwn(modes,query.get('plan'))) changeView(query.get('plan'));
+    sync();
+    align();
+    byId('loading').hidden=true;
+    requestAnimationFrame(()=>{
+      document.documentElement.dataset.ready='true';
+      send('ready');
+    });
+  } catch (err) {
+    console.error(err);
+    send('error');
+    byId('loading').textContent='The map could not load. Check your connection or use the standalone TVPDC-map.html in a current browser.';
+  }
+})();
+
+</script>
+</body>
+</html>

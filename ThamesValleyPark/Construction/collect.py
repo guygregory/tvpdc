@@ -25,7 +25,7 @@ def download(file,url):
     print('Requesting',file,flush=True)
     for attempt in range(4):
         try:
-            r=requests.get(url,timeout=120,headers={'User-Agent':'TVP study / github.com/guygregory/tvp-astra'})
+            r=requests.get(url,timeout=120,headers={'User-Agent':'TVP study / github.com/guygregory/tvpdc'})
             r.raise_for_status()
             if file.endswith('.tif') and r.content[:2] not in (b'II',b'MM'):raise ValueError(r.content[:150])
             f.write_bytes(r.content)

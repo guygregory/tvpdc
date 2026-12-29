@@ -12,25 +12,24 @@ typedef struct { float m[16]; } M;
 typedef struct { float z; u32 normal, stamp; } Pixel;
 typedef struct { float x,y,z,u,v; } Point;
 typedef struct { V base; float kind,rough,metal,tile,scale; } Paint;
-typedef struct { float x,y,z,dx,dz,brake; } Car;
 typedef struct { Vec4 ceilings,on; } Office;
 typedef struct {
     M eye, sunProjection;
     V sun, light, sky, mist;
     float power, solar, day, cloud, sunset, leaf, autumn, snow;
-    float fog, wet, lamps, beam, park, t, liftA, liftB;
+    float fog, wet, lamps, t;
     float plinthId, panelId, atriumId;
-    Car cars[2];
     float railingId;
     Office offices[5];
     float frozenPondId;
+    float studyGlass[4];
 } State;
 _Static_assert(sizeof(State)<=512,"Increase the renderer state buffer in portable.js");
 enum {
     SOLID,GLASS,SOLAR,CLEAR,SPANDREL,ROAD,SOIL,GRASS,SHRUB,BARK,WATER,SPRAY,SIGN,OFFICE,LAMP,
     CAR_GLASS,TAIL,HEAD,PAINT,LEAF,COPSE,BLOOM,TOWN,ROOF,LAND,DISTRICT,STATUS
 };
-enum {NORMAL,TREE,BRANCH,TRAFFIC_A,TRAFFIC_B};
+enum {NORMAL,TREE,BRANCH};
 #define API __attribute__((visibility("default")))
 #define F(x) __builtin_fabsf(x)
 #define ROOT(x) __builtin_sqrtf(x)
@@ -122,10 +121,6 @@ static inline Point divide(Point p) {
     p.x+=(W-1)*.5f;p.y+=(H-1)*.5f;
     return p;
 }
-static inline Point clip(Point a,Point b) {
-    float k=(zmin-a.z)/(b.z-a.z);
-    return (Point){a.x+k*(b.x-a.x),a.y+k*(b.y-a.y),zmin,a.u+k*(b.u-a.u),a.v+k*(b.v-a.v)};
-}
 static inline void swap(Point *a,Point *b){Point t=*a;*a=*b;*b=t;}
 static inline float foliage(float u,float v,int tree) {
     if(tree){
@@ -189,15 +184,37 @@ static void raster(Point a,Point b,Point c,u32 tag,u32 normal,int leaf) {
         }
     }
 }
+static inline float distanceToPlane(Point p,int side){
+    if(side==0)return p.z-zmin;
+    if(side<3)return W*.5f*p.z+(side==1?p.x:-p.x);
+    return H*.5f*p.z+(side==3?p.y:-p.y);
+}
+// Long, thin slats crossing the near plane can otherwise leave endpoints
+// hundreds of thousands of pixels offscreen. Clip in camera space before
+// division to keep the depth plane well-conditioned at the visible end.
 static void clipped(Point *q,u32 tag,u32 n,int leaf){
-    Point out[4];int m=0;
-    for(int k=0;k<3;k++){
-        Point a=q[k],b=q[(k+1)%3];
-        if(a.z>=zmin)out[m++]=a;
-        if((a.z>=zmin)!=(b.z>=zmin))out[m++]=clip(a,b);
+    Point buffers[2][8]; // A triangle gains at most one vertex per plane.
+    int count=3;
+    for(int side=0;side<5;side++){
+        Point *out=buffers[side&1];
+        int m=0;
+        Point a=q[count-1];
+        float da=distanceToPlane(a,side);
+        for(int k=0;k<count;k++){
+            Point b=q[k];
+            float db=distanceToPlane(b,side);
+            if((da<0.f && db>0.f)||(da>0.f && db<0.f)){
+                float t=da/(da-db);
+                out[m++]=(Point){a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),
+                    side==0?zmin:a.z+t*(b.z-a.z),a.u+t*(b.u-a.u),a.v+t*(b.v-a.v)};
+            }
+            if(db>=0.f)out[m++]=b;
+            a=b;da=db;
+        }
+        if(m<3)return;
+        q=out;count=m;
     }
-    if(m>=3)raster(out[0],out[1],out[2],tag,n,leaf);
-    if(m==4)raster(out[0],out[2],out[3],tag,n,leaf);
+    for(int i=2;i<count;i++)raster(q[0],q[i-1],q[i],tag,n,leaf);
 }
 static void tree(const M *model,const M *pose,u32 stamp){
     V root=transform(model,col(pose,3));
@@ -317,16 +334,6 @@ static inline V tile(V p,V n,Paint mat){
     int v=(j/3)*256+251-(int)(248.f*frac(y/mat.scale));
     return color(maps[3][v*768+u]);
 }
-static inline float roadLight(V p,Car car,float *ao){
-    float dx=p.x-car.x,dz=p.z-car.z,dy=F(p.y-car.y);
-    if(F(dx)>25.f||F(dz)>25.f||dy>1.94f)return 0;
-    float z=dx*car.dx+dz*car.dz,x=F(dx*car.dz-dz*car.dx);
-    *ao*=1.f-.8f*(1.f-ease(.72f,1.3f,x))*(1.f-ease(1.67f,2.71f,F(z)))*(1.f-ease(.13f,.93f,dy));
-    if(s->beam<.005f||z<1.6f||z>24.f)return 0;
-    float cone=F(x-.714f)/(.41f+.163f*z);
-    return s->beam*ease(1.87f,4.26f,z)*(1.f-ease(10.f,24.f,z))*(1.f-ease(.47f,1.26f,cone))/
-        (1.f+.011f*z*z);
-}
 static inline float storeyLight(const Office *office,float y){
     if(!office)return 1.f;
     if(y<office->ceilings.x)return office->on.x;
@@ -363,7 +370,7 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
     V base=mat.base;
     int ground=kind==ROAD||kind==SOIL||kind==GRASS||kind==LAND;
     int glass=kind==GLASS||kind==SOLAR||kind==CLEAR||kind==SPANDREL||kind==CAR_GLASS||kind==DISTRICT;
-    float head=0,bulb=0;
+    float bulb=0;
     if(kind==LEAF||kind==SHRUB||kind==COPSE){
         float pick=frac(id*.38432f);
         V fire=lerp(V3(.41f,.076f,.012f),V3(.61f,.36f,.034f),pick);
@@ -390,8 +397,7 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
         int ix=(int)((.5f+p.x/600.f)*1024.f),iy=(int)((.5f+p.z/600.f)*1024.f);
         u32 contact=maps[4][iy*1024+ix];
         if(ground){
-            ao*=(.17f+.83f*r(contact))*(1.f-s->park*(1.f-b(contact)));
-            head=roadLight(p,s->cars[0],&ao)+roadLight(p,s->cars[1],&ao);
+            ao*=(.17f+.83f*r(contact))*b(contact);
         }
         bulb=g(contact)*s->lamps*n.y;
     }
@@ -400,7 +406,7 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
     V ambient=mul(s->sky,lerp(V3(.48f,.435f,.32f),V3(1.f,1.f,1.f),top));
     V sun=times(s->light,diffuse*s->power*shadowRatio);
     V lighting=plus(times(ambient,ao),times(sun,.32f+.68f*ao));
-    lighting=plus(lighting,plus(times(V3(1.23f,.78f,.408f),bulb),times(V3(1.82f,1.91f,2.f),head)));
+    lighting=plus(lighting,times(V3(1.23f,.78f,.408f),bulb));
     V lit=mul(base,lighting);
     if(glass||kind==WATER||kind==PAINT||(ground&&s->wet>.01f&&kind==ROAD)){
         float cos=sat(-dot(ray,n)),edge=1.f-cos;edge*=edge;edge*=edge;
@@ -424,6 +430,22 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
         } else if(glass){
             float specifier=kind==SOLAR?.225f:kind==CAR_GLASS?.316f:kind==SPANDREL?.344f:.506f;
             V reflection=mul(reflectLight(ref),V3(.48f,.72f,.93f));
+            float lining=1.f;
+            if(id==s->studyGlass[0] || id==s->studyGlass[1] || id==s->studyGlass[2] || id==s->studyGlass[3]){
+                // As in shaders.js, keep the recess behind the curtain wall
+                // visible as the camera passes the office. Skip fine strips.
+                float floorY=p.y<6.1f?.5f:p.y<14.f?6.56f:14.9f;
+                float topY=p.y<6.1f?5.9f:p.y<14.f?13.3f:22.13f;
+                float depth=3.45f/MAX(.23f,cos);
+                V hit=plus(p,times(ray,depth));
+                float column=F(frac((hit.x*n.z-hit.z*n.x)*.125f+.5f)-.5f);
+                float wall=.43f+.42f*(1.f-ease(.024f,.046f,column))+.125f*ease(floorY,topY,hit.y);
+                lining=wall+(1.21f-wall)*ease(topY-.16f,topY,hit.y)+.3f*(1.f-ease(floorY,floorY+.11f,hit.y));
+                lining+=(.76f-lining)*ease(80.f,190.f,distance);
+                base=times(base,lining);
+                reflection=mul(reflection,V3(1.39f,1.11f,1.f));
+                specifier=.404f+.15f*edge;
+            }
             lit=plus(mul(base,plus(times(ambient,.847f),times(sun,.19f))),times(reflection,(specifier+.28f*edge)*ao));
             if(s->lamps>.01f && kind!=SOLAR && kind!=SPANDREL && kind!=CAR_GLASS && id!=(int)s->railingId){
                 if(office){
@@ -433,7 +455,7 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
                 }else{
                     float level=FLOOR((p.y-.17f)/3.91f);
                     float glow=kind==DISTRICT?(.025f+.075f*(frac(level*.618f+.37f)>=.61f)):.17f;
-                    lit=plus(lit,times(V3(1.f,.765f,.49f),s->lamps*glow*ao));
+                    lit=plus(lit,times(V3(1.f,.765f,.49f),s->lamps*glow*ao*lining));
                 }
             }
         } else if(kind==PAINT)lit=plus(lit,times(reflectLight(ref),.065f+.245f*edge));
@@ -441,28 +463,18 @@ static inline V shade(V p,V ray,float distance,Pixel cell){
     }else if(kind==LAMP||kind==OFFICE||kind==SIGN){
         float flux=kind==SIGN?.24f+s->lamps*.24f:kind==LAMP?2.11f*s->lamps:.48f*s->lamps*storeyLight(office,p.y);
         lit=plus(lit,times(base,flux));
-    }else if(kind==STATUS)lit=(p.x< -121.f?s->liftB:s->liftA)>.99f?V3(.018f,1.56f,.47f):V3(1.74f,.056f,.02f);
-    else if(kind==HEAD&&actor>=TRAFFIC_A)lit=plus(lit,times(base,s->beam*3.f));
-    else if(kind==TAIL&&actor>=TRAFFIC_A)lit=plus(lit,times(V3(1.74f,.03f,.01f),MAX(s->beam*.327f,s->cars[actor-TRAFFIC_A].brake)));
+    }else if(kind==STATUS)lit=V3(1.74f,.056f,.02f);
     else if(kind==SPRAY)lit=plus(lit,times(V3(.21f,.261f,.31f),.31f+.69f*s->day));
     float air=distance*s->fog;
     float t=air*(.55f+sat(air));
     float fade=1.f-1.f/(1.f+t*(1.f+t*(.49f+t*.19f)));
     return lerp(lit,s->mist,fade);
 }
-// For a static camera retain an opaque colour/depth pass. Moving
-// headlights can affect the pavement even when the car itself is hidden.
+// For a static camera retain an opaque colour/depth pass beneath the fountain.
 API void restore(void){
     for(int i=0;i<W*H;i++)samples[i]=steady[i];
 }
-static inline int nearVehicle(V p,int k) {
-    float limit=s->beam>.005f?25.f:3.65f;
-    return F(s->cars[k].x-p.x)<=limit && F(s->cars[k].z-p.z)<=limit;
-}
 API void present(int mode){
-    float car0=s->cars[0].x,car1=s->cars[1].x;
-    if(mode==1)s->cars[0].x=s->cars[1].x=9999.f;
-
     int i=0;
     for(int y=0;y<H;y++){
         V start=plus(topLeft,times(stepY,y));
@@ -474,8 +486,7 @@ API void present(int mode){
             if(mode==2 && hit.z==steady[i].z) {
                 if(hit.z<=0.f){image[i]=backdrop[i];continue;}
                 int id=hit.stamp&255,kind=(int)paints[id].kind;
-                if((kind!=WATER || id==(int)s->frozenPondId) && kind!=STATUS &&
-                   (kind!=ROAD || (!nearVehicle(p,0) && !nearVehicle(p,1)))){
+                if(kind!=WATER || id==(int)s->frozenPondId){
                     image[i]=backdrop[i];continue;
                 }
             }
@@ -489,7 +500,6 @@ API void present(int mode){
         for(int j=0;j<W*H;j++){
             steady[j]=samples[j];backdrop[j]=image[j];
         }
-        s->cars[0].x=car0;s->cars[1].x=car1;
     }
 }
 API int lightAt(int x,int y,float distance){

@@ -3,14 +3,13 @@
 The camera path has one set of source coordinates for the timeline and for
 the browser. Native actions are sampled sparsely for ease of re-timing.
 """
-from math import sin,cos,pi,tau
+from math import sin,cos,tau
 from pathlib import Path
 import bpy
-from mathutils import Vector,Euler
-import numpy as np
+from mathutils import Vector
 import views
 from campus_info import READ_ME
-from wheels import BODY,WHEEL,HUBS,rolling_path
+from visit import BOOKMARKS, TOUR
 ROOT=Path(__file__).resolve().parent
 FPS=24
 END=45*FPS
@@ -30,24 +29,26 @@ def aerial_screen(scene):
     # of the bookmarks, street-level views and the rest of the edit.
     for ob in scene.objects:
         if ob.get('pack')!='filmGrove':continue
-        for start,_,title,*_ in views.CUTS:
+        for start,_,title,*_ in TOUR:
             ob.hide_render=ob.hide_viewport=title not in views.AERIALS
             for prop in ('hide_render','hide_viewport'):
-                yoke(ob,prop,1+start*FPS)
+                yoke(ob,prop,1+round(start*FPS))
 
 def make_film(scene,cam):
     aerial_screen(scene)
-    for k,(name,desc,view) in enumerate(views.PRESETS):
+    for k,(name,desc,view) in enumerate(BOOKMARKS):
         ob=cam('View %d · %s'%(k+1,name),*view)
         ob['Caption']=desc
         ob['Bookmark']=k
-        if k==1:ob.data.sensor_fit='HORIZONTAL'
+        if k==0:ob.data.sensor_fit='HORIZONTAL'
+        if k==1:ob.data.shift_y=-.1
         ob.data.display_size=1.1
     cam('Campus overview',*views.OVERVIEW)
-    for k,cut in enumerate(views.CUTS):
+    for k,cut in enumerate(TOUR):
         start,stop,title,*_=cut
-        ob=cam('%02d  /  '%(k+1)+title,*views.shot(cut,0),col='00 | Views and light / Cinematic')
+        ob=cam('Tour %02d · '%(k+1)+title,*views.shot(cut,0),col='00 | Views and light / Cinematic')
         ob.data.display_size=.677
+        if title=='On the water':ob.data.shift_y=-.1
         ob['Start second']=start
         ob['Duration']=stop-start
         m=scene.timeline_markers.new(title,frame=1+round(start*FPS))
@@ -65,9 +66,6 @@ def make_film(scene,cam):
         linear(ob)
         linear(ob.data)
         if k==0:scene.camera=ob
-    for k,index in enumerate((132,131,134),1):
-        ob=cam('Gate test %d'%k,*views.TEST[index],col='00 | Views and light / Gate study')
-        ob.data.display_size=.47
     soundtrack(scene)
 
 def soundtrack(scene):
@@ -85,11 +83,11 @@ def soundtrack(scene):
     scene.sync_mode='AUDIO_SYNC'
     assert strip.frame_duration==END,(strip.frame_duration,END)
 
-def barriers(scene,poses):
+def static_arms(scene):
     import json
     from mathutils import Matrix
     specs=json.loads((ROOT/'.work'/'site'/'barriers.json').read_text())
-    for i,spec in enumerate(specs):
+    for spec in specs:
         def find(part):
             return next(o for o in scene.objects if o.get('pack')=='gate' and
                         o.get('section')==spec['name']+' / '+part)
@@ -103,64 +101,10 @@ def barriers(scene,poses):
         ob.rotation_euler=(0,0,yaw)
         lamp=find('Indicator')
         lamp['Indicator']=spec['name']
-        led=lamp.data.materials[0].copy()
-        led.name='Gate LED · '+spec['name']
-        lamp.data.materials[0]=led
-        shader=next(n for n in led.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-        last=None
-        for f in range(0,END+1,2):
-            idx=f/END*900
-            a=int(idx);b=a+1
-            opened=max((1.-idx+a)*poses[a+j,i+8]+(idx-a)*poses[min(b+j,1800),i+8] for j in (0,900))
-            ob.rotation_euler.x=spec['angle']*opened
-            yoke(ob,'rotation_euler',1+f)
-            green=opened>.991
-            if last!=green or f==END:
-                for slot in ['Base Color','Emission Color']:
-                    io=shader.inputs[slot]
-                    if last is not None:yoke(io,'default_value',max(1,f))
-                    io.default_value=(.016,.87,.173,1.) if green else (.98,.017,.029,1.)
-                    yoke(io,'default_value',1+f)
-                last=green
-        linear(ob)
-        linear(led.node_tree)
 
-def motorists(add,lib,poses):
-    # Keep the body and each hub as editable objects with subframe keys.
-    # The right hub faces outwards, so its local Y rotation has the other sign.
-    for j in (0,1):
-        name='Campus Drive · '+('A' if j==0 else 'B')
-        path='14 | Cars / On the road'
-        vehicle=add(name,lib[BODY].data,path)
-        vehicle['Driving']=BODY
-        wheels=[]
-        for k,hub in enumerate(HUBS):
-            label=('Rear' if k<2 else 'Front')+(' right' if k%2==0 else ' left')
-            wheel=add(name+' · '+label,lib[WHEEL].data,path)
-            wheel['Hub']=k
-            wheel.parent=vehicle
-            wheel.location=hub
-            wheels.append(wheel)
-        half=(len(poses)-1)//2
-        for i,p in enumerate(poses[j*half:(j+1)*half+1]):
-            frame=1+END*i/half
-            vehicle.location=p[:3]
-            vehicle.rotation_euler=p[3:6]
-            yoke(vehicle,'location',frame)
-            yoke(vehicle,'rotation_euler',frame)
-            for k,wheel in enumerate(wheels):
-                steer=p[12+k] if k>=2 else 0.
-                right=k%2==0
-                wheel.rotation_euler=(0.,-p[10+k] if right else p[10+k],steer+(pi if right else 0.))
-                yoke(wheel,'rotation_euler',frame)
-        for ob in [vehicle,*wheels]:linear(ob)
-
-def motion(scene,add,lib):
-    if BODY in lib:
-        poses=rolling_path(np.load(ROOT/'.work'/'site'/'gate-film.npy'))
-        assert len(poses)==1801
-        barriers(scene,poses)
-        motorists(add,lib,poses)
+def motion(scene):
+    if any(ob.get('pack')=='gate' for ob in scene.objects):
+        static_arms(scene)
     for ob in list(scene.objects):
         section=ob.get('section','')
         if not section.startswith('Fountain / ') or 'Aerator' in section:continue
@@ -225,7 +169,7 @@ def presentation(scene):
     for col in sorted(list(scene.collection.children),key=lambda c:c.name):
         scene.collection.children.unlink(col)
         scene.collection.children.link(col)
-    text=bpy.data.texts.new('Start here · Thames Valley Park')
+    text=bpy.data.texts.new('Start here · TVPDC')
     text.write(READ_ME)
     for area in (a for s in bpy.data.screens for a in s.areas if a.type=='TEXT_EDITOR'):
         area.spaces.active.text=text

@@ -14,10 +14,10 @@ ASSET=Path(__file__).resolve().parent.parent/'Assets'
 OUT=ASSET.parents[1]/'docs'/'assets'
 LIB=WORK/'export'
 cv2.setNumThreads(2)
-def write(file,rgb,quality=89,lossless=False):
+def write(file,rgb,quality=89,lossless=False,out=OUT):
     im=Image.fromarray(np.uint8(np.clip(rgb,0,255)))
-    im.save(OUT/file,quality=quality,lossless=lossless,method=5)
-    print(file,(OUT/file).stat().st_size,flush=True)
+    im.save(out/file,quality=quality,lossless=lossless,method=5)
+    print(file,(out/file).stat().st_size,flush=True)
 def sky():
     # North in the centre. All panoramas have the same relative sun bearing.
     arr=[]
@@ -66,7 +66,7 @@ def surfaces():
     # Mipmapped dormant wood mask packed in the green channel.
     raw[:,:,1]=np.minimum(branches*1.63,255)
     write('leaf.webp',raw,93,lossless=True)
-def ground_maps():
+def ground_maps(lights=None,out=OUT):
     s=setting()
     n=2048
     width=600.;res=n/width
@@ -122,7 +122,9 @@ def ground_maps():
         rs=u*u*(1.38 if radius>6 else 1.)+v*v
         lit=np.maximum(0,1.-rs*.61)**2/(1.+rs*5.72)
         light[ly:hy,lx:hx]+=lit*gain
-    for x,y,z,a,high in json.loads((WORK/'site'/'lights.json').read_text()):
+    if lights is None:
+        lights=json.loads((WORK/'site'/'lights.json').read_text())
+    for x,y,z,a,high in lights:
         tilt=2.7*high
         glow(x+cos(a)*tilt,y+sin(a)*tilt,a,11.53 if high else 5.74,.97 if high else .71)
     for i,f in buildings.items():
@@ -130,14 +132,13 @@ def ground_maps():
             glow(*f.xy(u,v),f.a,5.,.64)
         for u in (-16.,-9.1,9.1,16.):glow(*f.xy(u,-1.13),f.a,4.34,.26)
     q.fill(0)
-    poses=np.load(LIB/'placements.npz')
-    for key in poses.files:
+    for key in placements.files:
         if not key.startswith(('Saloon','Hatch','Estate')):continue
-        for x,y,z,rx,ry,a,sx,sy,sz in poses[key]:
+        for x,y,z,rx,ry,a,sx,sy,sz in placements[key]:
             pts=[pt(x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a)) for u,v in [(-2.,-.92),(2.,-.92),(2.,.92),(-2.,.92)]]
             cv2.fillConvexPoly(q,np.int32(pts),.773)
     park=1.-.783*blur(q,.18)-.217*blur(q,1.24)
-    write('grounds.webp',np.dstack((occ,light,park))*255.,lossless=True)
+    write('grounds.webp',np.dstack((occ,light,park))*255.,lossless=True,out=out)
 
 def lake_ice():
     """Static frost density across the surveyed lake, at 16 samples per metre."""

@@ -73,8 +73,6 @@ export function atmosphere(name, record, now=new Date()) {
     data.day=ease(-7.2,5.5,data.altitude);
     data.lamps=1-ease(-1,5.13,data.altitude);
     data.lamps=Math.max(data.lamps,data.mist*.57,.34*data.rain);
-    data.traffic=data.altitude>=-.83;
-    data.headlights=data.traffic ? clamp(Math.max(1-ease(4.,11.,data.altitude),data.rain*1.6,data.snow*1.44,data.mist*1.52)):0;
     // Apparent sun against British National Grid north.
     const az=(data.azimuth-.84)*DEG, el=data.altitude*DEG;
     data.sun=[Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)];

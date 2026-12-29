@@ -1,6 +1,6 @@
 # Reading horizon for the HD film
 
-Shots 2, 8 and 9 in [v1.1.0](https://github.com/guygregory/tvp-astra/releases/tag/v1.1.0) use an extended 3D landscape. The views across the five buildings and the lake look east and southeast towards Woodley and Earley. The rooftop camera looks southwest across Earley towards southern Reading. The background follows those sightlines.
+Shots 2, 8 and 9 of the archived campus film use an extended 3D landscape. The views across the five buildings and the lake look east and southeast towards Woodley and Earley. The rooftop camera looks southwest across Earley towards southern Reading. The background follows those sightlines.
 
 The terrain uses six OS Terrain 50 tiles from the May 2026 edition, SU66, SU67, SU76, SU77, SU86 and SU87. It meets the existing [campus relief](../../Construction/Data/README.md) over a 100 m transition. Elevations share the campus origin at 474700 E, 174200 N, 42 m above Ordnance Datum Newlyn. The mesh extends up to 10.6 km from the origin.
 

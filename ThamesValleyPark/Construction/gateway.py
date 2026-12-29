@@ -1,4 +1,4 @@
-"""Western approach to Microsoft Campus Drive.
+"""Western approach to the existing campus.
 
 Wokingham 240340, LOM drawing 2139-A-P002 B gives the dimensions of SG-1.
 This model shows its photographed position opposite Park Kitchen, not the
@@ -110,8 +110,8 @@ def rumble_strips(d,island):
             d.polygon('Ochre stripes',covered,.005)
 
 def roadside():
-    lamp(-187.37,-41.935,-1.32)
-    lamp(-195.71,-50.24,1.45)
+    for x,y,a in APPROACH_LIGHTS:
+        lamp(x,y,a)
     g=S['drives']
     def road(i):return g[i][0]
     edge=S['kerbs'].intersection(box(-219.,-44.1,-141.,-21.25))

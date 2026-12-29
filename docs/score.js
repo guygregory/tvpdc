@@ -1,4 +1,8 @@
 import { DURATION,wrap } from './motion.js';
+import { asset } from './resources.js';
+
+export const soundtrack=layout=>layout==='existing'?
+    './assets/synergy-in-motion-003352.mp3':'./assets/thames-valley-blueprint.mp3';
 
 // A single clock for the camera cut and the exact 45-second music loop.
 // Unlock audio on Play, before waiting for the music file or its decoder.
@@ -9,33 +13,21 @@ export class Score {
         this.playing=false;
         this.epoch=0;
         this.generation=0;
-    }
-    preload(){
-        if(!this.download){
-            this.download=fetch('./assets/synergy-in-motion-003352.mp3')
-                .then(r=>{if(!r.ok)throw Error('Music unavailable');return r.arrayBuffer();})
-                .then(async bytes=>{
-                    // Decode during loading without opening a device or
-                    // starting audio. Older browsers can decode on Play.
-                    if(typeof OfflineAudioContext!=='undefined'){
-                        try{
-                            const decoder=new OfflineAudioContext(2,1,48000);
-                            this.buffer=await decoder.decodeAudioData(bytes.slice(0));
-                            return null;
-                        }catch{}
-                    }
-                    return bytes;
-                })
-                .catch(()=>{this.download=null;return null;});
-        }
-        return this.download;
+        this.cues=new Map();
     }
     async prepare(ctx){
         if(this.buffer)return;
-        const bytes=await this.preload();
-        if(this.buffer)return;
-        if(!bytes)throw Error('Music unavailable');
-        this.buffer=await ctx.decodeAudioData(bytes.slice(0));
+        const cue=this.cue;
+        if(!this.cues.has(cue)){
+            const pending=fetch(asset(cue))
+                .then(r=>{if(!r.ok)throw Error('Music unavailable');return r.arrayBuffer();})
+                .then(bytes=>ctx.decodeAudioData(bytes))
+                .catch(error=>{this.cues.delete(cue);throw error;});
+            this.cues.set(cue,pending);
+        }
+        // A previous download can finish after switching campuses.
+        const buffer=await this.cues.get(cue);
+        if(this.cue===cue)this.buffer=buffer;
     }
     get seconds(){
         if(this.frozen!==undefined)return this.frozen;
@@ -44,11 +36,13 @@ export class Score {
         if(this.epoch===null)return 0;
         return (performance.now()-this.epoch)/1000;
     }
-    start(){
+    start(layout){
         if(this.playing)this.stop();
+        const cue=soundtrack(layout);
+        if(this.cue!==cue){this.cue=cue;this.buffer=null;}
         this.playing=true;
-        // Hold the first frame while the browser opens its audio output.
-        // A slow decoder must not consume the roundabout shot or first notes.
+        // Briefly hold the lake overview while the browser opens its audio
+        // output, so a normal first play starts at the beginning of the cue.
         this.epoch=this.muted?performance.now():null;
         this.frozen=document.hidden?0:undefined;
         if(!this.muted && !document.hidden)this.connect();
@@ -62,16 +56,23 @@ export class Score {
             this.muted=true;
             this.changed('Music unavailable. The tour will continue silently.');
         };
-        // A blocked resume() can stay pending indefinitely. Keep the tour
-        // usable and let the speaker button retry from the current position.
+        // Slow audio must not leave the tour looking frozen. Start moving
+        // after a short grace period and join the cue at the matching time.
+        const startSilent=setTimeout(()=>{
+            if(this.playing && id===this.generation)this.epoch??=performance.now();
+        },750);
+        // A blocked resume() can stay pending indefinitely. Let the
+        // speaker button retry from the current position.
         const timeout=setTimeout(unavailable,10000);
         try{
             const ctx=this.context??=new AudioContext();
-            await Promise.all([ctx.resume(),this.prepare(ctx)]);
+            // A busy renderer can delay delivery and decoding of the cue
+            // well after the device is ready. Only time out the device.
+            const resumed=ctx.resume().then(()=>clearTimeout(timeout));
+            await Promise.all([resumed,this.prepare(ctx)]);
             if(id!==this.generation || !this.playing || this.frozen!==undefined)return;
             const now=ctx.currentTime;
-            // The supplied MP3 includes a short tail of encoder padding.
-            // Play its first 45 seconds at native speed, like the film mix.
+            // Both supplied tracks have a small tail of encoder padding.
             const duration=Math.min(DURATION,this.buffer.duration);
             const elapsed=this.seconds;
             this.epoch??=performance.now();
@@ -90,7 +91,7 @@ export class Score {
             node.start(now,wrap(elapsed,DURATION)*duration/DURATION);
             this.changed();
         }catch{unavailable();}
-        finally{clearTimeout(timeout);}
+        finally{clearTimeout(startSilent);clearTimeout(timeout);}
     }
     toggle(){
         this.muted=!this.muted;

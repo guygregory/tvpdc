@@ -1,4 +1,4 @@
-// The film and road trajectories are the same as in the Blender master.
+// Camera curves use the Blender master’s local east, north and up.
 // Keep these functions independent from rendering and the browser clock.
 export const DURATION = 45;
 export const TAU = 2*Math.PI;
@@ -23,35 +23,14 @@ export function filmFrame(cuts, seconds, shot=filmShot(cuts,seconds)) {
     return [p(0),p(1),q(a[2],b[2],c[2])];
 }
 
-// 20 Hz positions, rotations, speed, brake, gate arms, four wheel angles
-// and front steering. Interpolate across each revolution along the short arc.
-export function pose(table,seconds) {
-    const {width,values,rows}=table;
-    const t=wrap(seconds*20,rows);
-    const i=Math.floor(t),a=width*i,b=width*((i+1)%rows);
-    const out=[];
-    for(let k=0;k<width;k++){
-        const d=values[b+k]-values[a+k];
-        out[k]=values[a+k]+(t-i)*(k===5 || (k>=10 && k<14)?angle(d):d);
-    }
-    return out;
-}
-export function traffic(data,t,mode,environment,secondCar=true) {
-    if(!environment.traffic)return {vehicles:[],arms:[0,0]};
-    // The two cinematic saloons exchange places exactly every 45 seconds.
-    // The interactive lodge has its own traffic, independent of both laps.
-    const film=mode==='film';
-    const a=pose(film?data.gateFilm:data.gateLive,t);
-    const b=film ? pose(data.gateFilm,t+45) : secondCar ? pose(data.route,(t+94.25)*90/126) : null;
-    return {vehicles:b?[a,b]:[a],arms:[8,9].map(k=>Math.max(a[k],b?.[k]||0))};
-}
-// Grid samples in east / north order. Clamp the camera to the surveyed
-// surface, interpolating the four nearest 1 m elevations under its footprint.
+// Grid samples in east / north order. Use the existing 1 m campus surface,
+// then the wider valley grid for viewpoints outside the old camera limits.
 export function terrain(grid,east,north) {
     if(!grid)return -5;
-    const {width,rows,values}=grid;
-    const x=east+305,y=north+260;
-    if(x<0 || y<0 || x>=width-1 || y>=rows-1)return 0;
+    const {width,rows,values,origin=[-305,-260],step=1}=grid;
+    const x=(east-origin[0])/step,y=(north-origin[1])/step;
+    if(x<0 || y<0 || x>=width-1 || y>=rows-1)
+        return grid.outer?terrain(grid.outer,east,north):0;
     const i=Math.floor(x),j=Math.floor(y),a=j*width+i,b=a+width;
     return blend(blend(values[a],values[a+1],x-i),blend(values[b],values[b+1],x-i),y-j);
 }

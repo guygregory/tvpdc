@@ -1,49 +1,28 @@
-READ_ME="""THAMES VALLEY PARK
-Reading, England                                           01 / START HERE
+READ_ME = """THAMES VALLEY PARK DATA CENTRE
+Reading, Berkshire                                 EXISTING CAMPUS
 
-This is the editable, metre-scale master. The six preset views, separate
-overview, gate studies and nine moving cameras are under 00.
-Collections 01–05 hold the buildings.
-The grounds, lake, trees and cars are separate from the wider Thames Valley.
+This independent exterior study shows the existing site. It contains
+no proposed buildings. See proposal/alignment for the registration
+review of outline application 262274.
 
-View 1 looks towards the Microsoft sign from the western roundabout.
-The 4:3 frame matches the supplied summer photograph. In 17 the sign
-body, raised letters, stones, timber rails and straps are separate meshes.
+Use the six cameras under 00 for the lake overview, fountain and
+Buildings 2–5. The six timeline markers follow the browser tour.
+The gate arms remain lowered. Only parked vehicles are present.
 
-The Summer foliage slider in Scene > Custom Properties switches between
-leafless and full deciduous crowns. Values of zero and one work best.
+Collections 01–05 contain individual office buildings. The ground,
+paths, links, planting and parking cross the planning boundary.
+Keep that context aligned when reviewing replacement layouts.
+The source meshes and Geometry Nodes placement points are editable.
+Leave collection 99 disabled for rendering. The Summer foliage
+property controls the deciduous crowns. Aerial screening at Building
+5 is illustrative and is excluded from ordinary ground views.
 
-The scene opens at the first frame of the 45 second loop. Press Numpad 0
-to leave camera view. Space plays the cut with Synergy in Motion. F12 renders
-a frame in Cycles. Layout uses material colours for speed. The glazing,
-cutout leaves, atmospheric perspective and textured ground need a render.
+One Blender unit is one metre. X east, Y grid north, Z up.
+British National Grid origin E 474700, N 174200, 42 m ODN.
+Heights and positions are approximate. This is not a survey.
 
-In 16, each barrier is a separate pivoted object. Choose Gate test 1
-in 00 to inspect both lanes and scrub from frame 1 to 300. The two cars
-stop at the lodge, wait for the independent arms to open, then pull away.
-The motion is illustrative.
-
-The edit runs at 24 fps, frames 1–1080, with a handle at 1081. Each marker
-binds a camera. Select a still camera in the Outliner and press Ctrl Numpad 0
-to try its view. Scrub the timeline to return to the edit. Use the viewport
-overlays toggle in the header to see object outlines and the floor grid.
-
-Each elevation is made from named, editable sections. Objects with a
-Geometry Nodes modifier hold a mesh of placement points. Edit the points
-to change the planting. Source trees, cars and furniture live in collection
-99. Keep this collection disabled for rendering. All textures, daylight HDR
-and the stereo cue are packed. Playback on slower machines may skip frames.
-
-+X east, +Y grid north, +Z up. Local origin at British National Grid
-474700 E, 174200 N, 42 m above Ordnance Datum Newlyn.
-Coordinates and heights are interpretive. This is an exterior study.
-The surrounding town is simplified for distant animation.
-
-The repository contains the site study, references, distribution notes,
-model-building scripts and web exporter. See the README before rebuilding.
-
-Map data © OpenStreetMap contributors, ODbL. LiDAR © Environment Agency,
-Open Government Licence. Environment and surface sources from Poly Haven
-(CC0). For source links and full credits see
-https://github.com/guygregory/tvp-astra
+Model by Guy Gregory. Map data © OpenStreetMap contributors, ODbL.
+Contains Environment Agency information under the Open Government
+Licence v3.0. Skies and surface textures from Poly Haven (CC0).
+See README.md and References/Sources.csv for sources and credits.
 """

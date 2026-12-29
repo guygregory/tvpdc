@@ -10,42 +10,45 @@
     }
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2134">
-  <title>Thames Valley Park Data Centre | Existing campus study</title>
-  <meta name="description" content="An independent 3D study of the existing campus, before modelling the proposed Thames Valley Park Data Centre.">
-  <meta property="og:title" content="Microsoft Campus · Thames Valley Park, Reading">
-  <meta property="og:description" content="An interactive 3D model of the five buildings, gardens and lake at Thames Valley Park.">
-  <meta property="og:image" content="https://tvpdc.guygregory.com/assets/reading.jpg?v=9">
+  <meta name="theme-color" content="#114d48">
+  <meta name="referrer" content="no-referrer">
+  <title>Thames Valley Park Data Centre · Reading</title>
+  <meta name="description" content="Compare the proposed Thames Valley Park Data Centre with the existing campus in 3D and on the site map. Independent study of Wokingham application 262274.">
+  <meta property="og:title" content="Thames Valley Park Data Centre · Reading">
+  <meta property="og:description" content="Compare the existing campus, illustrative layouts and submitted heights in 3D.">
+  <meta property="og:image" content="https://tvpdc.guygregory.com/assets/overview.webp">
+  <meta property="og:image:alt" content="Illustrative view of the proposed data centre across the lake in Reading">
   <meta property="og:url" content="https://tvpdc.guygregory.com/">
   <link rel="canonical" href="https://tvpdc.guygregory.com/">
   <meta property="og:type" content="website">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="preload" href="./assets/view2-tall.webp?v=9" media="(max-aspect-ratio:4/3)" as="image" fetchpriority="high">
-  <link rel="preload" href="./assets/view2.webp?v=9" media="(4/3 < aspect-ratio < 11/4)" as="image" fetchpriority="high">
-  <link rel="preload" href="./assets/view2-wide.webp?v=9" media="(min-aspect-ratio:11/4)" as="image" fetchpriority="high">
-  <link rel="preload" href="./assets/title.svg" as="image">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="preload" href="./assets/overview.webp?v=13" as="image" fetchpriority="high">
+  <link rel="preload" href="./map/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=10">
   <!-- Keep both renderers on the same motion and lighting formats. -->
   <script type="importmap">
     {"imports":{
-      "./scene.js":"./scene.js?v=9",
-      "./navigation.js":"./navigation.js?v=10",
-      "./world.js":"./world.js?v=13",
-      "./weather.js":"./weather.js?v=1",
-      "./motion.js":"./motion.js?v=3",
-      "./score.js":"./score.js?v=7",
-      "./lighting.js":"./lighting.js?v=8",
-      "./shaders.js":"./shaders.js?v=7",
-      "./portable.js":"./portable.js?v=7"
+      "./scene.js":"./scene.js?v=14",
+      "./site-views.js":"./site-views.js?v=2",
+      "./site-map.js":"./site-map.js?v=3",
+      "./navigation.js":"./navigation.js?v=13",
+      "./world.js":"./world.js?v=19",
+      "./weather.js":"./weather.js?v=2",
+      "./motion.js":"./motion.js?v=5",
+      "./score.js":"./score.js?v=10",
+      "./lighting.js":"./lighting.js?v=13",
+      "./shaders.js":"./shaders.js?v=9",
+      "./portable.js":"./portable.js?v=11"
     }}
   </script>
   <link rel="modulepreload" href="./vendor/engine.js">
 </head>
 <body class="opening">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 11v5m0-9v.4" stroke-width="2.2"/></symbol>
-  <symbol id="octocat" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
+  <symbol id="mapIcon" viewBox="0 0 24 24"><path d="m2.5 5 6-2.5 7 3 6-2.5v16l-6 2.5-7-3-6 2.5zM8.5 3v15.5m7-13v16"/></symbol>
+  <symbol id="compareIcon" viewBox="0 0 24 24"><path d="M12 2v20M8 5H4q-1 0-1 1v12q0 1 1 1h4m8 0h4q1 0 1-1V6q0-1-1-1h-4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v2.5m0 17V23M1 12h2.5m17 0H23M4.2 4.2 6 6m12 12 1.8 1.8m-15.6 0L6 18M18 6l1.8-1.8"/></symbol>
   <symbol id="rain" viewBox="0 0 24 24"><path d="M5 14a4 4 0 0 1 .8-7.9 6.4 6.4 0 0 1 12.1 1.4A3.5 3.5 0 0 1 19 14H5ZM8 17l-1.5 3M13 17l-2 4.5M18 17l-1.5 3"/></symbol>
   <symbol id="sunset" viewBox="0 0 24 24"><path d="M3 17h18M6 21h12m-12-8a6 6 0 0 1 12 0M12 1v2.5m-8 1L6 7m14-2.5L18 7M1 13h2m18 0h2"/></symbol>
@@ -58,14 +61,12 @@
   <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.6 8.6 0 1 1 1.4 7M4 4v6h6"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor"/></symbol>
-  <symbol id="film" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
   <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
   <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
   <symbol id="camera" viewBox="0 0 24 24"><path d="M4 6.5h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
   <symbol id="mouse" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6v4"/></symbol>
-  <symbol id="qualityIcon" viewBox="0 0 24 24"><path d="M2.5 7h3m4.5 0h11.5M2.5 17H14m4.5 0h3"/><circle cx="7.75" cy="7" r="2.35"/><circle cx="16.25" cy="17" r="2.35"/></symbol>
   <symbol id="circling" viewBox="0 0 24 24"><circle cx="12" cy="11" r="4.2"/><path d="M5 8c-1.9.9-3 2.1-3 3.5C2 14.6 6.48 17 12 17s10-2.4 10-5.5c0-1.4-1.1-2.6-3-3.5M9 14l3 3-3 3"/></symbol>
   <symbol id="box" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10L12 22l9.2-5V7zm0 20V12M2.8 7l9.2 5 9.2-5"/></symbol>
   <symbol id="live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 7a6.4 6.4 0 0 0 0 10m8-10a6.4 6.4 0 0 1 0 10M5 3.8a10.8 10.8 0 0 0 0 16.4M19 3.8a10.8 10.8 0 0 1 0 16.4"/></symbol>
@@ -73,24 +74,22 @@
   <symbol id="cloud" viewBox="0 0 24 24"><path d="M6 18a4.6 4.6 0 0 1 .6-9.2 6 6 0 0 1 11.7 1.1 4.1 4.1 0 0 1 .2 8.1Z"/></symbol>
   <symbol id="snow" viewBox="0 0 24 24"><path d="M12 2v20M8.8 4.3 12 7l3.2-2.7M8.8 19.7 12 17l3.2 2.7M3.4 7l17.2 10M3.4 17 20.6 7M4 11l3.5-1.7-.8-3.9m10.5 13.2-.8-3.9L20 13M4 13l3.5 1.7-.8 3.9m10.5-13.2-.8 3.9L20 11"/></symbol>
   <symbol id="mist" viewBox="0 0 24 24"><path d="M2.5 13h19M5 17h14m-15 4h8m4 0h4M5 9a4.3 4.3 0 0 1 5-3 5.7 5.7 0 0 1 10 3"/></symbol>
-  <symbol id="aerial" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5Zm0 4 10 5 10-5M2 16l10 5 10-5"/></symbol>
-  <symbol id="booms" viewBox="0 0 24 24"><path d="M2 20h8m-6 0V10a2 2 0 1 1 4 0v10m.2-9.2L22 5.4 20.7 2 7.6 7.4m5.3-2 .2 3.4m3.9-5 .2 3.4M16 20h6m-4 0v-6h2v6"/></symbol>
-  <symbol id="switch" viewBox="0 0 24 24"><path d="M4 8h16m-5-5 5 5-5 5M20 16H4m5-5-5 5 5 5"/></symbol>
   <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
 </svg>
-<main id="viewer" aria-label="Thames Valley Park">
-  <canvas id="world" tabindex="-1" aria-label="Interactive campus. Drag to orbit, scroll to zoom, right drag to pan. Use Home to return to the entrance."></canvas>
-  <picture>
-    <source media="(max-aspect-ratio:4/3)" srcset="./assets/view2-tall.webp?v=9">
-    <source media="(min-aspect-ratio:11/4)" srcset="./assets/view2-wide.webp?v=9">
-    <img id="poster" src="./assets/view2.webp?v=9" fetchpriority="high" alt="Building 1 and its glazed entrance at Thames Valley Park">
-  </picture>
+<main id="viewer" aria-label="Thames Valley Park Data Centre">
+  <canvas id="world" tabindex="-1" aria-label="3D site model. Drag to orbit, scroll to zoom, right drag to pan. Use Home for the lake overview."></canvas>
+  <img id="poster" src="./assets/overview.webp?v=13" fetchpriority="high" alt="Illustrative 33 kV layout across the lake at Thames Valley Park">
   <div class="edges"></div>
   <header>
-    <button id="title" disabled title="Return to title screen" aria-label="Microsoft Campus, return to title screen">
-      <img src="./mark.svg" width="40" height="40" alt="">
-      <span class="identity"><strong>Microsoft Campus</strong><span><svg aria-hidden="true"><use href="#pin"/></svg>Thames Valley Park, Reading</span></span>
+    <button id="title" disabled title="Return to the lake overview" aria-label="Thames Valley Park Data Centre, return to the lake overview">
+      <img src="./mark.svg" width="42" height="42" alt="">
+      <span class="identity"><strong>Thames Valley Park <span>Data Centre</span></strong><small>Reading, Berkshire <b>·</b> Independent study</small></span>
     </button>
+    <div class="quick glass" role="group" aria-label="Compare from this viewpoint">
+      <button id="before" aria-pressed="false" title="Show the existing campus (B)">Before</button>
+      <button id="proposal" aria-pressed="true" title="Show the proposal (B)">Proposed</button>
+    </div>
+    <div id="sceneLabel" class="glass" role="status"><svg aria-hidden="true"><use href="#box"/></svg><span>Illustrative · 33 kV · Vertical fins</span></div>
     <div class="actions">
       <div class="picker interactive">
         <button id="mode" class="glass pill" aria-expanded="false" aria-label="Lighting and weather, daylight" aria-controls="options">
@@ -113,28 +112,18 @@
         </div>
       </div>
       <button class="glass" id="about" title="About, controls and credits" aria-label="About, controls and credits" aria-haspopup="dialog" aria-controls="guide"><svg aria-hidden="true"><use href="#info"/></svg></button>
-      <a id="github" class="glass" href="https://github.com/guygregory/tvp-astra" target="_blank" rel="noopener noreferrer" title="View on GitHub" aria-label="View on GitHub in a new tab"><svg aria-hidden="true"><use href="#octocat"/></svg></a>
       <button class="glass" id="hide" title="Hide controls (H)" aria-label="Hide controls (H)" aria-pressed="false"><svg aria-hidden="true"><use href="#eye"/></svg></button>
       <button class="glass" id="full" title="Enter fullscreen" aria-label="Enter fullscreen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
     </div>
   </header>
-  <section id="intro" aria-labelledby="intro-title">
-    <p class="where"><svg aria-hidden="true"><use href="#pin"/></svg>Thames Valley Park, Reading</p>
-    <h1 id="intro-title"><img src="./assets/title.svg" alt="Microsoft Campus"></h1>
+  <section id="intro" class="glass" aria-label="Loading the site">
     <div id="loading" role="status">
-      <div><span id="loadLabel">Loading 3D tour</span><span id="percent">0%</span></div>
-      <progress aria-label="Loading 3D tour" max="100" value="0"></progress>
+      <div><span id="loadLabel">Loading the 3D model</span><span id="percent">0%</span></div>
+      <progress aria-label="Loading the 3D model" max="100" value="0"></progress>
       <button hidden id="skip">Browse still views while loading</button>
     </div>
-    <div id="start" hidden>
-      <div class="start-actions">
-        <button class="primary pill" id="begin"><svg aria-hidden="true"><use href="#play"/></svg><span>Play cinematic</span></button>
-        <button class="glass pill" id="explore"><svg aria-hidden="true"><use href="#box"/></svg><span>Explore in 3D</span></button>
-      </div>
-      <p id="musicNote">45 seconds <span>·</span> Plays with music</p>
-    </div>
     <noscript><style>#loading{display:none}</style>
-      <p>Turn on JavaScript to explore in 3D or <a href="./assets/view1.webp?v=9">see the entrance</a>.</p>
+      <p>Turn on JavaScript to explore in 3D or <a href="./assets/overview.webp">open the site overview</a>.</p>
     </noscript>
   </section>
   <aside class="tools interactive" aria-label="Camera controls">
@@ -142,31 +131,47 @@
       <span id="needle"><b>N</b><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1 5 17 12 14 19 17Z" fill="#ff7858"/><path d="M12 29 5 17 12 14 19 17Z" fill="white"/></svg></span>
     </button>
     <div class="zooms glass"><button id="near" aria-label="Zoom in" title="Zoom in (+)"><svg aria-hidden="true"><use href="#plus"/></svg></button><button id="far" aria-label="Zoom out" title="Zoom out (−)"><svg aria-hidden="true"><use href="#minus"/></svg></button></div>
-    <button class="glass" id="home" title="Return to entrance (Home)" aria-label="Return to entrance (Home)"><svg aria-hidden="true"><use href="#reset"/></svg></button>
-    <button class="glass" id="overview" title="Campus overview (0)" aria-label="Campus overview (0)"><svg aria-hidden="true"><use href="#aerial"/></svg></button>
-    <button class="glass" id="gate" title="Watch the barriers at Building 1 (G)" aria-label="Watch the barriers at Building 1 (G)" aria-pressed="false"><svg aria-hidden="true"><use href="#booms"/></svg></button>
+    <button class="glass" id="home" title="Lake overview (Home)" aria-label="Lake overview (Home)"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+    <button class="glass" id="orbit" title="Auto orbit (O)" aria-label="Auto orbit (O)" aria-pressed="false"><svg aria-hidden="true"><use href="#circling"/></svg></button>
   </aside>
-  <div id="gatePanel" class="glass" hidden>
-    <span><strong>Building 1</strong><span id="gateName">Rear car park</span></span>
-    <button id="reverse" aria-label="Change barrier camera" title="Change barrier camera"><svg aria-hidden="true"><use href="#switch"/></svg><span>Change view</span></button>
-    <button id="closeGate" aria-label="Close barrier view" title="Close barrier view"><svg aria-hidden="true"><use href="#close"/></svg></button>
-  </div>
   <div id="fallback" hidden class="glass"><span>Showing still views</span><button id="retry">Retry 3D</button></div>
   <footer>
-    <div class="playback">
-      <button class="glass pill" id="cinematic" title="Cinematic (C)" aria-pressed="false"><svg aria-hidden="true"><use href="#film"/></svg><span>Cinematic</span></button>
-      <button class="glass pill interactive" id="orbit" title="Auto orbit (O)" aria-pressed="false"><svg aria-hidden="true"><use href="#circling"/></svg><span>Auto orbit</span></button>
-    </div>
-    <div class="bookmarks">
+    <div id="caption">
       <div id="tip" class="interactive"><svg aria-hidden="true"><use href="#mouse"/></svg><span id="dragTip">Drag to orbit</span><i></i><span id="zoomTip">Scroll to zoom</span></div>
-      <nav aria-label="Preset views">
-        <button data-view="entrance" title="Entrance (1)" aria-pressed="true"><img src="./assets/thumb1.webp?v=9" alt=""><span>Entrance</span></button>
-        <button data-view="building-1" title="Building 1 (2)" aria-pressed="false"><img src="./assets/thumb2.webp?v=9" alt=""><span>Building 1</span></button>
-        <button data-view="building-5" title="Building 5 (3)" aria-pressed="false"><img src="./assets/thumb6.webp?v=9" alt=""><span>Building 5</span></button>
-        <button data-view="fountain" title="Fountain (4)" aria-pressed="false"><img src="./assets/thumb-fountain.webp" alt=""><span>Fountain</span></button>
-        <button data-view="barriers" title="Barriers (5)" aria-pressed="false"><img src="./assets/thumb-barriers.webp?v=3" alt=""><span>Barriers</span></button>
-        <button data-view="campus" title="Campus (6)" aria-pressed="false"><img src="./assets/thumb-campus.webp" alt=""><span>Campus</span></button>
-      </nav>
+      <span id="locationName" aria-live="polite" hidden></span>
+      <small id="locationNote" hidden></small>
+    </div>
+    <div id="explorer" class="tray glass" hidden>
+      <div class="trayHeading"><strong id="exploreTitle">Explore the site</strong>
+        <button id="closeViews" aria-label="Close views"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <nav aria-label="Preset views"></nav>
+    </div>
+    <section id="comparison" class="tray glass" hidden aria-labelledby="compareTitle">
+      <div class="trayHeading"><strong id="compareTitle">Compare in 3D</strong>
+        <button id="closeComparison" aria-label="Close comparison"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <p id="compareHint">Change the layout from the same viewpoint.</p>
+      <div class="modelChoices" role="group" aria-label="Site layout">
+        <button data-layout="existing" aria-pressed="false">Existing campus</button>
+        <button data-layout="kv33" aria-pressed="true">Illustrative layout · 33 kV</button>
+        <button data-layout="kv132" aria-pressed="false">Illustrative layout · 132 kV</button>
+        <button data-layout="parameters" aria-pressed="false">Submitted parameters</button>
+      </div>
+      <div id="treatments">
+        <h3>Façade treatment</h3>
+        <div role="group" aria-label="Façade treatment">
+          <button data-facade="fins" aria-pressed="true"><i aria-hidden="true"></i>Vertical fins</button>
+          <button data-facade="louvres" aria-pressed="false"><i aria-hidden="true"></i>Horizontal louvres</button>
+        </div>
+      </div>
+      <p id="modelNote"></p>
+    </section>
+    <div class="dock glass" role="group" aria-label="Viewer tools">
+      <button id="explore" aria-controls="explorer" aria-expanded="false"><svg aria-hidden="true"><use href="#box"/></svg>Explore</button>
+      <button id="compare" aria-controls="comparison" aria-expanded="false"><svg aria-hidden="true"><use href="#compareIcon"/></svg>Compare</button>
+      <button id="cinematic" title="Tour (C)" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>Tour</span></button>
+      <button id="openMap" aria-controls="mapDialog" aria-haspopup="dialog" title="Site map (P)"><svg aria-hidden="true"><use href="#mapIcon"/></svg>Map</button>
     </div>
     <div class="media">
       <button class="glass" id="sound" title="Mute music (M)" aria-label="Mute music (M)" hidden><svg aria-hidden="true"><use href="#speaker"/></svg></button>
@@ -177,31 +182,46 @@
   <button id="reveal" hidden class="glass" title="Show controls (H)" aria-label="Show controls"><svg aria-hidden="true"><use href="#eye-off"/></svg></button>
   <div id="toast" role="status" hidden></div>
 </main>
+<dialog id="mapDialog" aria-label="Interactive site map">
+  <template id="mapTemplate"><iframe title="Site map and planning evidence" id="mapFrame"></iframe></template>
+  <div id="mapWaiting">
+    <p id="mapStatus" role="status">Loading the site plan…</p>
+    <button id="mapExit">Return to viewer</button>
+  </div>
+</dialog>
+<dialog id="clearance" aria-labelledby="clearanceTitle" aria-describedby="clearanceNote">
+  <h2 id="clearanceTitle">This viewpoint is obstructed</h2>
+  <p id="clearanceNote"></p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Stay here</button>
+    <button value="overview">Use lake overview</button>
+  </form>
+</dialog>
 <dialog id="guide" aria-labelledby="heading">
   <button id="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
-  <h2 id="heading">Microsoft Campus</h2>
-  <p>Thames Valley Park, Reading</p>
+  <h2 id="heading">Thames Valley Park Data Centre</h2>
+  <p>Reading, Berkshire · Independent study</p>
   <p class="fine map-source">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
-  <p>Start by the roundabout and follow the crescent of five buildings around the lake. Building 1 is Microsoft’s UK headquarters.</p>
-  <div id="quick" hidden>
-    <button class="glass pill" id="fromAbove"><svg aria-hidden="true"><use href="#aerial"/></svg>Campus overview</button>
-    <button class="glass pill" id="watch"><svg aria-hidden="true"><use href="#booms"/></svg>Watch the barriers</button>
-  </div>
+  <p>Switch between <strong>Before</strong> and <strong>Proposed</strong> to compare the same view. Choose <strong>Compare</strong> for both power layouts, façade options and submitted height envelopes. Open <strong>Map</strong> for the source drawings and evidence for <a href="https://planning.wokingham.gov.uk/FastWebPL/detail.asp?AltRef=262274" target="_blank" rel="noopener noreferrer">Wokingham application 262274</a>.</p>
+  <p>All matters except access are reserved. The 33 kV and 132 kV layouts illustrate alternatives. The reported preference for 132 kV remains unconfirmed.</p>
+  <p>The main platform is shown at 42.50 m above Ordnance Datum and the substation platform at 45.00 m. The submitted 30.5 m height for the halls includes roof plant. The flue zone has the same height limit.</p>
+  <p>The roof plans differ. The model keeps the rear strip above the electrical area at the lower roof level. Ground levels at the security lodge and pressure station are estimates.</p>
+  <p>Architectural drawings set the dimensions. Images from the planning documents and consultation website inform appearance. Glazing, landscaping, open gates, parked cars and equipment are illustrative. The roof fans turn at an assumed 120 rpm.</p>
   <h3>Explore</h3>
   <dl>
     <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
     <dt>Pan</dt><dd>Right drag or slide two fingers</dd>
     <dt>Zoom</dt><dd>Scroll, pinch or use + and −</dd>
-    <dt>Jump to a view</dt><dd>1 to 6 from left to right, or 0 for Campus</dd>
+    <dt>Jump to a view</dt><dd>1 to 9 for available views, Home or 0 for the overview</dd>
     <dt>Stop the tour</dt><dd>Touch the scene or press Esc</dd>
-    <dt>Shortcuts</dt><dd>C for cinematic, O for orbit, G for Barriers, H for controls, M for sound</dd>
+    <dt>Shortcuts</dt><dd>B to compare, P for map, C for tour, O for orbit, H for controls, M for sound</dd>
   </dl>
-  <p>Choose <strong>Live in Reading</strong> to follow local light, seasons and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">weather from Open-Meteo</a>. The lake freezes and the fountain stops below 0 °C or whenever you choose <strong>Snow</strong>. The film always runs on a summer afternoon.</p>
+  <p>Choose <strong>Live in Reading</strong> to follow local light, seasons and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">weather from Open-Meteo</a>. The lake freezes and the fountain stops below 0 °C or whenever you choose <strong>Snow</strong>. The tour runs on a summer afternoon.</p>
   <h3>About this study</h3>
-  <p>An independent exterior model by <a href="https://github.com/guygregory" target="_blank" rel="noopener noreferrer">Guy Gregory</a>, made in Blender and Three.js. Positions and details are approximate. This is not a Microsoft publication.</p>
-  <p>The soundtrack is <a href="./assets/synergy-in-motion-003352.mp3" target="_blank" rel="noopener noreferrer"><em>Synergy in Motion</em></a>.</p>
-  <p class="fine">Contains Environment Agency information under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>. Skies and surface textures from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a>. <a href="https://github.com/guygregory/tvp-astra" target="_blank" rel="noopener noreferrer">Model, sources and credits</a>.</p>
+  <p>An independent exterior model by <a href="https://github.com/guygregory" target="_blank" rel="noopener noreferrer">Guy Gregory</a>, made in Blender and Three.js. This unofficial study is unaffiliated with the applicant, site occupiers and planning authority.</p>
+  <p>The proposal tour uses <a href="./assets/thames-valley-blueprint.mp3" target="_blank" rel="noopener noreferrer"><em>Thames Valley Blueprint</em></a>. The existing campus tour uses <a href="./assets/synergy-in-motion-003352.mp3" target="_blank" rel="noopener noreferrer"><em>Synergy in Motion</em></a>.</p>
+  <p class="fine">Contains Environment Agency information under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">Open Government Licence v3.0</a>. Skies and surface textures from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a>.</p>
 </dialog>
-<script type="module" src="./app.js?v=12"></script>
+<script type="module" src="./app.js?v=20"></script>
 </body>
 </html>

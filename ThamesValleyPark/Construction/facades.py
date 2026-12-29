@@ -84,7 +84,7 @@ def shadowfin(d,x0,x1,z):
         d.box('Fascia',x0,y-.05,z-.012-y*.06,x1,y+.045,z+.028-y*.06)
     d.box('Mullion',x0,-1.05,z-.015,x1,-1,z+.075)
 
-def headquarters_sign(d,g,back):
+def office_sign(d,g,back):
     # The sign spans the recess between the two wings. The reference photo
     # shows a plate on each inward-facing return, clear of the glass behind it.
     z,h,depth=12.653,1.20,.165
@@ -107,7 +107,7 @@ def headquarters_sign(d,g,back):
 class Office:
     def __init__(self,i):
         self.i=i; self.f=buildings[i]
-        self.p=Pack('office'+str(i),f'0{i} | Building {i}'+{1:' · Headquarters',4:' · NOW',5:' · HERE'}.get(i,''))
+        self.p=Pack('office'+str(i),f'0{i} | Building {i}'+{4:' · NOW',5:' · HERE'}.get(i,''))
         self.r=random.Random(50503+i)
         self.floor=[0,4.05,8.1,12.15,15.41] if i<4 else [0,4.04,8.08,12.11,15.98]
         self.edge=self.floor[-1]
@@ -595,7 +595,7 @@ class Office:
             if i==1:
                 for x in (-5.37,5.37):
                     detail.box('Mullion',x-.08,back-.13,0,x+.08,back+.14,height)
-                headquarters_sign(signboard,g,back)
+                office_sign(signboard,g,back)
                 for x in (-1.78,1.78):
                     for y in (-1.34,1.08):
                         detail.beam('Graphite',(x*.79,back-.184,7.52),(x,y,4.12),.036,9)

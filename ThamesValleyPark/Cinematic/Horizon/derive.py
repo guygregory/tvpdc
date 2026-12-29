@@ -34,7 +34,7 @@ def fetch(name, url):
             url,
             timeout=210,
             headers={
-                "User-Agent": "Thames Valley Park / independent 3D study / github.com/guygregory/tvp-astra"
+                "User-Agent": "Thames Valley Park / independent 3D study / github.com/guygregory/tvpdc"
             },
         )
         r.raise_for_status()

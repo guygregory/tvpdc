@@ -2,35 +2,31 @@
 
 Use --frames with positive film frames, or -1 through -6 for bookmarks.
 """
-import sys,math,argparse
+import sys,argparse
 from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
-from views import AERIALS,CUTS,PRESETS,at,shot
-from wheels import BODY,HUBS,RADIUS
+from views import at
+from visit import BOOKMARKS as PRESETS
+from prepare_tvpdc import inspect
 
 p=argparse.ArgumentParser()
-p.add_argument('--file',type=Path,default=HERE.parent/'Thames_Valley_Park.blend')
+p.add_argument('--file',type=Path,default=HERE.parent/'TVPDC.blend')
 p.add_argument('--winter',action='store_true')
 p.add_argument('--width',type=int,default=1920)
 p.add_argument('--samples',type=int,default=32)
 p.add_argument('--frames',nargs='+',type=int)
-p.add_argument('--title',choices=('landscape','portrait','wide'),help='Render the Building 1 title from bookmark 2')
 p.add_argument('--dest',type=Path,default=HERE.parent/'Renders')
-p.add_argument('--gate',type=int,choices=(1,2,3))
 p.add_argument('--study',type=int)
 p.add_argument('--motion',action='store_true')
 p.add_argument('--quick',action='store_true')
 p.add_argument('--skip',action='store_true')
 args=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
-if args.title:
-    if args.frames or args.study or args.gate or args.motion or args.quick:
-        p.error('--title is a dedicated still render')
-    args.frames=[-2]
 bpy.ops.wm.open_mainfile(filepath=str(args.file.resolve()),load_ui=False)
+bpy.context.window.scene=bpy.data.scenes["TVPDC · Existing campus"]
 scene=bpy.context.scene
 if args.winter:scene['Summer foliage']=0.
 meta=[*bpy.data.sounds,*(im for im in bpy.data.images if im.source=='FILE')]
@@ -38,35 +34,8 @@ for f in meta:
     print(f.name,'packed',f.packed_file.size if f.packed_file else 0,flush=True)
     assert f.packed_file and f.filepath.startswith('//')
 assert scene.render.fps==24 and scene.frame_end==1080 and scene.frame_start==1
-assert len(scene.timeline_markers)==len(CUTS)
 assert len(scene.sequence_editor.strips)==1
-cars=sorted([ob for ob in scene.objects if ob.get('Driving')==BODY],key=lambda ob:ob.name)
-assert len(cars)==2
-for car in cars:
-    assert sorted(o['Hub'] for o in car.children)==list(range(4))
-    for wheel in car.children:
-        assert (wheel.location-Vector(HUBS[wheel['Hub']])).length<.0001
-        assert wheel.animation_data and wheel.data!=car.data
-# Check the saved actions themselves, independent of the motion generator.
-def hubs(car):
-    return {w['Hub']:(w.matrix_world.copy(),w.rotation_euler.y*(1 if w.location.y>0 else -1))
-            for w in car.children}
-for f in (1,32,83,121,145,186,331,526,765,1080):
-    scene.frame_set(f)
-    before=[hubs(car) for car in cars]
-    scene.frame_set(f+1)
-    for car,prev in zip(cars,before):
-        for k,(matrix,angle) in hubs(car).items():
-            travel=(matrix.translation-prev[k][0].translation).length
-            assert abs((angle-prev[k][1])*RADIUS-travel)<.002,(car.name,k,f)
-            if f in (121,145):assert angle==prev[k][1]
-scene.frame_set(1)
-opening=[hubs(car) for car in cars]
-scene.frame_set(1081)
-for car,start in zip(cars,reversed(opening)):
-    for k,(matrix,_) in hubs(car).items():
-        assert np.allclose(matrix,start[k][0],atol=.0003)
-scene.frame_set(1)
+inspect(scene)
 bookmarks=sorted([ob for ob in scene.objects if 'Bookmark' in ob],key=lambda o:o['Bookmark'])
 assert len(bookmarks)==6
 for ob,(_,_,(eye,aim,lens)) in zip(bookmarks,PRESETS):
@@ -135,59 +104,16 @@ for i,depth,height,bays in [(1,4.05,15.41,2),(4,1.40,15.98,1),(5,5.90,15.98,3)]:
         assert all(p.normal.dot(axis)*side<-.999 for p in glass.polygons)
         areas.append(area)
     assert abs(areas[0]-areas[1])<.002
-grove=next(o for o in scene.objects if o.get('pack')=='filmGrove')
-for k in range(len(CUTS)):
-    for j in [0,20,60,109,119]:
-        f=k*120+1+j
-        scene.frame_set(f)
-        ob=scene.camera
-        assert grove.hide_render==grove.hide_viewport==(CUTS[k][2] not in AERIALS)
-        eye,target,lens=shot(CUTS[k],j/120)
-        assert (ob.location-Vector(eye)).length<.018,(f,ob.name,ob.location,eye)
-        expected=(Vector(target)-Vector(eye)).normalized()
-        direction=ob.rotation_euler.to_matrix()@Vector((0.,0.,-1.))
-        assert expected.dot(direction)>.99999
-        assert abs(ob.data.lens-lens)<.002,(f,ob.name,ob.data.lens,lens)
-for i,name in enumerate(('Arrival','Departure')):
-    ob=next(o for o in scene.objects if o.get('Drive')==name)
-    for f,low,high in [(1,0,.001),(103,0,.001),(139,.46,1.4935),(164,1.465,1.5),(210,1.49,1.5),(291,0,.002),(1080,0,.001)]:
-        scene.frame_set(f)
-        assert low-1e-6<=ob.rotation_euler.x<=high,(f,name,ob.rotation_euler.x)
 print(f'Checked {len(scene.objects)} objects. All bookmarks, camera positions, shots and packed files passed.',flush=True)
 if args.frames:
     bookmarks.append(bpy.data.objects['Campus overview'])
     args.dest.mkdir(exist_ok=True,parents=True)
     scene.render.resolution_x=args.width;scene.render.resolution_y=round(args.width*9/16)
     scene.render.resolution_percentage=100
-    if args.frames==[-1]:
-        # Match the 4:3 field of view of the supplied entrance photograph.
-        scene.render.resolution_y=round(args.width*3/4)
     scene.render.use_persistent_data=True
     scene.render.threads_mode='FIXED'
     scene.render.threads=4
     scene.cycles.samples=args.samples
-    if args.title:
-        # Keep the forecourt station and sight line fixed. Extend the
-        # sensor vertically for tall screens to expose more sky and lawn.
-        # The 48 mm gate gives extra room at the sides on a 32:9 display.
-        ratio={'portrait':10/21,'landscape':3/2,'wide':11/4}[args.title]
-        scene.render.resolution_y=round(args.width/ratio)
-        camera=bookmarks[1].data
-        camera.sensor_fit='HORIZONTAL'
-        camera.sensor_width=48 if args.title=='wide' else 36
-        camera.shift_y=-.18 if args.title=='portrait' else 0.
-        scene.render.use_sequencer=False
-        scene.render.use_motion_blur=False
-        scene.cycles.use_adaptive_sampling=False
-        scene.cycles.use_auto_tile=False
-        scene.cycles.max_bounces=4
-        scene.cycles.diffuse_bounces=1
-        scene.cycles.glossy_bounces=2
-        scene.cycles.transparent_max_bounces=38
-        scene.cycles.use_denoising=True
-        scene.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
-        scene.cycles.denoising_quality='HIGH'
-        scene.cycles.denoising_prefilter='ACCURATE'
     if args.motion:
         scene.render.use_motion_blur=True
         scene.render.motion_blur_shutter=.42
@@ -195,7 +121,7 @@ if args.frames:
         scene.cycles.max_bounces=3
         scene.cycles.diffuse_bounces=1
         scene.cycles.adaptive_threshold=.087
-        if not args.gate and not args.winter:
+        if not args.winter:
             scene.cycles.transparent_max_bounces=26
     first=min(scene.timeline_markers,key=lambda a:a.frame)
     opening=first.camera
@@ -212,14 +138,8 @@ if args.frames:
         camera.data.lens=lens
         for marker in scene.timeline_markers:marker.camera=camera
         opening=camera
-    if args.gate:
-        for marker in scene.timeline_markers:
-            marker.camera=bpy.data.objects[f'Gate test {args.gate}']
-        opening=first.camera
     for f in args.frames:
         file=args.dest/('view%d.png'%(-f) if f<0 else 'take%04d.png'%f)
-        if args.title=='portrait':file=args.dest/'view2-tall.png'
-        if args.title=='wide':file=args.dest/'view2-wide.png'
         if args.skip and file.is_file() and file.stat().st_size>512:
             with file.open('rb') as image:
                 header=image.read(24)

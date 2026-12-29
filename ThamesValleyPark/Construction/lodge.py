@@ -111,8 +111,7 @@ def arms():
         # White reflective upper strip, silver channel on the underside.
         boom.box('Barrier ivory',-.039,.341,.052,.041,3.703,.062)
         boom.box('Graphite',-.037,.363,-.061,.038,3.695,-.049)
-        description.append(dict(name=wayname,pivot=[hinge.x,hinge.y,hinge.z],heading=hinge.a,
-                                 local=[(x-sgn*.317),y],angle=radians(85.6),length=3.73))
+        description.append(dict(name=wayname,pivot=[hinge.x,hinge.y,hinge.z],heading=hinge.a))
     (WORK/'site'/'barriers.json').write_text(json.dumps(description,indent=1))
 def traffic_island():
     d=P.part('Road / In and out',F)

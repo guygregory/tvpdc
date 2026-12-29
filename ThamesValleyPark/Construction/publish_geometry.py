@@ -2,22 +2,20 @@
 
 Data is gzip-compressed, little-endian. A small JSON directory identifies
 aligned arrays, scales and triangle cutoffs for each draw. XYZ columns and
-traffic trajectory use integer differences. Positions stay in survey axes.
+placements use integer differences. Positions stay in survey axes.
 The loader and materials in docs/ are the other half of this format.
 """
-import gzip,sys,json,struct
+import argparse,gzip,json,struct
 from pathlib import Path
 import numpy as np
 from palette import finishes, put
 from splitter import web_splitter
-from views import OVERVIEW,TEST
-from sitegrid import buildings,foot
-from wheels import BODY,WHEEL,HUBS,rolling_path
+from insets import ribbon_windows, GLASS, WALL
+from views import OVERVIEW
+from sitegrid import APPROACH_LIGHTS,foot
 HERE=Path(__file__).resolve().parent
 SOURCE=HERE/'.work'/'export'
-SITE=HERE/'.work'/'site'
 OUT=HERE.parents[1]/'docs'/'assets'
-OUT.mkdir(parents=True,exist_ok=True)
 # The entrance diffuser uses the same dusk switch as the street lights.
 # Append web finishes so existing Blender material indices stay unchanged.
 put('Bollard opal', 'f5f5f3', .49, surface='lamp')
@@ -60,6 +58,7 @@ def seamless_ao(p,m,values):
 
 def silhouette(key,p,m,tier):
     # Additional subset for software rendering and the distant skyline.
+    key=key.removeprefix('dc-kept-')
     if not key.startswith(('office','Hatch','Estate','Saloon')) and key not in ('gate','gateway','neighbours','court','lake'):
         return tier==0
     area=np.linalg.norm(np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]),axis=1)*.5
@@ -73,7 +72,10 @@ def silhouette(key,p,m,tier):
     elif key=='gate':
         needed=(area>.014)|np.isin(name,['Hut grey','Hut glass'])
     elif key in ('lake','court'):needed=(area>.22)|np.isin(name,['Water','Lake','Accessible'])
-    elif key=='neighbours':needed=area>.98
+    elif key=='neighbours':
+        # The narrow wall returns around the inset windows close the
+        # building. Keep them even on the coarsest software pass.
+        needed=(area>.98)|np.isin(name,GLASS+WALL)
     else:needed=area>.081
     return needed&(tier==0)
 
@@ -93,10 +95,10 @@ class Bundle:
         (OUT/(self.name+'.bin')).write_bytes(raw)
         print(self.name,len(self.meta),'draws','%.2f MB → %.2f MB'%(len(blob)/1e6,len(raw)/1e6),flush=True)
         return len(raw)
-    def motion(self,key,table,scale):
+    def table(self,key,table,scale,**metadata):
         d=np.diff(np.round(table.T*scale).astype(np.int32),axis=1,prepend=np.int32(0))
         assert abs(d.astype(float)).max()<2**31
-        self.meta.append(dict(name=key,rows=len(table),width=table.shape[1],unit=scale,data=self.add(d,'i4')))
+        self.meta.append(dict(name=key,rows=len(table),width=table.shape[1],unit=scale,data=self.add(d,'i4'),**metadata))
     def mesh(self,key,p,m,tier,ao=None,uv=None,tile='',patch=None):
         q=2000 if key.startswith('office') else 1000
         # Quantisation needs special care on distant roofs and the terrain.
@@ -138,6 +140,21 @@ def rank(key,p,m,detail):
     area=np.linalg.norm(np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]),axis=1)*.5
     tier=np.zeros(len(p),np.uint8)
     name=np.asarray(K)[m]
+    key=key.removeprefix('dc-kept-')
+    if key.startswith('dc-'):
+        tier[(detail==1)&(area<.32)]=1
+        tier[(detail==1)&(area<.022)]=2
+        tier[np.isin(name,['Accessible','Pale line'])]=0
+        if key.startswith('dc-site-'):
+            tier[(area<.125)&(name=='DC graphite mesh')]=1
+        if key.startswith('dc-grid-') or key=='dc-cooling':
+            tier[(area<.06)&(detail==0)]=1
+        if key in ('dc-fuel','dc-backup'):
+            # At lake distances a 50 mm panel joint is only a small
+            # fraction of a pixel. Keep the continuous panel underneath.
+            tier[(detail==1)&(name=='DC grey metal')]=2
+            tier[(detail==1)&(name=='DC blade')&(p[:,:,2].min(1)>17.5)]=2
+        return tier
     if key.startswith('office'):
         tier[area<.077]=1;tier[(detail==1)&(area<.014)]=2
         tier[(detail==0)&(area>.012)]=0
@@ -165,22 +182,84 @@ def rank(key,p,m,detail):
         tier[(name=='Tree bark')&(area<.044)]=1
     return tier
 
+def landscape_tables(land,mode=None):
+    """Recover camera floors and light origins from the existing meshes.
+
+    The Blender file contains the surfaces and linked light positions.
+    Reading those lets a fresh checkout export without any of the former
+    procedural construction caches or traffic simulation.
+    """
+    from embreex.rtcore_scene import EmbreeScene
+    from embreex.mesh_construction import TriangleMesh
+    scene=EmbreeScene()
+    keys=('dc-kept-terrain','dc-ground-'+mode) if mode else ('terrain','valley')
+    surfaces=[TriangleMesh(scene,np.load(SOURCE/(key+'.npz'))['p']) for key in keys]
+    def height(x,y):
+        rays=np.column_stack((x.ravel(),y.ravel(),np.full(x.size,100.))).astype('f')
+        direction=np.zeros_like(rays)
+        direction[:,2]=-1
+        result=100-scene.run(rays,direction,query='DISTANCE').reshape(x.shape)
+        if not np.all((result>-40)&(result<100)):
+            raise ValueError('Missing terrain under camera clearance grid')
+        return result
+    lights=[]
+    for name,high in [('street · curved column',1),('street · lantern',0)]:
+        names=['dc:proposed:'+name,'dc:'+mode+':'+name] if mode else [name]
+        for group in names:
+            if group not in poses:continue
+            for x,y,z,_,_,angle,*_ in poses[group]:
+                lights.append((x,y,z,angle,high))
+    x,y,angles=np.array(APPROACH_LIGHTS).T
+    lights.extend(zip(x,y,height(x,y),angles,[1]*len(x)))
+    if mode:
+        from proposal_maps import luminaires
+        lights.extend(luminaires(SOURCE,mode))
+    elif catalogue.get('study'):
+        # Use the cleaned planting list for Before as well. Otherwise
+        # removed roadside trees would leave baked shadows on the road.
+        from maps import ground_maps
+        ground_maps(lights,OUT)
+    land.table('lamps'+('/'+mode if mode else ''),np.array(lights),1000)
+    if mode:
+        # Beyond the new work use the original campus and then valley grids.
+        x,y=np.meshgrid(np.arange(-180,181),np.arange(-245,76))
+        land.table('ground/'+mode,height(x,y),100,origin=[-180,-245],step=1)
+        return
+    # The detailed campus field gives centimetre clearance in close views.
+    # The 10 m grid covers the valley and the photo stations outside campus.
+    for name,west,south,east,north,step,unit in [
+        ('ground',-305,-260,280,305,1,100),
+        ('valley-ground',-4700,-1300,1300,2700,10,10)
+    ]:
+        x,y=np.meshgrid(np.arange(west,east+1,step),np.arange(south,north+1,step))
+        land.table(name,height(x,y),unit,origin=[west,south],step=step)
+
 def groups():
+    OUT.mkdir(parents=True,exist_ok=True)
     core=Bundle('campus')
     land=Bundle('landscape')
     far=Bundle('reading')
+    study=catalogue.get('study')
+    proposal=Bundle('proposal') if study else None
     geo=catalogue['geometry']
     for key in geo:
+        # The archived master includes two animated vehicles. Export parked instances only.
+        if key in ('Road body','Road wheel'):continue
         a=np.load(SOURCE/(key+'.npz'))
         p,m,d=a['p'],a['m'],a['detail']
         ao_path=SOURCE/('ao-'+key+'.npz')
         ao=seamless_ao(p,m,np.load(ao_path)['ao']) if ao_path.exists() else None
         uv=a['uv'] if 'uv' in a else None
-        if key=='gateway':
+        context=key.removeprefix('dc-kept-')
+        added=key.startswith('dc-')
+        if context=='gateway':
             p,m,d,ao=web_splitter(p,m,d,ao,K)
-        if key in ['city','valley','terrain','court','neighbours','trees']:
+        if context in ('neighbours','city'):
+            assert uv is None
+            p,m,d,ao=ribbon_windows(context,p,m,d,ao)
+        if context in ['city','valley','terrain','court','neighbours','trees'] or key.startswith(('dc-ground-','dc-site-')):
             # Divide the context for frustum, distance and shadow culling.
-            size={'city':512,'valley':512,'terrain':146,'court':135,'neighbours':262,'trees':165}[key]
+            size={'city':512,'valley':512,'terrain':146,'court':135,'neighbours':262,'trees':165}.get(context,102)
             centre=p.mean(axis=1)
             ix,iy=np.floor(centre[:,:2].T/size).astype(np.int32)
             if key=='valley':
@@ -189,44 +268,48 @@ def groups():
                 ix[edge]=-12;iy[edge]=-4
             indices=1000*ix+iy
             target=core if key in ['terrain','trees','court'] else land if key=='neighbours' else far
+            if added:target=proposal
             for pair in np.unique(indices):
                 ids=indices==pair
                 i=ix[ids][0];j=iy[ids][0]
-                t=rank(key,p[ids],m[ids],d[ids]) if key in ('court','neighbours','trees') else None
+                t=rank(key,p[ids],m[ids],d[ids]) if context in ('court','neighbours','trees') or key.startswith('dc-site-') else None
                 dst=land if key=='valley' and -2<=i<2 and -2<=j<2 else target
                 dst.mesh(key,p[ids],m[ids],t,ao[ids] if ao is not None else None,tile=f'{i},{j}')
         else:
-            part=land if key in poses.files else core
+            part=proposal if added else land if key in poses.files else core
             t=rank(key,p,m,d)
             part.mesh(key,p,m,t,ao,uv)
     for key in poses.files:
+        if key.startswith('dc:'):
+            _,mode,name=key.split(':')
+            proposal.table('add/'+mode+'/'+name,poses[key],1000)
+            continue
         # Five centimetres or better on the distant vegetation.
         target=far if key.startswith('far-') else land
-        target.motion('place/'+key,poses[key],1000 if target!=far else 100)
-    for name,file in [('route','lane'),('gateFilm','gate-film'),('gateLive','gate-live')]:
-        path=rolling_path(np.load(SITE/(file+'.npy')))[:-1]
-        # Bounded phases avoid loss of precision in 32-bit browser tables.
-        path[:,10:14]%=2*np.pi
-        land.motion(name,path,10000)
-    land.motion('lamps',np.array(json.loads((SITE/'lights.json').read_text())),1000)
-    # Camera collision height lookup over surveyed campus terrain.
-    from campus import drape
-    finder,planes=drape()
-    x,y=np.meshgrid(np.arange(-305,281),np.arange(-260,306))
-    ix=finder(x,y)
-    a,b,c=planes[ix].transpose(2,0,1)
-    land.motion('ground',np.where(ix>=0,a*x+b*y+c,0.),100)
+        target.table('place/'+key,poses[key],1000 if target!=far else 100)
+    landscape_tables(land)
+    bundles=[core,land,far]
+    if study:
+        bundles.append(proposal)
+        for mode in study['obstacles']:landscape_tables(proposal,mode)
+        from proposal_maps import build_contacts
+        build_contacts(OUT,SOURCE,study,poses)
+    assert len(finishes)<=256
     manifest={
-        'version':2,'views':catalogue['views'],'film':catalogue['film'],
-        'overview':OVERVIEW,'gate':[TEST[i] for i in (132,131,134)],
-        'booms':json.loads((SITE/'barriers.json').read_text()),
-        'car':dict(body=BODY,wheel=WHEEL,hubs=HUBS),
+        'version':4 if study else 3,'views':catalogue['views'],'film':catalogue['film'],
+        'overview':OVERVIEW,
+        'booms':catalogue['booms'],
         'buildings':[[[round(x,3),round(y,3)] for x,y in p.exterior.coords[:-1]] for p in foot.values()],
         'materials':[[name,*[f[k] for k in ('color','kind','rough','metal','texture','scale','emission')]] for name,f in finishes.items()],
-        'bundles':{part.name:part.write() for part in (core,land,far)}
+        'bundles':{part.name:part.write() for part in bundles}
     }
+    if study:manifest['study']=study
     (OUT/'campus.json').write_text(json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+'\n')
-    for frame in [core,land,far]:
+    for frame in bundles:
         sizes=[d['sizes'] for d in frame.meta if 'sizes' in d]
         print(frame.name,np.sum(sizes,axis=0),flush=True)
-if __name__=='__main__':groups()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out',type=Path,default=OUT,help='Write the scene files to this directory')
+    OUT=parser.parse_args().out
+    groups()

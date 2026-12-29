@@ -1,4 +1,5 @@
 import { woodVertex,woodFragment } from './woodland.js';
+import { asset } from './resources.js';
 import * as T from './vendor/engine.js';
 import { offices } from './offices.js';
 import { clamp, ease } from './motion.js';
@@ -8,11 +9,13 @@ const V3=T.Vector3;
 const uniform=value=>({value});
 const column=(values,index)=>values.slice(index*5,index*5+5);
 
-export async function loadMaps(done) {
+export async function loadMaps(done,study) {
     const loader=new T.TextureLoader();
     const keys=['sky','surfaces','leaf','grounds','woodland','ice'];
+    for(const mode of Object.keys(study?.obstacles||{}))keys.push('grounds-'+mode);
     const textures=await Promise.all(keys.map(async key=>{
-        const map=await loader.loadAsync('./assets/'+key+'.webp'+(key==='surfaces'?'?v=2':''));
+        const revision=key==='surfaces'||key.startsWith('grounds')?'?v=2':'';
+        const map=await loader.loadAsync(asset('./assets/'+key+'.webp'+revision));
         map.colorSpace=T.NoColorSpace;
         map.anisotropy=key==='surfaces'?4:key==='leaf'?2:1;
         if(key==='sky')map.wrapS=T.RepeatWrapping;
@@ -41,6 +44,7 @@ function makePalette(materials) {
 export class Lighting {
     constructor(renderer, plan, maps, tier) {
         this.renderer=renderer;
+        this.maps=maps;
         this.tier=tier;
         // Leave GPU memory free for the summer tour until ice is needed.
         this.ice=maps.ice;
@@ -64,10 +68,9 @@ export class Lighting {
             lightSpace:uniform(new T.Matrix4()),shadowOn:uniform(0),
             environment:uniform(null),useEnvironment:uniform(0),lakeMirror:uniform(null),
             mirrorSpace:uniform(new T.Matrix4()),useMirror:uniform(0),capturing:uniform(0),
-            carA:uniform(new T.Vector4()),carB:uniform(new T.Vector4()),axle:uniform(new T.Vector2()),
-            brake:uniform(new T.Vector2()),beams:uniform(0),arm:uniform(new T.Vector2()),parked:uniform(1),
             columnId:uniform(id('Road light')),pondId:uniform(id('Pond')),
             railingId:uniform(id('Balustrade')),glassId:uniform(id('Atrium')),timberId:uniform(id('Weathered oak')),
+            studyGlass:uniform(new T.Vector4(...['DC office A','DC office B','DC office C','DC lobby'].map(id))),
             plinthId:uniform(id('Satin plinth')),panelId:uniform(id('Monument panel')),
             screen:uniform(768)
         };
@@ -82,9 +85,9 @@ export class Lighting {
             vertexShader:shadowVertex,fragmentShader:shadowFragment,side:T.DoubleSide,
             colorWrite:false,blending:T.NoBlending
         });
-        const material=(layer=0,actor=0,transparent=false)=>{
+        const material=(layer=0,transparent=false)=>{
             const m=new T.ShaderMaterial({
-                uniforms:{...this.u,layer:uniform(layer),actor:uniform(actor),
+                uniforms:{...this.u,layer:uniform(layer),
                     ceilings:uniform(new T.Vector4(0,0,0,0)),lightsOn:uniform(new T.Vector4(0,0,0,0))},
                 vertexShader:vertex,fragmentShader:fragment,defines:lite?{LITE:1}:{},
                 side:T.DoubleSide,transparent,depthWrite:!transparent
@@ -111,8 +114,7 @@ export class Lighting {
             return [mesh,m];
         }));
         this.earth=material(1);
-        this.cars=[material(0,1),material(0,2)];
-        this.spray=material(0,0,true);
+        this.spray=material(0,true);
         this.effects=new T.Group();
         this.drops=precipitation(this.u,lite?2900:8200);
         this.effects.add(this.drops);
@@ -126,14 +128,21 @@ export class Lighting {
         }
         this.dirty=true;
     }
-    addLights(table){
-        this.halo=haloLights(this.u,table);
+    addLights(table,id='existing'){
+        const before=id==='existing';
+        this.u.contact.value=this.maps[before?'grounds':'grounds-'+id];
+        if(this.halo){
+            this.effects.remove(this.halo);
+            this.halo.geometry.dispose();
+            this.halo.material.dispose();
+        }
+        this.halo=haloLights(this.u,table,before);
         this.effects.add(this.halo);
     }
     set(s) {
         const u=this.u;
         const key=[Math.round(s.azimuth*2),Math.round(s.altitude*2),Math.round(s.crown*20),
-                   Math.round(s.day*30),Math.round(s.cloud*10),s.wet,s.snow,s.frozen,s.mist,s.traffic].join('/');
+                   Math.round(s.day*30),Math.round(s.cloud*10),s.wet,s.snow,s.frozen,s.mist].join('/');
         if(key!==this.key){this.key=key;this.dirty=true;}
         const d=s.day,over=ease((s.cloud-.24)/.79);
         const set=ease(1-Math.abs(s.altitude-2.68)/14.5);
@@ -161,25 +170,14 @@ export class Lighting {
         u.frozen.value=s.frozen;
         u.ice.value=s.frozen?this.ice:null;
         u.rain.value=s.rain;
-        u.parked.value=s.traffic?1:.12;
-        u.beams.value=s.headlights;
         this.drops.visible=!!(s.rain||s.snow);
         this.drops.geometry.setDrawRange(0,Math.floor(this.drops.geometry.attributes.position.count*Math.max(s.rain,s.snow)));
     }
-    move(t,cars) {
+    move(t) {
         const u=this.u;
         u.time.value=t%900;u.phase.value=(t%45)*Math.PI*2/45;
-        u.arm.value.fromArray(cars.arms);
         u.screen.value=this.renderer.domElement.height;
-        for(let i=0;i<2;i++){
-            const c=cars.vehicles[i],spot=i?u.carB.value:u.carA.value;
-            if(c)spot.set(c[0],-c[1],Math.cos(c[5]),-Math.sin(c[5]));
-            else spot.set(9999,9999,0,0);
-            u.axle.value.setComponent(i,c?.[2]||0);
-            u.brake.value.setComponent(i,c?.[7]||0);
-        }
-        this.halo?.userData.traffic(cars.vehicles,!!cars.paints);
-        if(this.halo)this.halo.visible=u.lamps.value>.005||u.beams.value>.01||cars.vehicles.length>0;
+        if(this.halo)this.halo.visible=u.lamps.value>.005;
     }
     bake(scene,world,weather) {
         const u=this.u,r=this.renderer;
@@ -275,37 +273,35 @@ export class Lighting {
     }
 }
 
-function haloLights(u,table) {
-    const count=table.rows+2,geo=new T.BufferGeometry();
-    const pts=new T.BufferAttribute(new Float32Array((count+8)*3),3).setUsage(T.DynamicDrawUsage);
-    const type=new T.BufferAttribute(new Float32Array(count+8),1);
+function haloLights(u,table,before) {
+    const count=table.rows+(before?2:0),geo=new T.BufferGeometry();
+    const pts=new T.BufferAttribute(new Float32Array(count*3),3);
     for(let i=0;i<table.rows;i++){
         const [x,y,z,a,high]=column(table.values,i);
+        if(high===2){
+            pts.setXYZ(i,x,z-.031,-y);
+            continue;
+        }
         const sign=x< -186 && y< -40 && y> -55;
         const reach=high?(sign?.326:1.103):0;
         pts.setXYZ(i,x+reach*Math.cos(a),z+(high?(sign?8.759:6.505):3.676),-y-reach*Math.sin(a));
     }
-    pts.setXYZ(count-2,-122.38,3.534,61.284);
-    pts.setXYZ(count-1,-121.75,-.633,62.557);
-    for(let i=0;i<8;i++)type.setX(count+i,i<4?1:2);
+    if(before){
+        pts.setXYZ(count-2,-122.38,3.534,61.284);
+        pts.setXYZ(count-1,-121.75,-.633,62.557);
+    }
     geo.setAttribute('position',pts);
-    geo.setAttribute('lampKind',type);
+    geo.setDrawRange(0,count);
     const sprite=new T.Points(geo,new T.ShaderMaterial({
         uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
         vertexShader:`
-        attribute float lampKind;
-        uniform float screen,lamps,beams;
-        uniform vec2 brake;
+        uniform float screen,lamps;
         varying vec3 hue;
         void main(){
-            bool rear=lampKind>1.5;
-            bool car=lampKind>.5;
-            float stop=lampKind==3.?brake.x:lampKind==4.?brake.y:max(brake.x,brake.y);
-            float intensity=car?(rear?max(stop*.61,beams*.35):beams):lamps;
-            hue=(rear?vec3(1.,.063,.012):car?vec3(.827,.926,1.):vec3(1.,.707,.405))*intensity;
+            hue=vec3(1.,.707,.405)*lamps;
             vec4 p=viewMatrix*vec4(position,1.);
             float scale=screen*projectionMatrix[1][1]/max(1.,-p.z);
-            gl_PointSize=clamp(scale*(car?.774:1.815),3.,car?61.:94.);
+            gl_PointSize=clamp(scale*1.815,3.,94.);
             gl_Position=projectionMatrix*p;
             gl_Position.z-=.061/max(1.,-p.z);
         }`,
@@ -317,26 +313,6 @@ function haloLights(u,table) {
         }`
     }));
     sprite.frustumCulled=false;sprite.renderOrder=8;
-    let separate=false;
-    sprite.userData.traffic=(vehicles,gate)=>{
-        // A queued car can be braking while the driver ahead accelerates.
-        // Use rear halos 3 and 4 for those independent brakes. Restore the
-        // original lamp groups when leaving the lodge demonstration.
-        if(gate!==separate){
-            separate=gate;
-            type.array.set(gate?[1,1,3,3,1,1,4,4]:[1,1,1,1,2,2,2,2],count);
-            type.needsUpdate=true;
-        }
-        for(let i=0;i<vehicles.length;i++){
-            const [x,y,z,,,yaw]=vehicles[i],a=Math.cos(yaw),b=Math.sin(yaw);
-            let j=count+i*4;
-            for(const direction of [1,-1])for(const side of [1,-1]){
-                pts.setXYZ(j++,x+2.312*a*direction-.622*b*side,z+.665,-y-2.312*b*direction-.622*a*side);
-            }
-        }
-        geo.setDrawRange(0,count+vehicles.length*4);
-        pts.needsUpdate=true;
-    };
     return sprite;
 }
 function precipitation(u,count) {

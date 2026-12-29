@@ -3,12 +3,13 @@
 import { Vector3 } from './vendor/engine.js';
 import { offices } from './offices.js';
 import { kinds,tiles } from './shaders.js';
+import { asset } from './resources.js';
 
 const shadowSize=1536, capacity=1200000;
 const frame=(exe,location,array)=>new Float32Array(exe.memory.buffer,location,array.length).set(array);
 
 export async function software(canvas){
-    const r=await fetch('./portable.wasm?v=6');
+    const r=await fetch(asset('./portable.wasm?v=9'));
     if(!r.ok)throw Error('Software graphics unavailable');
     const {instance}=await WebAssembly.instantiate(await r.arrayBuffer());
     return new Portable(canvas,instance.exports);
@@ -68,8 +69,23 @@ class Portable {
             return this.upload(c.getImageData(0,0,w,h).data);
         });
         src.width=src.height=1;
+        this.contactAddress=images[4];
+        this.contact=maps.grounds;
         const textures=this.upload(new Uint32Array(images));
         this.exe.configure(this.state,this.palette,textures,this.sun,this.base,this.saved);
+    }
+    changeLayout(){
+        this.last=null;
+        const contact=this.light.u.contact.value;
+        if(this.contact===contact)return;
+        this.contact=contact;
+        const src=document.createElement('canvas');
+        src.width=src.height=1024;
+        const ctx=src.getContext('2d');
+        ctx.drawImage(contact.image,0,0,1024,1024);
+        const data=ctx.getImageData(0,0,1024,1024).data;
+        new Uint8Array(this.exe.memory.buffer,this.contactAddress,data.length).set(data);
+        src.width=src.height=1;
     }
     setSize(w,h){
         if(w*h>capacity)throw new Error('Canvas too large');
@@ -80,17 +96,14 @@ class Portable {
     renderWorld(world,camera,shadow,fixed=false){
         const gl=this.exe;
         const u=this.light.u;
-        // Car in portable.c expects world XYZ. The light packs XZ and a heading.
-        const pair=(spot,i)=>[spot.x,u.axle.value.getComponent(i),spot.y,spot.z,spot.w,u.brake.value.getComponent(i)];
         const state=[
             ...camera.matrixWorld.elements,...u.lightSpace.value.elements,
             ...u.sunRay.value,...u.sunTint.value,...u.vault.value,...u.mistColour.value,
             u.sunPower.value,u.solar.value,u.daylight.value,u.cloud.value,u.sunset.value,
             u.leaf.value,u.autumn.value,u.snow.value,u.obscurity.value,u.wet.value,u.lamps.value,
-            u.beams.value,u.parked.value,u.time.value,u.arm.value.x,u.arm.value.y,
-            u.plinthId.value,u.panelId.value,u.glassId.value,
-            ...pair(u.carA.value,0),...pair(u.carB.value,1),u.railingId.value,...this.storeys,
-            u.frozen.value?u.pondId.value:-1
+            u.time.value,u.plinthId.value,u.panelId.value,u.glassId.value,
+            u.railingId.value,...this.storeys,
+            u.frozen.value?u.pondId.value:-1,...u.studyGlass.value
         ];
         frame(gl,this.state,state);
         world.root.updateMatrixWorld(true);
@@ -115,8 +128,7 @@ class Portable {
             frame(gl,this.model,mesh.matrixWorld.elements);
             const repeated=!!mesh.instanceMatrix,n=repeated?mesh.count:1;
             if(repeated)frame(gl,this.placements,mesh.instanceMatrix.array.subarray(0,n*16));
-            const actor=mesh.material===this.light.crown?1:mesh.material===this.light.plant?2:
-                mesh===world.vehicles[0]?3:mesh===world.vehicles[1]?4:0;
+            const actor=mesh.material===this.light.crown?1:mesh.material===this.light.plant?2:0;
             const office=mesh.material.userData.office||0;
             gl.draw(count,...record,this.model,repeated?this.placements:0,n,actor|(office<<8));
             triangles+=n*count;
@@ -126,8 +138,6 @@ class Portable {
             for(const mesh of world.root.children){
                 if(!mesh.visible || fixed && mobile!==world.dynamic.has(mesh))continue;
                 draw(mesh);
-                // Wheels inherit the body's transform, visibility and cache pass.
-                for(const child of mesh.children)if(child.visible)draw(child);
             }
         };
         if(!useCache){
@@ -150,13 +160,11 @@ class Portable {
     overlay(camera,u){
         const c=this.ctx,w=this.width,h=this.height;
         const halo=this.light.halo,positions=halo.geometry.attributes.position;
-        const vec=new Vector3(),types=halo.geometry.attributes.lampKind;
+        const vec=new Vector3();
         c.save();
         c.globalCompositeOperation='lighter';
         if(halo.visible)for(let i=0;i<halo.geometry.drawRange.count;i++){
-            const k=types.getX(i);
-            const brake=k===3?u.brake.value.x:k===4?u.brake.value.y:Math.max(u.brake.value.x,u.brake.value.y);
-            const strength=k===0?u.lamps.value:k===1?u.beams.value:Math.max(u.beams.value*.34,brake*.65);
+            const strength=u.lamps.value;
             if(strength<.01)continue;
             vec.fromBufferAttribute(positions,i).applyMatrix4(camera.matrixWorldInverse);
             if(vec.z>=-.2)continue;
@@ -164,9 +172,9 @@ class Portable {
             vec.applyMatrix4(camera.projectionMatrix);
             const x=(vec.x+1)*.5*w,y=(1-vec.y)*.5*h;
             if(!this.exe.lightAt(Math.floor(x),Math.floor(y),d))continue;
-            const size=Math.min(51,Math.max(2.2,h*camera.projectionMatrix.elements[5]*(k?.37:.92)/d));
+            const size=Math.min(51,Math.max(2.2,h*camera.projectionMatrix.elements[5]*.92/d));
             const g=c.createRadialGradient(x,y,0,x,y,size);
-            const color=k===0?'255,188,114':k===1?'215,238,255':'250,45,16';
+            const color='255,188,114';
             g.addColorStop(0,`rgba(${color},.9)`);
             g.addColorStop(.19,`rgba(${color},.15)`);
             g.addColorStop(1,`rgba(${color},0)`);

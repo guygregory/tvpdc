@@ -152,8 +152,7 @@ def parking_deck(g,b,z,ident):
 def town():
     count=Counter()
     for c,i,t,xy,h in features():
-        if c!='house' or i in BLOCK_IDS:continue
-        if i in (146466748,1504095465,1504095451):continue
+        if c!='house' or i in CONTEXT_EXCLUSIONS:continue
         g=Polygon(xy,h)
         if g.area<8.05:continue
         x,y=g.centroid.coords[0]

@@ -13,12 +13,12 @@ from palette import finishes
 FOLDER=Path(__file__).resolve().parent/'.work'/'export'
 HERO=['office'+str(k) for k in (1,2,3,4,5)]
 KEYS=HERO+['lake','court','neighbours','gate','gateway']
-def make_ao(names):
+def make_ao(names,geometry=None):
     ref=hashlib.sha256()
     scene=EmbreeScene()
     objects={}
     boxes=[]
-    for key in KEYS+['terrain']:
+    for key in geometry or KEYS+['terrain']:
         q=np.load(FOLDER/(key+'.npz'))
         xyz=q['p']
         objects[key]=(xyz,q['m'])
@@ -30,7 +30,7 @@ def make_ao(names):
         p,m=objects[key]
         path=FOLDER/('ao-'+key+'.npz')
         if path.is_file() and str(np.load(path)['hash'])==tag:continue
-        count=40 if key in HERO else 16
+        count=40 if key in HERO or key in ('dc-office','dc-fins','dc-louvres') else 16
         cases=np.zeros(len(p)*3,np.float32)
         for start in range(0,len(p),4096):
             end=min(start+4096,len(p))
@@ -58,4 +58,24 @@ def make_ao(names):
         lut=((lut.reshape(-1,3)//8)*8+7).astype(np.uint8)
         print(key,len(lut),'triangles, mean AO',round(lut.mean()/255.,3),flush=True)
         np.savez(path,ao=lut,hash=tag)
-if __name__=='__main__':make_ao(sys.argv[1:] or KEYS)
+def bake(names):
+    # Keep alternative envelopes, buildings and facades from casting baked
+    # shadows onto each other. Sun shadows are computed live in the viewer.
+    meta=json.loads((FOLDER/'catalogue.json').read_text()).get('study')
+    def wanted(keys):return [k for k in keys if not names or k in names]
+    if wanted(KEYS):make_ao(wanted(KEYS))
+    if not meta:return
+    layers=meta['layers']
+    def mode(label):return [k for k,v in layers.items() if v['mode']==label]
+    retained=mode('proposed')
+    common=mode('illustration')
+    groups=[(retained[1:],retained+['office4','office5','neighbours']),
+            (common,common+['dc-ground-kv33'])]
+    for facade in ('fins','louvres'):
+        groups.append((mode(facade),common+mode(facade)))
+    for voltage in ('kv33','kv132'):
+        groups.append((['dc-grid-'+voltage],common+mode(voltage)))
+    for batch,geometry in groups:
+        if wanted(batch):make_ao(wanted(batch),geometry)
+
+if __name__=='__main__':bake(sys.argv[1:])

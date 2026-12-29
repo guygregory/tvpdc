@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
-  <path fill="#f25022" d="M0 0h34.22v34.22H0z"/>
-  <path fill="#7fba00" d="M37.78 0H72v34.22H37.78z"/>
-  <path fill="#00a4ef" d="M0 37.78h34.22V72H0z"/>
-  <path fill="#ffb900" d="M37.78 37.78H72V72H37.78z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <title>Thames Valley Park Data Centre</title>
+  <rect width="44" height="44" rx="12" fill="#114d48"/>
+  <path d="m8 15 14-7 14 7-14 7Z" fill="#c0e2bc"/>
+  <path d="M8 22l5-2.5 9 4.5 9-4.5 5 2.5-14 7Z" fill="#86c9b5"/>
+  <path d="M8 29l5-2.5 9 4.5 9-4.5 5 2.5-14 7Z" fill="#fdfdf9"/>
 </svg>

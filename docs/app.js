@@ -1,3 +1,8 @@
+import { fromMap, toMap, illustrated, finishName, layoutName } from './scenarios.js';
+import { findView, originalViews, studyViews, studySlides, stillPath } from './site-views.js';
+import { SiteMap } from './site-map.js';
+import { asset, packaged } from './resources.js';
+import { stops, locationById, cameraAt } from './visit.js';
 import { Weather, atmosphere, scenes } from './weather.js';
 import { Score } from './score.js';
 import { DURATION, wrap } from './motion.js';
@@ -11,47 +16,174 @@ const pressed=(el,on)=>el.setAttribute('aria-pressed',String(Boolean(on)));
 const write=(id,text)=>{$(id).textContent=text;};
 const icon=(id,name)=>$(id).querySelector('use').setAttribute('href','#'+name);
 const caption=(id,text)=>{$(id).querySelector('span').textContent=text;};
-const views=Array.from(document.querySelectorAll('[data-view]'));
+let views=[];
 const lights=Array.from(document.querySelectorAll('[data-light]'));
-// The shortcut order comes from the controls. Buildings 2–4 remain addressable
-// by their existing links, independently of which six views are on the rail.
-const library=['entrance','building-1','building-2','building-3','building-4','building-5'];
-const gateAngles=['Rear car park','From the approach','From the woodland'];
 const canvas=$('world'),poster=$('poster'),guide=$('guide');
-const frontPoster=poster.getAttribute('src');
-const frontSources=Array.from(poster.parentElement.querySelectorAll('source'),s=>[s,s.media]);
-const rail=document.querySelector('.bookmarks nav');
+const rail=$('explorer').querySelector('nav');
+const trays={explore:'explorer',compare:'comparison'};
 const meter=document.querySelector('progress');
 const filmLine=document.querySelector('#filmLine b');
 const desired=new URLSearchParams(location.search).get('weather');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-// These stills follow the nine cuts even when neither 3D renderer is available.
-const slides=[
-    ['entrance','The Microsoft sign at the entrance to Thames Valley Park'],
-    ['campus','The five offices around the lake'],
-    ['building-1','The entrance to Microsoft UK headquarters'],
-    ['building-1','The roof of Building 1'],
-    [null,'Across the crescent of offices'],
-    ['fountain','The lake fountain and the lawn'],
-    ['building-4','The entrance to Building 4'],
-    [null,'The rooftops seen from above'],
-    ['campus','The lake and all five buildings']
-];
-const posters=new Map([
-    ['campus','film/2.webp?v=9'],
-    ['fountain','film/6.webp?v=9'],
-    ['barriers','view-barriers.webp?v=3']
-]);
 const weather=new Weather(report);
 const score=new Score(sound);
 
 let api,plan,ready=false,flat=false,opening=true,mode='explore';
-let selected='entrance',gateAngle=0,gateStart=0,setting='day',environment;
+let selected='campus',setting='day',environment;
 let notifyTimer,hideTimer,skipTimer,frameId,previous=0,dirty=true,concealed=false;
-let currentPoster='building-1',currentSlide=null,requestShot=false,failed=false;
+let currentPoster='campus',currentSlide=null,requestShot=false,failed=false;
 const usable=()=>!!api && !flat;
 const touring=()=>mode==='film';
 
+let visit=null,requestId=0;
+const map=new SiteMap({
+    stills:()=>flat,
+    pause(){
+        tray(null);
+        panel(false);
+        if(touring() || mode==='orbit' || api?.nav.flight)manual();
+        if(api)api.nav.controls.enabled=false;
+        cancelAnimationFrame(frameId);
+        frameId=0;
+    },
+    resume(id){
+        previous=performance.now();
+        if(api)api.nav.controls.enabled=usable();
+        chooseLayout(fromMap(map.view,map.voltage),facade,{location:id});
+        if(!id&&!clearance.open)$('openMap').focus({preventScroll:true});
+        ask();
+    }
+});
+const clearance=$('clearance');
+const layouts=Array.from(document.querySelectorAll('[data-layout]'));
+const finishes=Array.from(document.querySelectorAll('[data-facade]'));
+const initial=new URLSearchParams(location.search);
+const legacyLink=findView(originalViews,location.hash.slice(1))>=0;
+let layout=!initial.has('plan') && legacyLink?'existing':fromMap(map.view,map.voltage);
+let facade=initial.get('facade')==='louvres'?'louvres':'fins';
+let proposed=layout==='existing'?fromMap('illustration',map.voltage):layout;
+let pending=null,posterState=null;
+
+function syncPlan(){
+    map.view=toMap(layout);
+    if(illustrated(layout))map.voltage=layout==='kv132'?132:33;
+    if(!map.active)map.write();
+    if(location.protocol!=='file:'){
+        const url=new URL(location.href);
+        if(facade==='louvres')url.searchParams.set('facade',facade);
+        else url.searchParams.delete('facade');
+        if(url.href!==location.href)history.replaceState(history.state,'',url);
+    }
+}
+function buildRail(){
+    const existing=layout==='existing';
+    const entries=existing?[studyViews[0],...originalViews]:studyViews;
+    rail.classList.toggle('original',existing);
+    write('exploreTitle',existing?'Explore the existing campus':'Explore the site');
+    views=entries.map(([key,text],i)=>{
+        const b=document.createElement('button');
+        b.dataset.view=key;
+        b.title=text+' ('+(i+1)+')';
+        const image=new Image();
+        image.alt='';
+        image.src=asset('./assets/'+stillPath(key,layout,facade,true)+'?v=13');
+        const label=document.createElement('span');
+        label.textContent=text;
+        b.append(image,label);
+        b.addEventListener('click',()=>go(key));
+        pressed(b,selected===key);
+        return b;
+    });
+    rail.replaceChildren(...views);
+}
+function showLayout(){
+    const existing=layout==='existing';
+    const description=layoutName(layout)+(illustrated(layout)?' · '+finishName(facade):'');
+    caption('sceneLabel',description+(flat?' · Stills':''));
+    icon('sceneLabel',flat?'camera':'box');
+    pressed($('before'),existing);
+    pressed($('proposal'),!existing);
+    write('proposal',proposed==='parameters'?'Parameters':'Proposed');
+    $('proposal').title='Show '+layoutName(proposed).toLowerCase()+' (B)';
+    write('compareTitle',flat?'Compare still views':'Compare in 3D');
+    write('compareHint',flat?'Compare the same preset where available.':'Change the layout from the same viewpoint.');
+    layouts.forEach(b=>pressed(b,b.dataset.layout===layout));
+    finishes.forEach(b=>pressed(b,b.dataset.facade===facade));
+    show('treatments',illustrated(layout));
+    write('modelNote',existing?'The five existing office buildings and their surroundings.':
+        layout==='parameters'?'Volumes show submitted height limits. The 30.5 m limit includes roof plant.':
+        'Both layouts and façade treatments are illustrative. The final design and power connection remain unconfirmed.');
+    document.body.dataset.layout=layout;
+    document.body.dataset.facade=facade;
+}
+function applyLayout(id,finish,options={}){
+    const changed=id!==layout;
+    const sceneChanged=changed||facade!==finish;
+    layout=id;
+    facade=finish;
+    if(layout!=='existing')proposed=layout;
+    syncPlan();
+    if(sceneChanged||!views.length)buildRail();
+    showLayout();
+    // Returning from the map without changing layout keeps the shadow
+    // map, reflection probe and stationary software frame valid.
+    if(api&&sceneChanged)api.scenario(layout,facade);
+    if(options.location){
+        goLocation(options.location);
+    }else if(options.overview){
+        go('campus',true);
+    }else if(flat){
+        const key=findView(studyViews,currentPoster)>=0?currentPoster:'campus';
+        still(key);indicate(key);writeLink(key);
+    }else if(changed && selected && !selected.startsWith('location-') && findView(studyViews,selected)<0){
+        // Preserve the exact free camera when a legacy-only bookmark is
+        // no longer listed. Do not re-fly it during the next resize.
+        indicate(null);writeLink('');
+    }else indicate(selected);
+    ask();
+}
+function chooseLayout(id,finish=facade,options={}){
+    if(opening)return;
+    if(touring()||mode==='orbit'||api?.nav.flight)manual();
+    if(id!==layout && !options.location && usable() && api.obstructed(id)){
+        pending={id,finish};
+        write('clearanceNote','This camera would be inside a building or below ground in the other view. Switch to the lake overview to compare both layouts from there.');
+        clearance.returnValue='';
+        clearance.showModal();
+        return;
+    }
+    applyLayout(id,finish,options);
+}
+clearance.addEventListener('close',()=>{
+    const next=pending;
+    pending=null;
+    if(!next)return;
+    if(clearance.returnValue==='overview')applyLayout(next.id,next.finish,{overview:true});
+    else syncPlan();
+});
+function toggleBefore(){chooseLayout(layout==='existing'?proposed:'existing');}
+on('before',()=>chooseLayout('existing'));
+on('proposal',()=>chooseLayout(proposed));
+layouts.forEach(b=>b.addEventListener('click',()=>chooseLayout(b.dataset.layout)));
+finishes.forEach(b=>b.addEventListener('click',()=>chooseLayout(layout,b.dataset.facade)));
+buildRail();
+showLayout();
+
+
+function tray(name,focus=false){
+    if(name)panel(false);
+    for(const [id,target] of Object.entries(trays)){
+        const active=id===name;
+        show(target,active);
+        $(id).setAttribute('aria-expanded',String(active));
+        if(active && focus)($(target).querySelector('[aria-pressed=true]')||$(target).querySelector('button')).focus();
+    }
+    if(name==='explore')indicate(selected);
+}
+function toggleTray(id,event){
+    if(touring() || mode==='orbit')manual();
+    tray($(trays[id]).hidden?id:null,event.detail===0);
+}
 function message(text) {
     clearTimeout(notifyTimer);
     write('toast',text);show('toast',true);
@@ -64,7 +196,7 @@ function progress(value){
     if(percent>=90)write('loadLabel','Preparing the scene');
 }
 function hide(value) {
-    if(value)panel(false);
+    if(value){panel(false);tray(null);}
     style('quiet',value);
     show('reveal',value && !touring());
     pressed($('hide'),value);
@@ -83,8 +215,9 @@ function panel(open,focus=false){
     show('options',open);
     $('mode').setAttribute('aria-expanded',String(open));
     if(open){
+        tray(null);
         clearTimeout(hideTimer);
-        weather.refresh();
+        if(!packaged || setting==='live')weather.refresh();
         report();
         if(focus)lights.find(el=>el.getAttribute('aria-pressed')==='true')?.focus();
     }
@@ -102,14 +235,8 @@ function report(){
     if(setting==='live' && !touring())applyLight(r);
 }
 function applyLight(r){
-    let key=touring()?'day':setting;
-    let state=key==='live'?(r||atmosphere('live',weather.current)):atmosphere(key);
-    // A live night remains traffic-free everywhere. The gate demonstration
-    // uses daylight in that case, restoring the previous setting on exit.
-    if(mode==='gate' && !state.traffic){
-        key='day';
-        state=atmosphere(key);
-    }
+    const key=touring()?'day':setting;
+    const state=key==='live'?(r||atmosphere('live',weather.current)):atmosphere(key);
     environment=state;
     const live=key==='live';
     const name=live && state.temperature!==undefined?`Live · ${state.temperature}°`:scenes[key].name;
@@ -120,17 +247,19 @@ function applyLight(r){
     for(const b of lights)pressed(b,b.dataset.light===key);
     if(usable())api.climate(state);
 }
-// A direct URL is also useful for approaching the gate in a specific season.
 function writeLink(part=location.hash) {
     const url=new URL(location.href);
     url.hash=part;
-    if(setting==='day')url.searchParams.delete('weather');
-    else url.searchParams.set('weather',setting);
-    if(url.href!==location.href)history.replaceState(null,'',url);
+    // File URLs can change their fragment but cannot rewrite the query.
+    if(location.protocol!=='file:'){
+        if(setting==='day')url.searchParams.delete('weather');
+        else url.searchParams.set('weather',setting);
+    }
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
 function chooseLight(key){
     panel(false);
-    if(touring()||mode==='gate'&&!atmosphere(key,weather.current).traffic)manual();
+    if(touring())manual();
     setting=key;
     writeLink();
     applyLight();
@@ -140,83 +269,73 @@ function chooseLight(key){
 }
 function indicate(key){
     selected=key;
-    style('campus',key==='campus');
+    const location=key?.startsWith('location-') && visit;
+    show('locationName',location);
+    show('locationNote',location);
+    show('tip',!location);
+    if(location){
+        write('locationName',visit.name);
+        write('locationNote',visit.bearing===undefined?'Selected on the site map':'Approximate direction · Perspective view');
+    }
     const b=views.find(button=>button.dataset.view===key);
     views.forEach(button=>pressed(button,button===b));
-    if(!opening && b && rail.scrollWidth>rail.clientWidth+1) {
+    if(!opening && !$('explorer').hidden && b && rail.scrollWidth>rail.clientWidth+1) {
         const viewport=rail.getBoundingClientRect(),rect=b.getBoundingClientRect();
         if(rect.left<viewport.left+5 || rect.right>viewport.right-5)
             rail.scrollBy({left:rect.left-viewport.left+(rect.width-viewport.width)*.5,behavior:reduced.matches||b===views[0]?'instant':'smooth'});
     }
 }
 function still(key,slide=null){
-    if(currentPoster===key && currentSlide===slide)return;
+    const state=layout+'-'+facade;
+    if(currentPoster===key && currentSlide===slide && posterState===state)return;
     currentPoster=key;
     currentSlide=slide;
-    // A matching <source> would otherwise override the other stills
-    // and the first slide on phones and ultrawide displays.
-    const index=library.indexOf(key);
-    const front=slide===null && key==='building-1';
-    for(const [source,media] of frontSources)source.media=front?media:'not all';
-    const image=slide!==null?'film/'+(slide+1)+'.webp?v=9':
-        posters.get(key)||'view'+(index+1)+'.webp?v=9';
-    poster.src=front?frontPoster:'./assets/'+image;
-    poster.alt=slides[slide]?.[1]||plan?.views[index]?.[1]||
-        views.find(b=>b.dataset.view===key)?.textContent.trim()||'The campus at Thames Valley Park';
+    posterState=state;
+    const old=slide!==null && layout==='existing';
+    const image=old?'film/'+stops[slide][0]+'.webp':stillPath(key,layout,facade);
+    poster.src=asset('./assets/'+image+'?v=13');
+    const entry=[...studyViews,...originalViews].find(([id])=>id===key);
+    poster.alt=old?stops[slide][3]:layoutName(layout)+' · '+(entry?.[1]||'Overview');
 }
-function splash(open) {
-    opening=open;
-    style('opening',open);
-    show('intro',open);
-    $('title').disabled=open;
-    if(api)api.nav.controls.enabled=usable() && !open;
-    if(open){
-        style('headquarters',false);
-        still('building-1');
-        show('toast',false);
-        hide(false);
-    } else {
-        canvas.focus({preventScroll:true});
-    }
-    sync();
+function reveal(){
+    opening=false;
+    style('opening',false);
+    show('intro',false);
+    $('title').disabled=false;
+    canvas.focus({preventScroll:true});
 }
 function sync(){
-    const film=touring(),gate=mode==='gate';
+    const film=touring();
     style('touring',film);
-    style('at-gate',gate);
     style('flat',flat);
     pressed($('cinematic'),film);
-    pressed($('gate'),gate);
     pressed($('orbit'),mode==='orbit');
-    icon('cinematic',film?'pause':'film');
-    caption('cinematic',film?'Stop tour':flat?'Slideshow':'Cinematic');
-    label('cinematic',film?'Stop tour (Esc)':flat?'Slideshow (C)':'Cinematic (C)');
-    show('gatePanel',gate);
+    icon('cinematic',film?'pause':'play');
+    caption('cinematic',film?'Stop':flat?'Slides':'Tour');
+    label('cinematic',film?'Stop tour (Esc)':flat?'Slideshow (C)':'Tour (C)');
     show('sound',film);
     show('filmLine',film);
-    show('quick',usable());
     show('fallback',flat && !opening && !film);
-    show('start',ready||flat);
-    show('loading',!ready&&!flat);
-    caption('begin',flat?'Play slideshow':'Play cinematic');
-    caption('explore',flat?'Still views':'Explore in 3D');
-    icon('explore',flat?'camera':'box');
+    showLayout();
+    map.sync();
     $('retry').disabled=!ready&&!failed;
     write('retry',failed?'Retry 3D':ready?'Explore in 3D':'Loading 3D…');
     label('photo',flat?'Download this view':'Download a snapshot');
-    if(api)api.nav.controls.enabled=usable()&&!opening;
+    if(api)api.nav.controls.enabled=usable()&&!opening&&!map.active;
     sound();
 }
 function change(next){
+    requestId++;
+    tray(null);
     const before=mode;
     panel(false);
     api?.nav.stop();
     if(touring())score.stop();
     mode=next;
-    if(mode!=='explore'){style('headquarters',false);indicate(null);}
-    if(opening)splash(false);
-    if(touring())score.start();
-    if(touring() || before==='film' || next==='gate' || before==='gate')applyLight();
+    if(mode!=='explore')indicate(null);
+    if(opening)reveal();
+    if(touring())score.start(layout);
+    if(touring() || before==='film')applyLight();
     wake();
     sync();
     ask();
@@ -227,20 +346,39 @@ function manual(){
     indicate(flat?currentPoster:null);
 }
 function position(key,jump){
-    if(key==='campus')api.nav.goShot('Five buildings',0,jump);
+    if(key?.startsWith('location-') && visit)
+        api.nav.go(cameraAt(visit,canvas.clientWidth/Math.max(1,canvas.clientHeight)),true);
+    else if(key==='wide')api.nav.goShot('Five buildings',0,jump);
     else if(key==='fountain')api.nav.goShot('On the water',.5,jump);
-    else api.nav.go(plan.views[library.indexOf(key)][2],jump);
+    else if(findView(studyViews,key)>=0)api.nav.go(plan.study.views[findView(studyViews,key)][2],jump);
+    else api.nav.go(plan.views[findView(originalViews,key)][2],jump);
 }
 function go(key,immediate=false){
     if(!ready && !flat)return;
-    if(key==='barriers' && usable()){gate();return;}
     const jump=opening||immediate||api?.tier===0;
     change('explore');
-    style('headquarters',key==='building-1');
     if(flat)still(key);
     else position(key,jump);
     indicate(key);
     writeLink(key);
+}
+async function goLocation(id){
+    const ticket=++requestId;
+    try{
+        const place=await locationById(id);
+        // A shared map link can include a 3D camera destination. Finish
+        // positioning it behind the dialog so returning from Map works
+        // even if the location index arrived after the map opened.
+        if(ticket!==requestId)return;
+        if(!place || !usable())throw new Error('Unavailable location');
+        visit=place;
+        go('location-'+id,true);
+        if(!map.active)canvas.focus({preventScroll:true});
+    }catch{
+        if(ticket!==requestId)return;
+        message('This location could not be loaded. Showing the campus overview.');
+        go('campus',true);
+    }
 }
 function toggleFilm(){
     if(!ready && !flat)return;
@@ -251,34 +389,14 @@ function toggleOrbit(){
     if(!usable())return;
     if(mode==='orbit')manual();
     else {
-        if(opening)api.nav.place(plan.overview);
+        if(opening)api.nav.place(plan.study.views[0][2]);
         change('orbit');
         api.nav.auto();
     }
 }
-function angleGate(i){
-    gateAngle=i%plan.gate.length;
-    api.nav.place(plan.gate[gateAngle]);
-    write('gateName',gateAngles[gateAngle]);
-    writeLink(['barriers','lodge','woodland'][gateAngle]);
-    ask();
-}
-function gate(i=0){
-    if(!usable())return;
-    // All three angles watch the same visit, including cars in the queue.
-    if(mode!=='gate')gateStart=performance.now();
-    change('gate');
-    indicate('barriers');
-    angleGate(i);
-    if(!atmosphere(setting,weather.current).traffic)message('Daylight preview · Traffic stops at night');
-}
 function home(){
-    if(opening)return;
-    change('explore');
-    splash(true);
-    writeLink('');
-    indicate('entrance');
-    $('begin').focus({preventScroll:true});
+    go('campus');
+    canvas.focus({preventScroll:true});
 }
 function move(fn) {
     if(!usable()||opening)return;
@@ -289,34 +407,43 @@ function move(fn) {
 function link(){
     if(!ready && !flat)return;
     const part=location.hash.slice(1).toLowerCase();
-    if(!part)return;
-    if(library.includes(part)||posters.has(part))go(part,true);
-    else if(['gate','lodge','woodland'].includes(part)){
-        if(flat)go('barriers');
-        else gate(part==='lodge'?1:part==='woodland'?2:0);
-    }
+    if(part.startsWith('location-') && usable()){
+        if(opening)change('explore');
+        goLocation(part.slice(9));
+    }else if(part==='building-1' || part==='entrance'){
+        // Old links now arrive at the area in context.
+        if(usable()){
+            if(opening)change('explore');
+            goLocation(part==='building-1'?'campus-b1':'access-main');
+        }else go('campus',true);
+    }else if(findView(studyViews,part)>=0 || (layout==='existing'&&findView(originalViews,part)>=0))go(part,true);
+    else go('campus',true);
 }
-
-
+function enter(){
+    const linked=new URLSearchParams(location.search).get('mode')==='map';
+    syncPlan();
+    link();
+    if(linked)map.open(undefined,undefined,false);
+}
 function ask(){
     dirty=true;
     schedule();
 }
 function schedule(){
-    if(!frameId && !opening && !document.hidden)frameId=requestAnimationFrame(tick);
+    if(!frameId && !opening && !document.hidden && !map.active)frameId=requestAnimationFrame(tick);
 }
 function tick(now){
     frameId=0;
-    if(opening || document.hidden || !ready && !flat)return;
+    if(opening || map.active || document.hidden || !ready && !flat)return;
     const elapsed=now-previous;
     const seconds=touring()?wrap(score.seconds,DURATION):
-        mode==='gate'?Math.max(0,now-gateStart)/1000:0;
+        0;
     if(touring())filmLine.style.transform=`scaleX(${seconds/DURATION})`;
     if(flat){
         if(touring()){
-            const slide=Math.floor(seconds*slides.length/DURATION);
+            const slide=Math.floor(seconds*stops.length/DURATION);
             if(slide!==currentSlide || selected!==currentPoster){
-                still(slides[slide][0],slide);
+                still(layout==='existing'?stops[slide][2]:studySlides[slide],slide);
                 indicate(currentPoster);
             }
             schedule();
@@ -324,7 +451,7 @@ function tick(now){
         return;
     }
     const moving=touring() || api.nav.flight || api.nav.orbit || api.nav.moving;
-    const effects=environment.rain || environment.snow || mode==='gate' || (selected==='fountain' && !environment.frozen);
+    const effects=api.spinning || environment.rain || environment.snow || (selected==='fountain' && !environment.frozen);
     const hz=api.tier===0?(moving||effects?24:12):moving?60:effects?36:reduced.matches?10:24;
     if(dirty || elapsed>=1000/hz-.7){
         try{
@@ -335,12 +462,17 @@ function tick(now){
                 requestShot=false;
                 canvas.toBlob(saveBlob,'image/png');
             }
-            dirty=false;
+            // A flight can finish during nav.update(), after the renderer
+            // picked its lower resolution for motion. Draw one settled frame
+            // even if reduced motion stops the normal animation loop.
+            dirty=Boolean(moving && !touring() && !api.nav.flight && !api.nav.orbit && !api.nav.moving);
         }catch(e){
             fallback(e);
         }
     }
-    if(!flat||touring())schedule();
+    // With reduced motion, hold a settled view until a control, weather
+    // change or resize asks for another frame. An explicit tour still plays.
+    if(touring() || !flat && (moving || !reduced.matches))schedule();
 }
 function download(url,name){
     const a=document.createElement('a');
@@ -365,20 +497,19 @@ function fallback(error){
     console.warn('Using the rendered stills.',error);
     flat=true;
     if(!opening && !touring()){
+        const key=selected && !selected.startsWith('location-')?selected:'campus';
         change('explore');
-        const key=selected??'entrance';
-        style('headquarters',key==='building-1');
         still(key);
         indicate(key);
     }
     sync();
-    if(opening)link();
+    if(opening)enter();
     if(touring())ask();
 }
 function skip(){
     flat=true;
     sync();
-    go('entrance');
+    enter();
 }
 function retry(){
     if(failed){location.reload();return;}
@@ -394,8 +525,7 @@ function resize(){
     if(!usable()||opening)return;
     const nav=api.nav;
     nav.resize(canvas.clientWidth,canvas.clientHeight);
-    if(mode==='gate')nav.place(plan.gate[gateAngle]);
-    else if(mode==='explore' && selected!==null){
+    if(mode==='explore' && selected!==null){
         position(selected,true);
         indicate(selected);
     }
@@ -416,25 +546,28 @@ function about(){
     if(guide.open){guide.close();return;}
     panel(false);
     clearTimeout(hideTimer);
+    tray(null);
     guide.showModal();
 }
-function inspect(fn){
-    guide.close();fn();
-}
 function keyboard(e){
-    if(guide.open || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented)return;
+    if(map.active || guide.open || clearance.open || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented)return;
     const key=e.key.toLowerCase();
-    if(key==='escape' && !$('options').hidden){
+    if(key==='escape' && (!$('explorer').hidden || !$('comparison').hidden)){
+        const id=$('explorer').hidden?'compare':'explore';
+        tray(null);
+        $(id).focus({preventScroll:true});
+    }else if(key==='escape' && !$('options').hidden){
         panel(false);
         $('mode').focus();
         wake();
     } else if(key==='?' || key==='i')about();
     else if(!ready&&!flat)return;
-    else if(/^[1-6]$/.test(key))go(views[Number(key)-1].dataset.view);
+    else if(/^[1-9]$/.test(key)&&Number(key)<=views.length)go(views[Number(key)-1].dataset.view);
     else if(key==='0')go('campus');
-    else if(key==='home')go('entrance');
+    else if(key==='home')home();
+    else if(key==='p')map.open();
+    else if(key==='b')toggleBefore();
     else if(key==='c')toggleFilm();
-    else if(key==='g' && usable())mode==='gate'?manual():gate();
     else if(key==='o' && usable())toggleOrbit();
     else if(opening)return;
     else if(key==='h')hide(!concealed);
@@ -452,19 +585,17 @@ function keyboard(e){
     e.preventDefault();
 }
 
-on('begin',toggleFilm);
-on('explore',()=>go('entrance'));
+for(const id of Object.keys(trays))on(id,e=>toggleTray(id,e));
+on('closeViews',()=>{tray(null);$('explore').focus();});
+on('closeComparison',()=>{tray(null);$('compare').focus();});
+on('openMap',()=>map.open());
 on('skip',skip);
 on('retry',retry);
 on('title',home);
 on('cinematic',toggleFilm);
 on('orbit',toggleOrbit);
 on('sound',()=>{score.toggle();wake();});
-on('gate',()=>mode==='gate'?manual():gate());
-on('reverse',()=>angleGate(gateAngle+1));
-on('closeGate',manual);
-on('home',()=>go('entrance'));
-on('overview',()=>go('campus'));
+on('home',home);
 on('north',()=>move(n=>n.lookNorth()));
 on('near',()=>move(n=>n.zoom(.79)));
 on('far',()=>move(n=>n.zoom(1/.79)));
@@ -472,8 +603,6 @@ on('hide',()=>hide(true));
 on('reveal',wake);
 on('about',about);
 on('dismiss',()=>guide.close());
-on('fromAbove',()=>inspect(()=>go('campus')));
-on('watch',()=>inspect(()=>gate()));
 on('mode',e=>panel($('options').hidden,e.detail===0));
 on('photo',shot);
 on('poster',()=>{if(touring())manual();});
@@ -486,10 +615,10 @@ guide.addEventListener('close',wake);
 show('full',!!document.fullscreenEnabled);
 on('full',toggleFull);
 document.addEventListener('fullscreenchange',fullscreen);
-views.forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 lights.forEach(b=>b.addEventListener('click',()=>chooseLight(b.dataset.light)));
 document.addEventListener('pointerdown',e=>{
     if(!e.target.closest('.picker'))panel(false);
+    if(!e.target.closest('.tray,#compare,#explore'))tray(null);
     if(touring())wake();
 },{capture:true});
 // OrbitControls owns wheel zoom over the 3D canvas. A wheel gesture
@@ -504,6 +633,7 @@ document.addEventListener('focusin',e=>{
 });
 document.addEventListener('keydown',keyboard);
 window.addEventListener('resize',resize);
+reduced.addEventListener('change',ask);
 window.addEventListener('hashchange',link);
 document.addEventListener('visibilitychange',()=>{
     score.hidden(document.hidden);
@@ -520,7 +650,8 @@ window.addEventListener('pagehide',()=>score.hidden(true));
 window.addEventListener('pageshow',e=>{if(e.persisted){score.hidden(false);ask();}});
 setInterval(()=>{
     if(!document.hidden && (setting==='live'||!$('options').hidden)){
-        report();weather.refresh();
+        report();
+        if(!packaged || setting==='live')weather.refresh();
     }
 },30000);
 if(matchMedia('(pointer: coarse)').matches){
@@ -530,7 +661,6 @@ if(matchMedia('(pointer: coarse)').matches){
 async function load(){
     try {
         progress(2);
-        if(!navigator.connection?.saveData)score.preload();
         skipTimer=setTimeout(()=>{if(!ready && !failed)show('skip',true);},7500);
         const scene=await import('./scene.js');
         plan=await scene.manifest();
@@ -539,14 +669,12 @@ async function load(){
         clearTimeout(skipTimer);
         progress(100);
         ready=true;
+        api.scenario(layout,facade);
         sync();
         if(Object.hasOwn(scenes,desired))setting=desired;
         applyLight();
         if(setting==='live')weather.refresh();
-        if(!flat)link();
-        // Prepare the first frame behind the Building 1 poster. Leave both
-        // clocks stopped until Play can unlock audio on the visitor's tap.
-        if(opening && usable() && setting==='day')api.render(0,performance.now(),'film',0);
+        if(!flat)enter();
     }catch(e){fallback(e);}
 }
 load();

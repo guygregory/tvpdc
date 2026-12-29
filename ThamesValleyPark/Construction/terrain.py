@@ -17,8 +17,8 @@ def levels(x,y):
     z+=t*(interp(('site',405,360,1))-z)
     return z
 
-def contour_segments(paths):
-    a=shapely.union_all(paths,grid_size=.01)
+def contour_segments(paths,precision=.01):
+    a=shapely.union_all(paths,grid_size=precision)
     geoms=list(lines(a))
     pts,groups=shapely.get_coordinates(geoms,return_index=True)
     v,idx=np.unique(np.round(pts,4),axis=0,return_inverse=True)
@@ -27,14 +27,14 @@ def contour_segments(paths):
     edge=edge[(groups[1:]==groups[:-1])&(edge[:,0]!=edge[:,1])]
     return v,np.unique(np.sort(edge,axis=1),axis=0)
 
-def triangulation(domain,material,step,spacing):
-    borders=[domain.boundary.segmentize(2. if step<5 else 32.)]
+def triangulation(domain,material,step,spacing,join=None):
+    borders=[join if join is not None else domain.boundary.segmentize(2. if step<5 else 32.)]
     if step>5:borders.append(NEAR.boundary.segmentize(2.))
     for i,(k,p) in enumerate(material.items()):
         if p.is_empty or p.area<.01:continue
         # The borders of distant town blocks can span a few hundred metres.
         borders.append(p.boundary.segmentize(step))
-    v,edges=contour_segments(borders)
+    v,edges=contour_segments(borders,.0001 if join is not None else .01)
     grid=[]
     for bounds,s in spacing:
         l,b,r,t=bounds.bounds

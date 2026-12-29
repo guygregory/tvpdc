@@ -124,6 +124,9 @@ def generate(name):
         if name.startswith('Vision'):
             lum=1+.038*(int(name[-1])-2.5)
             settings['Base Color']=tuple(c*lum for c in (.244,.358,.47))+(1.,)
+        if name.startswith('DC office'):
+            lum={'A':1.,'B':.82,'C':1.11}[name[-1]]
+            settings['Base Color']=tuple(c*lum for c in (.31,.40,.49))+(1.,)
         if kind in ('glass','clear'):
             pos=g.node('NewGeometry',-1090,-81)
             noise=g.node('TexNoise',-846,-86,'Heat-treated glass')
@@ -139,6 +142,7 @@ def generate(name):
             through.inputs[0].default_value=(.74,.83,.89,1.)
             mix=g.node('MixShader',335,420,'Outer glass')
             mix.inputs[0].default_value=(.64 if name=='Balustrade' else .52 if kind=='clear' else .359 if name=='Atrium' else .286)
+            if name.startswith('DC office'):mix.inputs[0].default_value=.40
             g.link(p,mix,0,1);g.link(through,mix,0,2)
             shader=mix
     if kind in ('paint','sign'):
@@ -146,7 +150,7 @@ def generate(name):
     if kind=='sign':
         # Keep the high-reflectance acrylic legible in deep canopy shade.
         settings['Emission Color']=color
-        settings['Emission Strength']=.316 if name=='MS white' else .236
+        settings['Emission Strength']=.316 if name=='Sign inlay white' else .236
         mat.cycles.emission_sampling='NONE'
     if kind=='water':
         settings.update({'Metallic':.43,'IOR':1.333,'Coat Weight':.68,'Coat Roughness':.063})

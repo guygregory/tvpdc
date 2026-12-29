@@ -1,7 +1,8 @@
 """Check camera clearance at every film frame before the final render."""
 import numpy as np
-from views import PRESETS,CUTS,shot
-from campus import WORK,SIGN_BEND,foot,setting,surface,Point,water
+from visit import BOOKMARKS as PRESETS, TOUR as CUTS
+from views import shot
+from campus import WORK,foot,setting,surface,Point,water
 import json
 def verify():
     forest=np.load(WORK/'site'/'forest.npy')
@@ -35,7 +36,8 @@ def verify():
     print('                    ground   shell   trees   posts   sight line')
     values=[]
     for cut in CUTS:
-        checks=np.array([measure(shot(cut,t/120)) for t in range(121)])
+        frames=round((cut[1]-cut[0])*24)
+        checks=np.array([measure(shot(cut,t/frames)) for t in range(frames+1)])
         print(f'{cut[2]:>18}',np.round(checks.min(axis=0),1))
         values.extend(checks)
     for n,c,v in PRESETS:
@@ -45,17 +47,10 @@ def verify():
     assert all(c[1]==n[0] for c,n in zip(CUTS,CUTS[1:]))
     shots={c[2]:c for c in CUTS}
     assert shots['Five buildings'][3]==shots['The lake'][-1]
-    assert CUTS[0][2]=='Entrance' and 'HERE' not in shots
-    rise=[eye[2] for eye,_,_ in CUTS[0][3:]]
-    assert rise[0]<rise[1]<rise[2]
-    # The kerb and double yellow lines are seen almost edge-on at first.
-    bend=setting()['kerbs'].intersection(SIGN_BEND)
-    dx,dy=np.diff(np.array(bend.coords),axis=0).T
-    turns=np.diff(np.unwrap(np.arctan2(dy,dx)))
-    assert np.max(np.abs(np.degrees(turns)))<1.,'Sharp corner below the entrance sign'
+    assert CUTS[0][2]=='Five buildings' and CUTS[-1][2]=='The lake'
     lake=water(146466751).buffer(-.95)
     for t in np.linspace(0.,1.,121):
         at,aim,lens=shot(shots['On the water'],t)
         assert lake.contains(Point(*at[:2])),at
-    print('Camera positions clear, entrance rise and aerial join verified')
+    print('Camera positions clear, lake tour join verified')
 if __name__=='__main__':verify()

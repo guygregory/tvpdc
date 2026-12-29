@@ -179,17 +179,10 @@ uniform sampler2D ice;
 uniform mat4 mirrorSpace;
 uniform float useMirror;
 uniform float capturing;
-uniform vec4 carA;
-uniform vec4 carB;
-uniform vec2 axle;
-uniform vec2 brake;
-uniform float beams;
-uniform vec2 arm;
-uniform float parked;
-uniform float actor;
 uniform float pondId;
 uniform float columnId;
 uniform float glassId;
+uniform vec4 studyGlass;
 uniform float railingId;
 uniform vec4 ceilings;
 uniform vec4 lightsOn;
@@ -245,18 +238,6 @@ vec3 surfaceMap(vec2 uv, float index){
     vec2 scale=vec2(496./1536.);
     return textureGrad(relief,pos,dFdx(uv)*scale,dFdy(uv)*scale).rgb;
 }
-vec2 roadLight(vec4 car,float height,vec3 p) {
-    vec2 delta=p.xz-car.xy;
-    float z=dot(delta,car.zw),x=dot(delta,vec2(car.w,-car.z));
-    float dy=abs(height-p.y);
-    float y=abs(x);
-    float shadow=(1.-smoothstep(.73,1.32,y))*(1.-smoothstep(1.68,2.76,abs(z)))*(1.-smoothstep(.14,.89,dy));
-    if(beams<.01 || z<1.6 || z>24. || dy>1.94)return vec2(shadow,0.);
-    float cone=abs(y-.715)/(.412+.163*z);
-    float forward=smoothstep(1.87,4.26,z)*(1.-smoothstep(10.,24.,z));
-    float fall=1./(1.+.011*z*z);
-    return vec2(shadow,beams*forward*fall*(1.-smoothstep(.47,1.26,cone))*(1.-smoothstep(.63,1.94,dy)));
-}
 float storeyLight(float y){
     // Atrium panes can cross several slabs. Use height at the fragment,
     // so the same switch serves the glass and the fittings behind it.
@@ -265,6 +246,25 @@ float storeyLight(float y){
     if(y<ceilings.y)return lightsOn.y;
     if(y<ceilings.z)return lightsOn.z;
     return y<ceilings.w?lightsOn.w:0.;
+}
+// Approximate the 3.45 m deep perimeter lining in the native model. A
+// view ray meets either the backing, floor or soffit behind each pane.
+// All distances here are local metres, independent of the power layout.
+float perimeter(vec3 eye,vec3 normal,float depth,float range){
+    float floorY=point.y<6.1?.5:point.y<14.?6.56:14.9;
+    float topY=point.y<6.1?5.9:point.y<14.?13.3:22.13;
+    float hit=clamp(point.y-eye.y*depth,floorY,topY);
+    float along=min(depth,abs(point.y-hit)/max(.001,abs(eye.y)));
+    vec2 p=point.xz-along*eye.xz;
+    float lateral=dot(p,vec2(normal.z,-normal.x));
+    float edge=min(.22,.012+range*.0015);
+    float pier=1.-smoothstep(.19,.19+edge,abs(mod(lateral+4.,8.)-4.));
+    float drop=along*max(.1,dot(eye,normal));
+    float strip=1.-smoothstep(.055,.055+edge,abs(mod(drop+.52,1.04)-.52));
+    float ceiling=smoothstep(topY-.16,topY,hit);
+    float floorLight=1.-smoothstep(floorY,floorY+.11,hit);
+    float wall=.43+.42*pier+.125*smoothstep(floorY,topY,hit);
+    return mix(mix(wall,.98+.83*strip,ceiling)+.30*floorLight,.76,smoothstep(80.,190.,range));
 }
 void main(){
     int kind=int(paint.a+.5);
@@ -321,19 +321,12 @@ void main(){
     vec3 shadeData=vec3(1.,0.,1.);
     if(max(abs(point.x),abs(point.z))<300.){
         shadeData=texture2D(contact,vec2(.5)+point.xz*vec2(1.,-1.)/600.).rgb;
-        if(ground && original.y>.18)ao*=mix(.15,1.,shadeData.r)*mix(1.,shadeData.b,parked);
+        if(ground && original.y>.18)ao*=mix(.15,1.,shadeData.r)*shadeData.b;
     }
     if(snow>.005 && original.y>.2 && !water && !windowPane){
         float dust=snow*smoothstep(.31,.96,original.y)*(kind==ROAD_M?.31:1.);
         float grain=noise2(point.xz*1.291+point.y);
         base=mix(base,vec3(.865,.91,.998),sat(dust*(grain+.76)));
-    }
-    float headlight=0.;
-    if(ground && original.y>.1 && range<380.){
-        vec2 lampsA=roadLight(carA,axle.x,point);
-        vec2 lampsB=roadLight(carB,axle.y,point);
-        ao*=1.-.83*max(lampsA.x,lampsB.x);
-        headlight=lampsA.y+lampsB.y;
     }
     float sun=sat(dot(sunRay,N));
     // The monolith and base are uninterrupted, satin-finished slabs.
@@ -347,7 +340,7 @@ void main(){
     vec3 illumination=ambient*ao+fullSun*occlusion;
     float pole=shadeData.g*lamps*smoothstep(-.13,.65,N.y);
     if(ground || point.y<3.){
-        illumination+=vec3(1.,.638,.33)*pole*1.21+vec3(.924,.968,1.)*headlight*1.96;
+        illumination+=vec3(1.,.638,.33)*pole*1.21;
     }
     vec3 lit=base*illumination;
     float cosEye=sat(dot(eye,N));
@@ -369,6 +362,14 @@ void main(){
         reflectivity+=edge*.32;
         vec3 tint=kind==CLEAR_M?vec3(.77,.91,.94):vec3(.418,.674,.918);
         vec3 room=base*(ambient*.918+fullSun*.284);
+        bool studyPane=any(lessThan(abs(studyGlass-detail.w),vec4(.3)));
+        float lining=1.;
+        if(studyPane){
+            lining=perimeter(eye,original,3.45/max(cosEye,.23),range);
+            room=room*lining+vec3(.087,.084,.076)*max(0.,lining-.62)*daylight;
+            tint=vec3(.684,.802,.917);
+            reflectivity=.405+.43*edge;
+        }
         lit=room+image*tint*reflectivity*occlusion*(.882+.181*variation);
         if(lamps>.01 && windowPane && kind!=SPANDREL_M && abs(detail.w-railingId)>.3) {
             if(ceilings.w>0.){
@@ -379,7 +380,7 @@ void main(){
                 // Surrounding buildings retain a quieter, floor-wide glow.
                 float level=floor((point.y-.17)/3.91);
                 float glow=kind==DISTRICT_M?(.025+.075*step(.61,fract(level*.618+.37))):.17;
-                lit+=vec3(1.,.765,.49)*lamps*glow*ao;
+                lit+=vec3(1.,.765,.49)*lamps*glow*ao*lining;
             }
         }
     }else if(water && frozen && abs(detail.w-pondId)<.25){
@@ -440,16 +441,10 @@ void main(){
         float strength=kind==INTERIOR_M?.47*storeyLight(point.y):abs(detail.w-columnId)<.3?2.1:1.134;
         lit+=base*(lamps*strength+.073*daylight);
     }else if(kind==STATUS_M){
-        float open=point.x< -121.?arm.y:arm.x;
-        lit=mix(vec3(1.74,.042,.023),vec3(.013,1.57,.62),step(.99,open));
+        lit=vec3(1.74,.042,.023);
     }else if(kind==SIGN_M){
         lit+=base*(.24+.25*lamps);
     }else{
-        if(kind==HEAD_M && actor>.5)lit+=base*beams*3.;
-        if(kind==TAIL_M && actor>.5){
-            float stop=actor>1.5?brake.y:brake.x;
-            lit+=vec3(1.75,.027,.01)*max(.335*beams,stop);
-        }
         if((metal>.057||rough<.44) && !ground){
             float gloss=pow(sat(dot(normalize(eye+sunRay),N)),mix(96.,3.,rough));
             lit+=gloss*(.245+.67*metal)*(1.-rough)*sunTint*sunPower*direct;

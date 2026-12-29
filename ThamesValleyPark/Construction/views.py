@@ -28,7 +28,7 @@ TEST={
 }
 TEST.update({
  101:((-176,174,158),(4,19,3),23),
- # The title and the interactive headquarters view share the forecourt
+ # The archive camera and Building 1 view share the forecourt
  # centreline. A 36 mm horizontal gate reproduces the 3:2 reference.
  102:local(1,(0,-57.37,6.47),(0,0,7.4),29.67),
  103:local(1,(8.5,-28,2.31),(.48,1,7.67),21),
@@ -63,8 +63,8 @@ TEST[142]=approach(-211.44,-44.15,-2.339,.188,47.4,.053)
 TEST[143]=((-196.47,-38.55,-2.16),(-189.67,-37.38,-2.77),30.)
 OVERVIEW=TEST[111]
 PRESETS=[
- ('Entrance','Microsoft sign by the roundabout',TEST[140]),
- ('Building 1','Microsoft UK headquarters',TEST[102]),
+ ('Entrance','Western roundabout',TEST[140]),
+ ('Building 1','West office and forecourt',TEST[102]),
  ('Building 2','Curved atrium and entrance steps',TEST[104]),
  ('Building 3','The centre of the crescent',TEST[105]),
  ('Building 4','NOW and the eastern link',TEST[106]),
@@ -82,7 +82,7 @@ CUTS=[
       ((-217.8,-43.55,2.15),(-189.62,-42.,-1.86),52.5)),
  (5,10,'Five buildings',SEAM,
       ((-177.5,100.5,67.5),(0,3.4,.5),18.85),((-197,91,65),(0,-3.36,1),20.45)),
- (10,15,'Headquarters',local(1,(46,-61,26),(1,9,7.9),32),
+ (10,15,'West offices',local(1,(46,-61,26),(1,9,7.9),32),
       local(1,(30,-55,17),(0,7.,7.57),30),local(1,(11,-47,10),(-2,4.1,7.48),28.3)),
  (15,20,'Crown',local(1,(6.53,-16.1,8.1),(.1,.6,10.7),31),
        local(1,(.62,-14.,10.75),(.1,.5,12.6),32.6),local(1,(-5.41,-13.34,12.8),(.2,.5,13.08),33.3)),

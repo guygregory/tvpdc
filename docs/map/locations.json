@@ -1,0 +1,686 @@
+{
+  "application-boundary": {
+    "name": "Application boundary",
+    "at": [
+      1.67,
+      -92.41
+    ],
+    "span": 324.07
+  },
+  "campus-b1": {
+    "name": "Building 1",
+    "at": [
+      -62.3,
+      -84.78
+    ],
+    "span": 61.32
+  },
+  "campus-b2": {
+    "name": "Building 2",
+    "at": [
+      10.22,
+      -69.39
+    ],
+    "span": 74.07
+  },
+  "campus-b3": {
+    "name": "Building 3",
+    "at": [
+      63.83,
+      -22.71
+    ],
+    "span": 70.01
+  },
+  "campus-b4": {
+    "name": "Building 4",
+    "at": [
+      114.78,
+      61.79
+    ],
+    "span": 56.99
+  },
+  "campus-b5": {
+    "name": "Building 5",
+    "at": [
+      119.41,
+      133.52
+    ],
+    "span": 59.57
+  },
+  "demolition-b1": {
+    "name": "Building 1 demolition",
+    "at": [
+      -61.59,
+      -84.91
+    ],
+    "span": 60.11
+  },
+  "demolition-b2": {
+    "name": "Building 2 demolition",
+    "at": [
+      10.83,
+      -69.03
+    ],
+    "span": 72.47
+  },
+  "demolition-b3": {
+    "name": "Building 3 demolition",
+    "at": [
+      63.23,
+      -24.42
+    ],
+    "span": 66.96
+  },
+  "demolition-link1": {
+    "name": "Link between Buildings 1 and 2",
+    "at": [
+      -27.62,
+      -72.87
+    ],
+    "span": 20.53
+  },
+  "demolition-link2": {
+    "name": "Link between Buildings 2 and 3",
+    "at": [
+      44.23,
+      -45.38
+    ],
+    "span": 22.18
+  },
+  "grade-main": {
+    "name": "Main platform",
+    "at": [
+      1.1,
+      -84.77
+    ],
+    "span": 224.07
+  },
+  "grade-sub": {
+    "name": "Substation platform",
+    "at": [
+      103.21,
+      -33.9
+    ],
+    "span": 74.33
+  },
+  "edge-level3910": {
+    "name": "Existing edge level",
+    "at": [
+      -134.07,
+      -54.83
+    ],
+    "span": 0.0
+  },
+  "edge-level3940": {
+    "name": "Existing edge level",
+    "at": [
+      -30.6,
+      -7.01
+    ],
+    "span": 0.0
+  },
+  "edge-level4140": {
+    "name": "Existing edge level",
+    "at": [
+      43.28,
+      33.8
+    ],
+    "span": 0.0
+  },
+  "edge-level4268": {
+    "name": "Existing edge level",
+    "at": [
+      88.33,
+      17.2
+    ],
+    "span": 0.0
+  },
+  "edge-level4860": {
+    "name": "Existing edge level",
+    "at": [
+      161.03,
+      -43.51
+    ],
+    "span": 0.0
+  },
+  "edge-level5165": {
+    "name": "Existing edge level",
+    "at": [
+      108.77,
+      -185.44
+    ],
+    "span": 0.0
+  },
+  "edge-level4906": {
+    "name": "Existing edge level",
+    "at": [
+      38.85,
+      -202.78
+    ],
+    "span": 0.0
+  },
+  "edge-level4560": {
+    "name": "Existing edge level",
+    "at": [
+      -45.67,
+      -216.97
+    ],
+    "span": 0.0
+  },
+  "edge-level4243": {
+    "name": "Existing edge level",
+    "at": [
+      -110.52,
+      -143.17
+    ],
+    "span": 0.0
+  },
+  "zones-main": {
+    "name": "Data centre development area",
+    "at": [
+      1.83,
+      -103.22
+    ],
+    "span": 219.51
+  },
+  "zones-sub": {
+    "name": "Substation development area",
+    "at": [
+      103.21,
+      -33.89
+    ],
+    "span": 74.35
+  },
+  "zones-band": {
+    "name": "Frontage tolerance",
+    "at": [
+      -18.08,
+      -40.59
+    ],
+    "span": 94.27
+  },
+  "zones-front": {
+    "name": "Fixed frontage alignment",
+    "at": [
+      -18.08,
+      -40.62
+    ],
+    "span": 94.28
+  },
+  "access-main": {
+    "name": "Main access",
+    "at": [
+      -139.78,
+      -32.81
+    ],
+    "span": 0.0
+  },
+  "access-second": {
+    "name": "Secondary access",
+    "at": [
+      31.78,
+      47.84
+    ],
+    "span": 0.0
+  },
+  "constraints-gas": {
+    "name": "Gas main exclusion zone",
+    "at": [
+      -31.46,
+      -102.48
+    ],
+    "span": 285.47
+  },
+  "constraints-fence": {
+    "name": "Security fence",
+    "at": [
+      -11.27,
+      -86.03
+    ],
+    "span": 251.06
+  },
+  "constraints-walls": {
+    "name": "Retaining walls",
+    "at": [
+      12.62,
+      -104.13
+    ],
+    "span": 197.88
+  },
+  "parameters-drive": {
+    "name": "Main drive and circulation",
+    "at": [
+      -30.72,
+      -69.54
+    ],
+    "span": 233.75
+  },
+  "parameters-service": {
+    "name": "Substation and emergency access",
+    "at": [
+      87.93,
+      1.94
+    ],
+    "span": 118.19
+  },
+  "parameters-parking": {
+    "name": "Parking bays",
+    "at": [
+      -0.59,
+      -11.32
+    ],
+    "span": 140.34
+  },
+  "parameters-green": {
+    "name": "Retained or enhanced landscape",
+    "at": [
+      3.84,
+      -95.92
+    ],
+    "span": 319.63
+  },
+  "parameters-halls": {
+    "name": "Data halls and rooftop plant",
+    "at": [
+      -9.79,
+      -77.24
+    ],
+    "span": 144.27
+  },
+  "parameters-admin": {
+    "name": "Administration and offices",
+    "at": [
+      -17.34,
+      -41.54
+    ],
+    "span": 97.69
+  },
+  "parameters-electrical": {
+    "name": "Electrical equipment",
+    "at": [
+      -4.97,
+      -87.21
+    ],
+    "span": 161.22
+  },
+  "parameters-fuel": {
+    "name": "Fuel cells",
+    "at": [
+      1.63,
+      -97.96
+    ],
+    "span": 215.3
+  },
+  "parameters-generators": {
+    "name": "Backup generators",
+    "at": [
+      27.84,
+      -146.2
+    ],
+    "span": 127.52
+  },
+  "parameters-flues": {
+    "name": "Generator flues",
+    "at": [
+      34.12,
+      -157.6
+    ],
+    "span": 123.14
+  },
+  "parameters-tanks": {
+    "name": "Ancillary plant and tanks",
+    "at": [
+      30.48,
+      -139.99
+    ],
+    "span": 151.17
+  },
+  "parameters-sub": {
+    "name": "Substation",
+    "at": [
+      103.21,
+      -33.89
+    ],
+    "span": 74.35
+  },
+  "parameters-lodge": {
+    "name": "Security lodge",
+    "at": [
+      -115.33,
+      -54.22
+    ],
+    "span": 20.55
+  },
+  "parameters-pressure": {
+    "name": "Pressure reducing station",
+    "at": [
+      -121.51,
+      -73.12
+    ],
+    "span": 7.15
+  },
+  "kv33-drive": {
+    "name": "Main drive and circulation",
+    "at": [
+      -30.73,
+      -68.95
+    ],
+    "span": 233.62
+  },
+  "kv33-service": {
+    "name": "Substation and emergency access",
+    "at": [
+      64.78,
+      13.04
+    ],
+    "span": 79.91
+  },
+  "kv33-parking": {
+    "name": "Parking bays",
+    "at": [
+      -0.15,
+      -11.21
+    ],
+    "span": 139.18
+  },
+  "kv33-green": {
+    "name": "Retained or enhanced landscape",
+    "at": [
+      -0.8,
+      -92.38
+    ],
+    "span": 303.21
+  },
+  "kv33-admin": {
+    "name": "Administration and offices",
+    "at": [
+      -17.51,
+      -41.98
+    ],
+    "span": 95.67
+  },
+  "kv33-halls": {
+    "name": "Data halls",
+    "at": [
+      -10.41,
+      -77.25
+    ],
+    "span": 144.22
+  },
+  "kv33-electrical": {
+    "name": "Electrical equipment",
+    "at": [
+      7.39,
+      -109.53
+    ],
+    "span": 130.71
+  },
+  "kv33-generators": {
+    "name": "Backup generators",
+    "at": [
+      29.3,
+      -149.9
+    ],
+    "span": 131.6
+  },
+  "kv33-fuel": {
+    "name": "Fuel cells",
+    "at": [
+      1.04,
+      -97.95
+    ],
+    "span": 215.28
+  },
+  "kv33-pressure": {
+    "name": "Pressure reducing station",
+    "at": [
+      -122.12,
+      -73.1
+    ],
+    "span": 7.11
+  },
+  "kv33-sub": {
+    "name": "33 kV substation",
+    "at": [
+      107.22,
+      -40.98
+    ],
+    "span": 46.01
+  },
+  "kv33-tanks": {
+    "name": "Ancillary plant and tanks",
+    "at": [
+      30.05,
+      -140.06
+    ],
+    "span": 148.11
+  },
+  "kv33-crowns": {
+    "name": "Existing tree canopies on the plan",
+    "at": [
+      2.54,
+      -90.3
+    ],
+    "span": 322.33
+  },
+  "kv33-trees": {
+    "name": "Illustrative planting",
+    "at": [
+      7.49,
+      -89.02
+    ],
+    "span": 254.48
+  },
+  "kv33-fence": {
+    "name": "Security fence",
+    "at": [
+      -11.39,
+      -86.09
+    ],
+    "span": 251.05
+  },
+  "kv33-walls": {
+    "name": "Retaining walls",
+    "at": [
+      12.47,
+      -104.23
+    ],
+    "span": 197.84
+  },
+  "kv132-drive": {
+    "name": "Main drive and circulation",
+    "at": [
+      -30.7,
+      -67.83
+    ],
+    "span": 233.83
+  },
+  "kv132-service": {
+    "name": "Substation and emergency access",
+    "at": [
+      88.0,
+      2.04
+    ],
+    "span": 118.06
+  },
+  "kv132-parking": {
+    "name": "Parking bays",
+    "at": [
+      -0.59,
+      -11.32
+    ],
+    "span": 140.32
+  },
+  "kv132-green": {
+    "name": "Retained or enhanced landscape",
+    "at": [
+      -0.8,
+      -96.0
+    ],
+    "span": 303.21
+  },
+  "kv132-admin": {
+    "name": "Administration and offices",
+    "at": [
+      -17.38,
+      -41.9
+    ],
+    "span": 95.66
+  },
+  "kv132-halls": {
+    "name": "Data halls",
+    "at": [
+      -10.29,
+      -77.16
+    ],
+    "span": 144.21
+  },
+  "kv132-electrical": {
+    "name": "Electrical equipment",
+    "at": [
+      7.52,
+      -109.44
+    ],
+    "span": 130.71
+  },
+  "kv132-generators": {
+    "name": "Backup generators",
+    "at": [
+      29.42,
+      -149.82
+    ],
+    "span": 131.6
+  },
+  "kv132-fuel": {
+    "name": "Fuel cells",
+    "at": [
+      1.17,
+      -97.89
+    ],
+    "span": 215.29
+  },
+  "kv132-pressure": {
+    "name": "Pressure reducing station",
+    "at": [
+      -121.99,
+      -73.04
+    ],
+    "span": 7.06
+  },
+  "kv132-sub": {
+    "name": "132 kV substation",
+    "at": [
+      103.17,
+      -33.88
+    ],
+    "span": 74.29
+  },
+  "kv132-tanks": {
+    "name": "Ancillary plant and tanks",
+    "at": [
+      30.18,
+      -140.0
+    ],
+    "span": 148.11
+  },
+  "kv132-crowns": {
+    "name": "Existing tree canopies on the plan",
+    "at": [
+      2.54,
+      -90.3
+    ],
+    "span": 322.33
+  },
+  "kv132-trees": {
+    "name": "Illustrative planting",
+    "at": [
+      13.58,
+      -89.02
+    ],
+    "span": 266.67
+  },
+  "kv132-fence": {
+    "name": "Security fence",
+    "at": [
+      -11.26,
+      -86.01
+    ],
+    "span": 251.06
+  },
+  "kv132-walls": {
+    "name": "Retaining walls",
+    "at": [
+      12.59,
+      -104.14
+    ],
+    "span": 197.85
+  },
+  "impact-t33": {
+    "name": "T33 · Pin oak",
+    "at": [
+      130.53,
+      -59.09
+    ],
+    "span": 0.0
+  },
+  "impact-t34": {
+    "name": "T34 · Pin oak",
+    "at": [
+      141.46,
+      -27.52
+    ],
+    "span": 0.0
+  },
+  "impact-t36": {
+    "name": "T36 · Himalayan birch",
+    "at": [
+      135.11,
+      -17.29
+    ],
+    "span": 0.0
+  },
+  "impact-t37": {
+    "name": "T37 · Holm oak",
+    "at": [
+      134.93,
+      -19.76
+    ],
+    "span": 0.0
+  },
+  "photos-vp1": {
+    "name": "VP1 · Park picnic area",
+    "at": [
+      22.0,
+      114.0
+    ],
+    "bearing": 180,
+    "eye": -1.744
+  },
+  "photos-vp2": {
+    "name": "VP2 · Thames Path · EARL3",
+    "at": [
+      -425.0,
+      407.0
+    ],
+    "bearing": 135,
+    "eye": -4.423
+  },
+  "photos-vp10": {
+    "name": "VP10 · Hilltop Road and London Road",
+    "at": [
+      172.0,
+      -398.0
+    ],
+    "bearing": 0,
+    "eye": 18.647
+  },
+  "photos-vp11": {
+    "name": "VP11 · Shepherds Avenue and London Road",
+    "at": [
+      156.0,
+      -367.0
+    ],
+    "bearing": 0,
+    "eye": 17.39
+  }
+}

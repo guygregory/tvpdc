@@ -18,6 +18,9 @@ REAR=[146466755,146466757,146466734,146466743,256100405,905915231,146466761]
 LINKS=[97939360,97939353,1504691934,949040257]
 HQ_IDS=[65410185,97939355,97939354,97939352,97939357]
 BLOCK_IDS=HQ_IDS+LINKS
+# The campus and its minor structures have their own meshes. Keep them
+# out of both the town geometry and the new layouts' ground contact maps.
+CONTEXT_EXCLUSIONS=frozenset(BLOCK_IDS+[146466748,1504095465,1504095451])
 BACK_AISLES=[667883744,667883745,1245428321,667883747,667883748,667883749,848247668,667883754,667883752,
              672956794,672956795,672956796,848247665,1359296039,1359296040,1199232723,1199232724,1199232725,
              667883743,667883746,848247667,667883750,848247662,848247664,848247666,1359296041]
@@ -68,7 +71,7 @@ def follow(line,station,side=0.):
     p=line.interpolate(station)
     return Frame(p.x-side*sin(a),p.y+side*cos(a),0,a)
 def sign_bend(streets):
-    # The two road buffers meet in a tight dogleg below the Microsoft sign.
+    # The two road buffers meet in a tight dogleg below the roadside sign.
     # Round out that shoulder, matching the tangent at both ends. Keep one
     # edge for the asphalt, raised kerb, yellow lines and timber rail.
     section=streets.boundary.intersection(SIGN_BEND)

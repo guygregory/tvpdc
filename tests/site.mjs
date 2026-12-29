@@ -2,11 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {DURATION,filmFrame,filmShot,aerialShot,traffic,pose,angle,edgeDistance,terrain,toWeb} from '../docs/motion.js';
+import {DURATION,filmFrame,filmShot,aerialShot,angle,edgeDistance,terrain,toWeb} from '../docs/motion.js';
+import {studyViews,originalViews,stillPath} from '../docs/site-views.js';
+import {activeLayers,clearances,eyeFloor,fromMap,toMap} from '../docs/scenarios.js';
 import {Navigation} from '../docs/navigation.js';
-import {BarrierTraffic} from '../docs/barriers.js';
+import {cameraAt,stops} from '../docs/visit.js';
 import {Fountain} from '../docs/fountain.js';
+import {Score,soundtrack} from '../docs/score.js';
 import {World} from '../docs/world.js';
 import {Lighting} from '../docs/lighting.js';
 import {offices} from '../docs/offices.js';
@@ -15,14 +19,14 @@ import {atmosphere,sunshine,Weather} from '../docs/weather.js';
 
 const path=name=>new URL('../docs/'+name,import.meta.url);
 const text=name=>readFileSync(path(name),'utf8');
-test('SEO, sharing and HTTPS links use the published Pages domain',()=>{
+test('SEO, sharing and HTTPS links use the configured domain',()=>{
     const host=text('CNAME').trim();
     const base='https://'+host+'/';
     const page=text('index.html');
     assert.ok(page.includes('location.hostname === \''+host+'\''));
     assert.ok(page.includes('<link rel="canonical" href="'+base+'">'));
     assert.ok(page.includes('property="og:url" content="'+base+'"'));
-    assert.ok(page.includes('property="og:image" content="'+base+'assets/reading.jpg'));
+    assert.ok(page.includes('property="og:image" content="'+base+'assets/overview.webp'));
 });
 const project=JSON.parse(text('assets/campus.json'));
 const data={};
@@ -52,18 +56,29 @@ for(const [name,bytes] of Object.entries(project.bundles)) {
 }
 const day=atmosphere('day'),night=atmosphere('night');
 const closeto=(v,w,t=1e-4)=>assert.ok(Math.abs(v-w)<=t,`${v} differs from ${w}`);
-test('the web rail uses six distinct views and supplies matching previews',()=>{
+test('nine shared views and the original visit have matching stills and thumbnails',()=>{
     const page=text('index.html');
-    const buttons=[...page.matchAll(/data-view="([^"]+)"[^>]*><img src="\.\/assets\/([^"?]+)/g)];
-    assert.deepEqual(buttons.map(m=>m[1]),['entrance','building-1','building-5','fountain','barriers','campus']);
-    assert.deepEqual(buttons.map(m=>m[2]),['thumb1.webp','thumb2.webp','thumb6.webp',
-        'thumb-fountain.webp','thumb-barriers.webp','thumb-campus.webp']);
-    for(const [,,file] of buttons)assert.ok(statSync(path('assets/'+file)).size>3000);
-    assert.ok(statSync(path('assets/view-barriers.webp')).size>70000);
+    assert.deepEqual(studyViews.map(v=>v[1]),project.study.views.map(v=>v[0]));
+    for(const [key] of studyViews){
+        const alternatives=[...Object.values(project.study.scenes),['existing','']];
+        for(const thumb of [true,false]){
+            assert.equal(new Set(alternatives.map(([id,finish])=>stillPath(key,id,finish,thumb))).size,6);
+        }
+    }
+    assert.deepEqual(originalViews.map(v=>v[0]),['wide','fountain','building-2','building-3','building-4','building-5']);
+    for(const [id] of [...studyViews,...originalViews]){
+        for(const layout of ['existing','parameters','kv33','kv132'])for(const facade of ['fins','louvres']){
+            for(const thumb of [true,false]){
+                const file=stillPath(id,layout,facade,thumb);
+                assert.ok(statSync(path('assets/'+file)).size>1000,file);
+            }
+        }
+    }
+    assert.match(page,/id="poster" src=".\/assets\/overview.webp/);
+    assert.doesNotMatch(page,/id="(gate|begin|watch|gatePanel|start)"|title\.svg|view2[-.]/);
 });
-test('the original camera library, secondary gate cameras and five complete office meshes',()=>{
-    assert.deepEqual(project.views.map(x=>x[0]),['Entrance',...Array.from({length:5},(_,i)=>'Building '+(i+1))]);
-    assert.equal(project.gate.length,3);
+test('the source camera library and five complete office meshes',()=>{
+    assert.deepEqual(project.views.map(x=>x[0]),['Overview','Lake',...Array.from({length:4},(_,i)=>'Building '+(i+2))]);
     assert.equal(project.buildings.length,5);
     assert.equal(project.booms.length,2);
     assert.equal(project.overview.length,3);
@@ -72,7 +87,7 @@ test('the original camera library, secondary gate cameras and five complete offi
         const building=geometry.find(m=>m.name==='office'+i);
         assert.ok(building.faces>(i===1||i===5?70000:40000));
     }
-    for(let i=1;i<=6;i++){
+    for(let i=3;i<=6;i++){
         assert.ok(statSync(path('assets/thumb'+i+'.webp')).size>3000);
         assert.ok(statSync(path('assets/view'+i+'.webp')).size>70000);
     }
@@ -98,6 +113,12 @@ function meshData(d){
     const coords=[0,1,2].map(k=>column(d.xyz,d.vertices,k));
     const index=column(d.index,d.faces*3,0);
     return {coords,index};
+}
+function scenePart(m){
+    const {coords,index}=meshData(m);
+    const position=new Float32Array(index.length*3);
+    index.forEach((v,i)=>{for(let k=0;k<3;k++)position[3*i+k]=coords[k][v]/m.unit;});
+    return {...m,position,stamp:new Uint8Array(index.length*4)};
 }
 test('roundabout sign has a single 6.03 m facing sheet on each side',()=>{
     const d=geometry.find(m=>m.name==='gateway');
@@ -177,7 +198,7 @@ test('Building 1 has two side-mounted rails, an open canopy and a flush revolvin
             }
             if(mat==='Zinc' && near(Math.abs(x),5.304) && near(Math.abs(y-3.05),.127))
                 plates.add(Math.sign(x));
-            if(mat.startsWith('MS '))assert.ok(y>2.83 && y<3);
+            if(mat.startsWith('Sign inlay '))assert.ok(y>2.83 && y<3);
             if(mat==='Zinc' && near(z,2.55) && near(Math.hypot(x,y-5.77),1.72))
                 drum.add(y);
             if(mat==='Entrance glass' && near(Math.hypot(x,y-5.77),1.673))
@@ -414,173 +435,36 @@ test('all 27 yellow bars reach both curved edge lines and stop at the splitter i
         }
     }
 });
-test('45-second tour closes exactly, including traffic, with no repeated final frame',()=>{
-    assert.equal(project.film.length,9);
-    assert.equal(project.film[0][0],0);
-    assert.equal(project.film.at(-1)[1],DURATION);
-    assert.deepEqual(project.film.map(c=>c[2]),['Entrance','Five buildings','Headquarters',
-        'Crown','Across the arc','On the water','NOW','Roofscape','The lake']);
-    project.film.forEach(([start,end],i)=>{
-        assert.deepEqual([start,end],[5*i,5*(i+1)]);
-        assert.ok(statSync(path('assets/film/'+(i+1)+'.webp')).size>25000);
+test('the lake tour loops continuously without the archive sign or entrance shots',()=>{
+    const cuts=project.film;
+    assert.equal(cuts.length,6);
+    assert.equal(cuts[0][0],0);
+    assert.equal(cuts.at(-1)[1],DURATION);
+    assert.deepEqual(cuts.map(c=>c[2]),['Five buildings','Across the arc','On the water','NOW','Roofscape','The lake']);
+    cuts.forEach(([start,end],i)=>{
+        assert.deepEqual([start,end],[7.5*i,7.5*(i+1)]);
+        assert.ok(statSync(path('assets/film/'+stops[i][0]+'.webp')).size>25000);
     });
-    assert.deepEqual(filmFrame(project.film,DURATION),filmFrame(project.film,0));
-    // The aerial move resumes after the entrance cutaway at the same
-    // position, velocity and zoom as the end of the lake shot.
-    const lake=project.film.at(-1),reveal=project.film[1];
+    assert.deepEqual(filmFrame(cuts,DURATION),filmFrame(cuts,0));
+    const lake=cuts.at(-1),reveal=cuts[0];
     assert.deepEqual(lake[5],reveal[3]);
     const incoming=lake[4].flat(),outgoing=reveal[4].flat();
     reveal[3].flat().forEach((v,i)=>closeto(v-incoming[i],outgoing[i]-v));
     for(let frame=0;frame<24*DURATION;frame++) {
-        const sec=frame/24;
-        const [eye,aim,lens]=filmFrame(project.film,sec);
+        const [eye,aim,lens]=filmFrame(cuts,frame/24);
         assert.ok([...eye,...aim,lens].every(Number.isFinite));
         assert.ok(lens>15 && lens<100);
-        if(frame%9)continue;
-        const a=traffic(data,sec,'film',day),b=traffic(data,sec+DURATION,'film',day);
-        for(let k=0;k<2;k++){
-            closeto(a.arms[k],b.arms[k]);
-            for(let c=0;c<8;c++)closeto(a.vehicles[k][c],b.vehicles[1-k][c]);
-        }
     }
 });
-test('wheels roll by each hub’s travel, steer through bends and rest at the gate',()=>{
-    const {body,wheel,hubs}=project.car;
-    assert.equal(hubs.length,4);
-    const moving=geometry.find(g=>g.name===body),rim=geometry.find(g=>g.name===wheel);
-    assert.ok(moving && rim);
-    const {coords:[x,,z]}=meshData(rim);
-    const radius=Math.max(...x.map((v,i)=>Math.hypot(v,z[i])))/rim.unit;
-    closeto(radius,.327,.001);
-    const hub=(p,k)=>new Vector3(...hubs[k]).applyEuler(new Euler(p[3],p[4],p[5],'ZYX'))
-        .add(new Vector3(...p.slice(0,3)));
-    for(const track of [data.gateFilm,data.gateLive,data.route]){
-        let bends=0,stops=0;
-        assert.equal(track.width,16);
-        for(let i=0;i<track.rows;++i){
-            const a=pose(track,i/20),b=pose(track,(i+1)/20),mid=pose(track,(i+.5)/20);
-            const rest=a[6]===0 && b[6]===0;
-            if(rest)stops++;
-            for(let k=0;k<4;++k){
-                const turn=angle(b[10+k]-a[10+k]);
-                const d=hub(a,k).distanceTo(hub(b,k));
-                closeto(turn*radius,d,.0018);
-                closeto(angle(mid[10+k]-a[10+k]),turn*.5);
-                if(rest)closeto(turn,0);
-            }
-            if(Math.abs(a[14])>.1){
-                bends++;
-                const direction=Math.sign(a[14]);
-                assert.ok(a[14]*a[15]>0 && a[15]>a[14]);
-                assert.ok(direction*angle(b[5]-a[5])>0);
-                assert.ok(direction*(angle(b[10]-a[10])-angle(b[11]-a[11]))>0);
-            }
-        }
-        assert.ok(bends>50);
-        if(track!==data.route)assert.ok(stops>=100);
-    }
-    for(let i=0;i<2;++i){
-        const a=traffic(data,0,'film',day).vehicles[i];
-        const b=traffic(data,DURATION,'film',day).vehicles[1-i];
-        for(let k=10;k<16;++k)closeto(a[k],b[k]);
-    }
-});
-function seededTraffic(seed){
-    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    return new BarrierTraffic(data.gateLive,random);
-}
-test('lodge traffic varies gaps, paint and direction, independently of the frame rate',()=>{
-    const stream=seededTraffic(2931148),sparse=seededTraffic(2931148);
-    const gaps=new Set(),colours=new Set(),queued=new Set();
-    let previous,cycles=0,waiting=0;
-    for(let i=0;i<=1200*20;i++){
-        const t=i/20;
-        const state=stream.sample(t);
-        if(i%137===0)assert.deepEqual(sparse.sample(t),state);
-        const {vehicles,paints,arms}=state;
-        assert.ok(vehicles.length<=2 && paints.length===vehicles.length);
-        assert.equal(new Set(paints).size,paints.length);
-        assert.ok(!paints.includes(0)||!paints.includes(7));
-        const active=stream.cars.filter(c=>c.start<=t);
-        for(const [index,p] of vehicles.entries()){
-            const car=active[index],{lane,queue}=car;
-            const id=lane.id,arm=arms[id],boom=project.booms[id];
-            const dx=p[0]-boom.pivot[0],dy=p[1]-boom.pivot[1];
-            const u=dx*Math.cos(boom.heading)+dy*Math.sin(boom.heading);
-            const v=dy*Math.cos(boom.heading)-dx*Math.sin(boom.heading);
-            assert.equal(paints[index],car.paint);
-            colours.add(car.paint);
-            if(Math.abs(u)<=2.34 && v>.32 && v<3.79)assert.ok(arm>.999);
-            if(t>=car.stop && t<car.stop+.05){
-                if(previous!==undefined)gaps.add(Math.round(10*(car.stop-previous)));
-                previous=car.stop;
-                cycles++;
-                assert.equal(arm,0);
-                assert.ok(p[6]<.01 && p[7]===1);
-            }
-            if(!queue)continue;
-            queued.add(id);
-            const dt=t-car.leader;
-            if(dt>=queue.wait && dt<queue.release){
-                waiting++;
-                assert.equal(p[6],0);
-                assert.equal(p[7],1);
-                assert.ok(u<-9.2);
-                const q=pose(data.gateLive,lane.reader-lane.behind(queue.gap));
-                for(const k of [0,1,5,10,11,12,13])closeto(p[k],q[k],1e-6);
-            }
-            if(dt>=queue.release && t<car.stop){
-                assert.ok(queue.release>lane.closed+.4);
-                assert.equal(arm,0);
-            }
-        }
-    }
-    assert.ok(cycles>60 && waiting>1000 && gaps.size>20);
-    assert.equal(colours.size,12);
-    assert.equal(queued.size,2);
-    assert.notDeepEqual(seededTraffic(1).sample(4),seededTraffic(2931148).sample(4));
-});
-test('cars stop, wait, pass under a raised arm and clear the rear bumper before closing',()=>{
-    const range=0.05;
-    for(const table of [data.gateLive,data.gateFilm]){
-        const duration=table.rows/20;
-        for(let i=0;i<2;i++){
-            const boom=project.booms[i];
-            const [x,y]=boom.pivot;
-            let stopped=-1,opening=-1,raised=-1,leaving=-1,clear=-1,closing=-1,down=-1;
-            let crossed=0;
-            for(let sample=0;sample<table.rows;sample++){
-                const t=sample/20;
-                const p=pose(table,t);
-                const a=p[8+i];
-                const u=(p[0]-x)*Math.cos(boom.heading)+(p[1]-y)*Math.sin(boom.heading);
-                const v=-(p[0]-x)*Math.sin(boom.heading)+(p[1]-y)*Math.cos(boom.heading);
-                // The 90 s camera loop and 126 s real-time lap have different timings.
-                assert.ok(p[6]>=0 && p[6]<(table===data.gateFilm?9.25:7.16));
-                assert.ok(a>=0 && a<=1);
-                if(p[6]<.03 && u<0 && u> -7 && v>.3 && v<3.9 && stopped<0)stopped=t;
-                if(a>.001 && opening<0)opening=t;
-                if(a>.999 && raised<0)raised=t;
-                if(raised>0 && p[6]>.03 && leaving<0)leaving=t;
-                if(Math.abs(u)<=2.34 && v>.32 && v<3.79){
-                    assert.ok(a>=.999);
-                    crossed++;
-                }
-                if(leaving>0 && u>3.35 && clear<0)clear=t;
-                if(raised>0 && a<.999 && closing<0)closing=t;
-                if(closing>0 && a<.001 && down<0)down=t;
-            }
-            assert.ok(crossed>4);
-            assert.ok(stopped>0 && opening>stopped+.65 && opening<stopped+1.1);
-            assert.ok(raised>opening+1.44 && leaving>=raised);
-            assert.ok(clear>leaving && closing>=clear+.39 && down>closing+1.8 && down<duration);
-            const p=pose(table,stopped+range);
-            for(let t=stopped+range;t<raised;t+=range){
-                const sample=pose(table,t);
-                closeto(sample[0],p[0],.02);
-                closeto(sample[1],p[1],.02);
-            }
-        }
+test('the static campus retains two lowered arms and no driving tables or moving prototypes',()=>{
+    assert.equal(project.version,4);
+    for(const key of ['gate','car'])assert.equal(key in project,false);
+    for(const key of ['gateFilm','gateLive','route'])assert.equal(key in data,false);
+    assert.ok(!geometry.some(part=>['Road body','Road wheel'].includes(part.name)));
+    for(const {name,pivot,heading} of project.booms){
+        assert.equal(pivot.length,3);
+        assert.ok(Number.isFinite(heading));
+        assert.ok(geometry.find(m=>m.name==='Arm '+name)?.faces>0);
     }
 });
 const survey=JSON.parse(gunzipSync(readFileSync(path('../ThamesValleyPark/Construction/Data/reading.json.gz'))));
@@ -628,42 +512,43 @@ function navigation(){
     });
     return new Navigation(canvas,project,{},()=>{},()=>{});
 }
-test('both waiting cars fit the lodge cameras in portrait and landscape',()=>{
-    const nav=navigation(),stream=seededTraffic(1);
-    for(const [w,h] of [[1920,1080],[390,844],[844,323],[320,750],[1024,768]]){
-        nav.resize(w,h);
-        for(const shot of project.gate){
-            nav.place(shot);
-            nav.camera.updateMatrixWorld();
-            for(const lane of stream.lanes){
-                for(const gap of [0,7.25]){
-                    const p=pose(data.gateLive,lane.reader-lane.behind(gap));
-                    const centre=new Vector3(...toWeb(p));
-                    centre.y+=.75;
-                    centre.project(nav.camera);
-                    assert.ok(Math.abs(centre.x)<.95 && Math.abs(centre.y)<.95 && Math.abs(centre.z)<1);
-                }
-            }
-        }
-    }
-});
-test('cars enter and leave the woodland view beyond the edges of the picture',()=>{
+test('each plotted feature has a finite, centred camera and photographic views keep their eye height',()=>{
+    const places=JSON.parse(text('map/locations.json'));
+    const {features,metadata:{origin}}=JSON.parse(text('map/data/site.geojson'));
+    assert.equal(features.length,85);
+    assert.deepEqual(Object.keys(places),features.map(f=>f.id));
     const nav=navigation();
-    nav.place(project.gate[2]);
-    for(const [w,h] of [[1920,1080],[390,844],[844,323],[768,1024],[640,640]]){
-        nav.resize(w,h);
-        nav.camera.updateMatrixWorld();
-        for(const lane of seededTraffic(1).lanes){
-            for(const dt of [-lane.approach,lane.exit]){
-                const [x,y,z,,,yaw]=pose(data.gateLive,lane.reader+dt);
-                const a=Math.cos(yaw),b=Math.sin(yaw);
-                for(const u of [-2.35,2.35])for(const v of [-.97,.97])for(const height of [0,1.55]){
-                    const corner=new Vector3(...toWeb([x+u*a-v*b,y+u*b+v*a,z+height]));
-                    assert.ok(Math.abs(corner.project(nav.camera).x)>1);
-                }
+    nav.world.ground={...data.ground,outer:data['valley-ground']};
+    assert.equal(nav.world.ground.outer.step,10);
+    for(const f of features){
+        const place=places[f.id],photo=f.properties.layer==='photos';
+        assert.equal(place.name,f.properties.name);
+        for(const [w,h] of [[1280,720],[390,844]]){
+            nav.resize(w,h);
+            const frame=cameraAt(place,w/h);
+            nav.go(frame,true);
+            nav.camera.updateMatrixWorld();
+            assert.ok(frame.flat().every(Number.isFinite));
+            const centre=nav.aim.clone().project(nav.camera);
+            closeto(centre.x,0);closeto(centre.y,0);
+            if(photo){
+                const [x,y]=f.geometry.coordinates;
+                closeto(nav.position.x,x-origin[0]);closeto(nav.position.z,origin[1]-y);
+                closeto(nav.position.y,place.eye);
+                const direction=frame[1].map((v,i)=>v-frame[0][i]);
+                closeto(Math.atan2(direction[0],direction[1])*180/Math.PI,place.bearing);
+                // Drag or zoom must not snap the Thames Path camera to
+                // the default datum or let the southern views go underground.
+                closeto(nav.position.y-nav.floor(nav.position),f.properties.lensHeightM,.12);
+                nav.constrain();
+                closeto(nav.position.y,place.eye);
+            }else{
+                assert.ok(nav.position.y>40);
+                closeto(nav.aim.x,place.at[0]);closeto(-nav.aim.z,place.at[1]);
             }
         }
     }
+    nav.controls.dispose();
 });
 test('Fountain and Campus use film framing on arrival, after resize and by direct link',()=>{
     const nav=navigation(),original=globalThis.matchMedia;
@@ -672,7 +557,7 @@ test('Fountain and Campus use film framing on arrival, after resize and by direc
         globalThis.matchMedia=()=>({matches:false});
         for(const [w,h] of [[1920,1080],[390,844],[844,323],[1024,768],[667,285],[1280,360]]){
             nav.resize(w,h);
-            for(const [title,phase,time] of [['On the water',.5,27.5],['Five buildings',0,5]]){
+            for(const [title,phase,time] of [['On the water',.5,18.75],['Five buildings',0,0]]){
                 nav.update(0,time);
                 const eye=nav.position.clone();
                 const filmAim=nav.aim.clone(),filmProjection=nav.camera.projectionMatrix.clone();
@@ -731,15 +616,8 @@ test('Fountain and Campus use film framing on arrival, after resize and by direc
 test('each cut keeps one tree shape, branch count and reflection source throughout the move',()=>{
     // Exercise the actual layout and reflected cameras without a GPU. Only
     // the campus trees can switch between full branches and a flat crown.
-    const required=new Set([project.car.body,project.car.wheel,'Crown',...project.booms.map(b=>'Arm '+b.name)]);
-    const parts=geometry.filter(m=>required.has(m.name)||/^(canopy|far)-/.test(m.name)).map(m=>{
-        const {coords,index}=meshData(m);
-        const position=new Float32Array(index.length*3);
-        index.forEach((v,i)=>{for(let k=0;k<3;k++)position[3*i+k]=coords[k][v]/m.unit;});
-        const stamp=new Uint8Array(index.length*4);
-        if(m.name===project.car.body)index.forEach((_,i)=>{stamp[4*i]=m.palette[Math.floor(i/3)];});
-        return {...m,position,stamp};
-    });
+    const required=new Set(['Crown',...project.booms.map(b=>'Arm '+b.name)]);
+    const parts=geometry.filter(m=>required.has(m.name)||/^(canopy|far)-/.test(m.name)).map(scenePart);
     const trees=Object.values(data).filter(d=>d.name.startsWith('place/canopy-'));
     const crowns=Object.values(data).filter(d=>d.name.startsWith('place/far-')).map(d=>({...d,rows:0}));
     const renderer={domElement:{height:720},capabilities:{maxTextureSize:4096},
@@ -749,28 +627,18 @@ test('each cut keeps one tree shape, branch count and reflection source througho
         const ice={};
         const light=new Lighting(renderer,project,{ice},tier);
         assert.equal(project.materials[light.u.pondId.value][0],'Pond');
-        const world=new World([parts,trees,crowns,[data.lamps,data.gateFilm,data.gateLive]],project,light,tier);
-        // The barrier pair must have different body paint and its own rear
-        // brake lights. All other surfaces and the cinematic car stay intact.
-        const stock=world.library.get(project.car.body);
-        const stamp=stock.attributes.stamp.array.slice();
-        world.barriers=seededTraffic(2931148);
-        world.setMotion(6.25,'gate',day);
-        for(const [i,colour] of [6,9].entries()){
-            const changed=world.vehicles[i].geometry.attributes.stamp.array;
-            const paint=project.materials.findIndex(m=>m[0]==='Vehicle '+colour);
-            const source=project.materials.findIndex(m=>m[0]==='Vehicle 0');
-            assert.ok(changed.includes(paint));
-            assert.ok(changed.every((v,k)=>v===(k%4===0&&stamp[k]===source?paint:stamp[k])));
+        const world=new World([parts,trees,crowns,[data.lamps]],project,light,tier);
+        for(const [time,mode] of [[0,'explore'],[6.25,'film'],[39,'film'],[943,'explore']]){
+            world.setMotion(time,mode);
+            assert.equal(world.vehicles,undefined);
+            assert.equal(light.halo.geometry.drawRange.count,data.lamps.rows+2);
+            for(const {name,pivot,heading} of project.booms){
+                const arm=world.index.get('Arm '+name);
+                assert.deepEqual(arm.position.toArray(),pivot);
+                assert.deepEqual(arm.rotation.toArray().slice(0,3),[0,0,heading]);
+                assert.equal(world.dynamic.has(arm),false);
+            }
         }
-        const lampKinds=()=>Array.from(light.halo.geometry.attributes.lampKind.array.slice(-8));
-        assert.deepEqual(lampKinds(),[1,1,3,3,1,1,4,4]);
-        world.setMotion(8,'film',day);
-        assert.equal(world.barriers,null);
-        assert.deepEqual(world.poses,traffic(data,8,'film',day).vehicles);
-        assert.deepEqual(lampKinds(),[1,1,1,1,2,2,2,2]);
-        assert.ok(world.vehicles.every(m=>m.geometry===stock));
-        assert.deepEqual(stock.attributes.stamp.array,stamp);
         // Droplet motion has separate tests. Only its visibility matters here.
         world.fountain.update=()=>{};
         for(const [start,,title] of project.film){
@@ -778,11 +646,11 @@ test('each cut keeps one tree shape, branch count and reflection source througho
             const reflected=tier>0 && ['Five buildings','On the water','Roofscape','The lake'].includes(title);
             for(const [w,h] of [[1280,720],[390,844]]){
                 nav.resize(w,h);
-                for(const f of [0,12,30,54,72,78,79,92,105,119]){
+                for(const f of [0,12,30,54,72,78,79,92,105,119,145,165,179]){
                     const t=start+f/24;
                     nav.update(0,t);
                     camera.updateMatrixWorld();
-                    world.setMotion(t,'film',day);
+                    world.setMotion(t,'film');
                     light.reflect(null,world,camera,day,false);
                     assert.equal(light.u.useMirror.value,Number(reflected),title+' at '+t);
                     world.layout(camera,day,'main',true);
@@ -800,23 +668,23 @@ test('each cut keeps one tree shape, branch count and reflection source througho
                     }
                 }
             }
-            if(['Headquarters','On the water'].includes(title)){
+            if(title==='On the water'){
                 const detailed=[...shapes.values()].filter(s=>s.startsWith('canopy-')).length;
                 assert.ok(shapes.size>20 && detailed<shapes.size);
                 if(tier)assert.ok(detailed>=4,title+' must retain nearby branches');
             }
         }
         // A free camera keeps distance-based detail and the reflection budget.
-        for(const [time,mirror] of [[35,false],[39,true]]){
+        for(const [time,mirror] of [[30,false],[36,true]]){
             nav.update(0,time);
             camera.updateMatrixWorld();
-            world.setMotion(time,'free',day,false);
+            world.setMotion(time,'free');
             light.reflect(null,world,camera,day,false);
             assert.equal(light.u.useMirror.value,Number(tier>0 && mirror));
         }
         // A live refresh can cross zero while the camera, sun and weather
         // code stay fixed. Both the cached backdrop and the spray must follow.
-        nav.update(0,27.5);
+        nav.update(0,18.75);
         camera.updateMatrixWorld();
         const noon=new Date('2026-12-28T12:00:00Z');
         for(const temp of [0,-.1,0]){
@@ -828,7 +696,7 @@ test('each cut keeps one tree shape, branch count and reflection source througho
             assert.equal(light.u.ice.value,temp<0?ice:null);
             let sprays=0;
             world.fountain.update=()=>sprays++;
-            world.setMotion(27.5,'explore',live,false);
+            world.setMotion(18.75,'explore');
             light.reflect(null,world,camera,live,true);
             world.layout(camera,live);
             assert.equal(light.u.useMirror.value,Number(tier>0 && temp>=0));
@@ -838,47 +706,19 @@ test('each cut keeps one tree shape, branch count and reflection source througho
     }
     nav.controls.dispose();
 });
-test('Building 1 looks straight down the entrance path and fits from phone to desktop',()=>{
-    const nav=navigation(),camera=nav.camera;
-    const angle=186.36*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
-    const projectPoint=(x,y,z)=>new Vector3(...toWeb([
-        -64.1+c*x-s*y,-56.85+s*x+c*y,z-.03
-    ])).project(camera);
-    const view=project.views[1][2];
-    for(const [w,h] of [[1920,1280],[1920,1080],[320,568],[393,852],[390,672],[844,323],[820,1120],[3440,1440]]){
-        nav.resize(w,h);
-        nav.go(view,true);
-        nav.stop();
-        camera.updateMatrixWorld();
-        const sign=projectPoint(0,2.833,13.253),steps=projectPoint(0,-6.027,-.982);
-        const crown=projectPoint(0,3.89,18.224);
-        const left=projectPoint(-25.40,-.83,15.41),right=projectPoint(25.43,-.83,15.41);
-        for(const p of [sign,steps,crown])closeto(p.x,0);
-        closeto(left.y,right.y);
-        assert.ok(left.x>-.94 && right.x<.94 && right.x>.53);
-        assert.ok(crown.y<.63 && steps.y>-.57);
-        assert.ok(crown.y>sign.y && sign.y>steps.y);
-        if(w===1920 && h===1280){
-            // Landmarks in the supplied 3:2 view, in screen pixels.
-            closeto((left.x+1)*w/2,249,3);
-            closeto((1-crown.y)*h/2,363,2);
-            closeto((1-sign.y)*h/2,488,2);
-            closeto((1-steps.y)*h/2,895,2);
-        }
-        const preset=camera.projectionMatrix.clone();
-        nav.update(0,0);
-        assert.ok(nav.position.x < -200);
-        nav.go(view,true);
-        assert.ok(camera.projectionMatrix.equals(preset));
+test('the first two native bookmarks match the lake tour in the browser',()=>{
+    for(const [i,time] of [[0,0],[1,18.75]]){
+        const native=project.views[i][2].flat(),browser=filmFrame(project.film,time).flat();
+        for(const [j,v] of native.entries())closeto(v,browser[j]);
     }
-    nav.controls.dispose();
+    assert.deepEqual(stops.map(c=>c[1]),project.film.map(c=>c[2]));
 });
-test('the flight to the headquarters eases into the same projection as direct entry',()=>{
+test('camera flights ease into the same projection as direct entry',()=>{
     const nav=navigation(),original=globalThis.matchMedia;
     try{
         globalThis.matchMedia=()=>({matches:false});
         nav.resize(390,844);
-        const front=project.views[1][2],other=project.views[4][2];
+        const front=project.views[2][2],other=project.views[4][2];
         for(const view of [front,other]){
             nav.go(view);
             const f=nav.flight;
@@ -910,7 +750,7 @@ test('distant glazing stays in front of the walls throughout the skyline passes'
     for(const [w,h] of [[844,322],[390,844]]){
         nav.resize(w,h);
         for(const [start,end,name] of project.film){
-            if(!aerialShot(name) && !['Headquarters','Across the arc','Roofscape'].includes(name))continue;
+            if(!aerialShot(name) && !['Across the arc','Roofscape'].includes(name))continue;
             let plane;
             for(let f=start*24;f<end*24;f++){
                 nav.update(0,f/24);
@@ -927,22 +767,13 @@ test('distant glazing stays in front of the walls throughout the skyline passes'
         }
         nav.stop();
         assert.equal(camera.near,street);
-        nav.update(0,0);
+        nav.update(0,15);
         assert.equal(camera.near,street);
     }
     nav.controls.dispose();
 });
-test('the sign stays in frame throughout the rise and the aerial shots fit all five buildings',()=>{
+test('the two lake aerial shots fit all five buildings across screen sizes',()=>{
     const nav=navigation();
-    const sign=geometry.find(m=>m.name==='gateway');
-    const {coords,index}=meshData(sign);
-    const panel=[];
-    sign.palette.forEach((m,i)=>{
-        if(['Monument panel','Satin plinth'].includes(project.materials[m][0]))
-            for(const j of index.slice(i*3,i*3+3))
-                panel.push(new Vector3(...toWeb(coords.map(q=>q[j]/sign.unit))));
-    });
-    assert.ok(panel.length);
     // Include the full extents of every detail level, even projecting
     // parapets, sunshades and the below-ground corners of the foundations.
     const buildings=geometry.filter(m=>m.name.startsWith('office')).flatMap(m=>{
@@ -952,26 +783,16 @@ test('the sign stays in frame throughout the rise and the aerial shots fit all f
         return xs.flatMap(x=>ys.flatMap(y=>zs.map(z=>new Vector3(...toWeb([x,y,z])))));
     });
     assert.equal(buildings.length,5*8);
-    const parks=[256100405,905915231].flatMap(carPark).map(([x,y])=>
-        new Vector3(...toWeb([x,y,terrain(data.ground,x,y)])));
     const p=new Vector3();
     for(const [w,h] of [[1280,488],[1920,1080],[3440,1440],[3840,1080],[1280,1000],[768,1024],[390,844],[280,1000]]){
         nav.resize(w,h);
-        let previous=-Infinity;
         for(const [start,end,name] of project.film){
-            if(!['Entrance','Five buildings','The lake'].includes(name))continue;
-            const entrance=name==='Entrance';
+            if(!aerialShot(name))continue;
             for(let f=start*24;f<end*24;f++){
                 nav.update(0,f/24);
                 nav.camera.updateMatrixWorld();
-                if(entrance){
-                    assert.ok(nav.position.y>previous);
-                    previous=nav.position.y;
-                    // Portrait framing follows the sign, without panning
-                    // far enough to reveal the distant car parks on the left.
-                    for(const corner of parks)assert.ok(p.copy(corner).project(nav.camera).x < -1);
-                }else closeto(nav.camera.projectionMatrix.elements[0],nav.lens/18);
-                for(const point of entrance?panel:buildings){
+                closeto(nav.camera.projectionMatrix.elements[0],nav.lens/18);
+                for(const point of buildings){
                     p.copy(point).project(nav.camera);
                     assert.ok(Math.abs(p.x)<.95 && Math.abs(p.y)<.94 && Math.abs(p.z)<1,
                         `${name} cropped at ${w}×${h}, frame ${f+1}`);
@@ -1055,20 +876,6 @@ test('night lighting follows the actual floor elevations and keeps B2 and B3 dar
     assert.equal(day.lamps,0);
     assert.equal(night.lamps,1);
 });
-test('sparse traffic by day and closed, empty lanes after sunset',()=>{
-    for(let i=0;i<252;i++){
-        const t=i*.5;
-        for(const second of [false,true]){
-            const moving=traffic(data,t,'explore',day,second);
-            assert.equal(moving.vehicles.length,second?2:1);
-            assert.deepEqual(traffic(data,t,'explore',night,second),{arms:[0,0],vehicles:[]});
-        }
-    }
-    assert.ok(day.lamps===0 && night.lamps===1);
-    for(const key of ['mist','rain','snow','sunset'])assert.ok(atmosphere(key).headlights>.1);
-    assert.equal(atmosphere('mist').crown,0);
-    assert.equal(atmosphere('day').crown,1);
-});
 test('clock, foliage, sunrise and daylight follow Reading, including BST',()=>{
     const summer=sunshine(new Date('2026-06-21T12:00:00Z'));
     const winter=sunshine(new Date('2026-12-21T12:00:00Z'));
@@ -1080,9 +887,10 @@ test('clock, foliage, sunrise and daylight follow Reading, including BST',()=>{
     assert.ok(winter.sunrise>'08:00' && winter.sunset<'16:00');
     const drizzle={temperature_2m:7.6,precipitation:.2,weather_code:51,cloud_cover:93};
     const wet=atmosphere('live',drizzle,new Date('2026-12-21T09:30:00Z'));
-    assert.ok(wet.rain>0 && wet.headlights>0 && wet.traffic);
+    assert.ok(wet.rain>0 && wet.wet>0);
     const dark=atmosphere('live',drizzle,new Date('2026-12-21T18:00:00Z'));
-    assert.equal(dark.traffic,false);
+    assert.equal(atmosphere('mist').crown,0);
+    assert.equal(atmosphere('day').crown,1);
     assert.equal(dark.lamps,1);
     assert.equal(dark.temperature,8);
 });
@@ -1123,15 +931,480 @@ test('weather caching rejects stale feeds and survives service or storage failur
         assert.equal(offline.current,null);
     }finally{globalThis.fetch=fetch;}
 });
-test('route direction stays continuous at the end of each lap',()=>{
-    for(const t of [data.route,data.gateFilm,data.gateLive]){
-        const a=pose(t,t.rows/20-.001),b=pose(t,0);
-        assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<.015);
-        assert.ok(Math.abs(angle(a[5]-b[5]))<.01);
+test('each tour keeps its own music even if the other track arrives late',async t=>{
+    const before=soundtrack('existing'),after=soundtrack('kv33');
+    assert.equal(before,'./assets/synergy-in-motion-003352.mp3');
+    assert.equal(createHash('sha256').update(readFileSync(path(before))).digest('hex'),
+        'ab0452dbf61e8e23562e8942cadd7be2972f5fdfd87900aa7c80b7e048078012');
+    assert.equal(after,'./assets/thames-valley-blueprint.mp3');
+    assert.equal(createHash('sha256').update(readFileSync(path(after))).digest('hex'),
+        '2483c1b727584ce69bcfef4e6f54811fc6d60de562b2c4b864f1fae9646d3dc4');
+    const score=new Score(()=>{});
+    const ctx={decodeAudioData:name=>({name})};
+    let finish;
+    const fetch=t.mock.method(globalThis,'fetch',async name=>({
+        ok:true,arrayBuffer:()=>name===after?new Promise(resolve=>{finish=()=>resolve(name);}):name
+    }));
+    score.cue=after;
+    const late=score.prepare(ctx);
+    score.cue=before;
+    await score.prepare(ctx);
+    finish();
+    await late;
+    assert.equal(score.buffer.name,before);
+    for(const layout of ['kv33','parameters','kv132']){
+        score.cue=soundtrack(layout);
+        score.buffer=null;
+        await score.prepare(ctx);
+        assert.equal(score.buffer.name,after);
     }
+    assert.equal(fetch.mock.callCount(),2);
 });
+
+test('a slow audio download can join the tour after the device has started',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const score=new Score(()=>{});
+    score.epoch=null;
+    score.playing=true;
+    let finish,started;
+    score.prepare=()=>new Promise(resolve=>{finish=resolve;});
+    score.context={
+        resume:async()=>{},currentTime:20,state:'running',
+        createGain:()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){}},connect(){}}),
+        createBufferSource:()=>({
+            playbackRate:{},connect:gain=>gain,start:(now,offset)=>{started=[now,offset];}
+        })
+    };
+    const pending=score.connect();
+    await Promise.resolve();
+    t.mock.timers.tick(11000);
+    assert.ok(Number.isFinite(score.epoch));
+    assert.equal(score.muted,false);
+    score.epoch=performance.now()-12000;
+    score.buffer={duration:DURATION};
+    finish();
+    await pending;
+    assert.equal(started[0],20);
+    assert.ok(Math.abs(started[1]-12)<.25);
+});
+
+test('an unavailable audio device cannot start playing after the timeout',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const score=new Score(()=>{});
+    score.epoch=null;
+    score.playing=true;
+    score.buffer={duration:DURATION};
+    let resume;
+    score.context={resume:()=>new Promise(done=>{resume=done;})};
+    const pending=score.connect();
+    t.mock.timers.tick(11000);
+    assert.equal(score.muted,true);
+    assert.ok(Number.isFinite(score.epoch));
+    resume();
+    await pending;
+    assert.equal(score.source,undefined);
+});
+
 test('the software renderer is self-contained',async()=>{
     const wasm=await WebAssembly.compile(readFileSync(path('portable.wasm')));
     assert.deepEqual(WebAssembly.Module.imports(wasm),[]);
     assert.ok(WebAssembly.Module.exports(wasm).some(x=>x.name==='present'));
+});
+test('long louvres cannot project through the entrance in the software renderer',async()=>{
+    const {instance}=await WebAssembly.instantiate(readFileSync(path('portable.wasm')));
+    const gl=instance.exports;
+    const w=1100,h=648,nav=navigation();
+    const angle=28.888*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const grid=(x,y,z)=>[x*c-y*s,x*s+y*c,z].map(n=>+n.toFixed(3));
+    nav.resize(w,h);
+    nav.place([grid(-40,-9.5,1.99),grid(-51.85,-20,4.68),20]);
+    nav.camera.updateMatrixWorld();
+    const g=geometry.find(d=>d.name==='dc-louvres');
+    const {coords,index}=meshData(g);
+    const xyz=[];
+    // Render just the slats behind reception. They extend past the eye
+    // plane but every *visible* fragment must lie beyond the lobby.
+    for(let k=0;k<index.length;k+=3){
+        const p=index.slice(k,k+3).map(i=>coords.map(a=>a[i]/g.unit));
+        if(p.every(([x,y])=>y*c-x*s<-36.3)){
+            for(const v of p)xyz.push(...toWeb(v));
+        }
+    }
+    const state=Number(gl.__heap_base.value),model=state+512,vertices=model+64;
+    const paint=vertices+xyz.length*4,depth=paint+xyz.length/3*4;
+    gl.memory.grow(Math.ceil((depth+w*h*12)/65536));
+    const buf=gl.memory.buffer;
+    new Float32Array(buf,state,16).set(nav.camera.matrixWorld.elements);
+    new Float32Array(buf,model,16).set([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+    new Float32Array(buf,vertices,xyz.length).set(xyz);
+    gl.configure(state,paint,paint,0,0,0);
+    const m=nav.camera.projectionMatrix.elements;
+    gl.begin(w,h,m[0],m[5],nav.camera.near,depth,0,0,0);
+    gl.draw(xyz.length/3,vertices,paint,model,0,1,0);
+    const pixels=new Float32Array(buf,depth,w*h*3);
+    let nearest=Infinity,count=0;
+    for(let i=0;i<pixels.length;i+=3)if(pixels[i]){
+        nearest=Math.min(nearest,1/pixels[i]);
+        count++;
+    }
+    assert.ok(count>1000 && nearest>16,'Unexpected slat depth '+nearest+' in '+count+' samples');
+});
+
+test('registered drawing areas match the exported height zones and compound footprints',()=>{
+    const raw=readFileSync(path('map/data/site.geojson'));
+    const {study}=project;
+    assert.equal(createHash('sha256').update(raw).digest('hex'),study.sourceHash);
+    const sheets=new Map(JSON.parse(raw).features.map(f=>[f.id,f]));
+    const [east,north,datum]=study.grid;
+    const area=ring=>Math.abs(ring.slice(1).reduce((v,[x,y],i)=>{
+        const [a,b]=ring[i];
+        return v+(a-east)*(y-north)-(x-east)*(b-north);
+    },0))/2;
+    const drawingArea=g=>(g.type==='Polygon'?[g.coordinates]:g.coordinates)
+        .reduce((sum,[outer,...holes])=>sum+area(outer)-holes.reduce((v,h)=>v+area(h),0),0);
+    const roof=(name,z)=>{
+        const g=geometry.find(m=>m.name===name);
+        const {coords:[x,y,h],index}=meshData(g);
+        let result=0;
+        for(let i=0;i<index.length;i+=3){
+            const a=index[i],b=index[i+1],c=index[i+2];
+            if(h[a]!==Math.round(z*g.unit)||h[b]!==h[a]||h[c]!==h[a])continue;
+            result+=Math.abs((x[b]-x[a])*(y[c]-y[a])-(x[c]-x[a])*(y[b]-y[a]));
+        }
+        return result/(2*g.unit**2);
+    };
+    const zones=new Map();
+    for(const [id,z] of Object.entries(study.levels.tops)){
+        const {geometry,properties}=sheets.get('parameters-'+id);
+        closeto(z,properties.groundAOD+properties.relativeM-datum);
+        zones.set(z,(zones.get(z)||0)+drawingArea(geometry));
+    }
+    // The model clips very small overlaps between neighbouring CAD fills.
+    for(const [z,sqm] of zones)closeto(roof('dc-parameters',z),sqm,sqm*.005);
+    for(const layout of ['kv33','kv132']){
+        const sqm=drawingArea(sheets.get(layout+'-sub').geometry);
+        closeto(roof('dc-grid-'+layout,study.levels.sub+.15),sqm,.1);
+    }
+});
+test('submitted limits, pads and illustrative alternatives survive Blender export',()=>{
+    const study=project.study;
+    assert.deepEqual(study.grid,[474700,174200,42]);
+    assert.deepEqual(study.levels,{main:.5,sub:3,tops:{halls:31,flues:31,admin:23,
+        electrical:23,fuel:17,generators:17.5,tanks:10.5,sub:10.5}});
+    assert.deepEqual(Object.keys(study.obstacles),['kv33','kv132','parameters']);
+    for(const [id,figures] of Object.entries(study.counts)){
+        assert.equal(figures.parking,72);
+        assert.equal(figures.treeSymbols,{kv33:96,kv132:91,parameters:0}[id]);
+        assert.ok(figures.joinError<.003);
+        assert.ok(data['lamps/'+id].rows>=65);
+        const grid=data['ground/'+id];
+        // A second check in grid coordinates, independent of the diagram.
+        closeto(terrain(grid,0,-70),.5);
+        closeto(terrain(grid,106,-41),3);
+        assert.ok(statSync(path('assets/grounds-'+id+'.webp')).size>10000);
+        assert.ok(study.obstacles[id].every(v=>v.xy.length>=3 && Number.isFinite(v.top)));
+    }
+    const ceiling={office:23,halls:23,backup:31,fins:31,louvres:31,fuel:17,vessels:10.5,
+        'grid-kv33':10.5,'grid-kv132':10.5,parameters:31};
+    for(const [key,cap] of Object.entries(ceiling)){
+        const entry=geometry.find(g=>g.name==='dc-'+key);
+        const {coords}=meshData(entry);
+        closeto(Math.max(...coords[2])/entry.unit,cap,.002);
+    }
+    assert.ok(study.lowerStrip>0&&study.roofArea>6000);
+    for(const [tag,layer] of Object.entries(study.layers)){
+        assert.ok(layer.source.length>5 && geometry.some(g=>g.name===tag),tag);
+    }
+});
+test('layouts isolate buildings, placements, arms, light sources and treatments',()=>{
+    const study=project.study;
+    const existing=activeLayers('existing','fins');
+    assert.deepEqual([...existing],['shared','existing']);
+    assert.ok(!existing.has('proposed'));
+    assert.equal(Object.keys(study.scenes).length,5);
+    for(const [layout,facade] of Object.values(study.scenes)){
+        const layers=activeLayers(layout,facade||'fins');
+        const has=tag=>layers.has(study.layers['dc-'+tag].mode);
+        const simple=layout==='parameters';
+        assert.ok(!layers.has('existing') && layers.has('proposed'));
+        for(const name of ['office1','office2','office3','Arm Arrival','Arm Departure','gate','court','terrain'])
+            assert.ok(study.existingOnly.includes(name));
+        for(const name of ['office4','office5','Crown','city','valley'])
+            assert.ok(!study.existingOnly.includes(name));
+        assert.equal(has('parameters'),simple);
+        assert.equal(has('grid-kv33'),layout==='kv33');
+        assert.equal(has('grid-kv132'),layout==='kv132');
+        for(const k of ['office','halls','backup','fuel','vessels','reception'])assert.equal(has(k),!simple);
+        for(const f of ['fins','louvres'])assert.equal(has(f),facade===f);
+        assert.ok(has('ground-'+layout)&&has('site-'+layout)&&has('kept-terrain'));
+        const parked=Object.values(data).filter(t=>/^add\/[^/]+\/(Hatch|Saloon|Estate)-/.test(t.name)&&
+            layers.has(t.name.split('/')[1])).reduce((n,t)=>n+t.rows,0);
+        assert.equal(parked,simple?131:150);
+        assert.equal(fromMap(toMap(layout),layout==='kv132'?132:33),layout);
+    }
+});
+test('switching at a fixed camera replaces the visible meshes, lamps and contact texture',()=>{
+    const names=new Set(['Crown','office1','dc-halls','dc-grid-kv33','dc-grid-kv132','dc-parameters',
+        'dc-fins','dc-louvres',...project.booms.map(b=>'Arm '+b.name)]);
+    const parts=geometry.filter(m=>names.has(m.name)).map(scenePart);
+    const tables=Object.values(data).filter(d=>/^(lamps|ground)(\/|$)/.test(d.name));
+    const renderer={domElement:{height:720},capabilities:{maxTextureSize:4096}};
+    const maps=Object.fromEntries(['grounds','grounds-kv33','grounds-kv132','grounds-parameters']
+        .map(id=>[id,{id}]));
+    const light=new Lighting(renderer,project,maps,1);
+    light.set(night);
+    const world=new World([parts,tables],project,light,1);
+    const nav=navigation(),camera=nav.camera;
+    nav.resize(1280,720);
+    nav.place(project.study.views[0][2]);
+    camera.updateMatrixWorld();
+    const sun=light.u.sunRay.value.clone(),pose=camera.matrixWorld.clone();
+    for(const [id,finish] of [...Object.values(project.study.scenes),['existing',''],['kv33','fins']]){
+        const before=id==='existing',illustration=id.startsWith('kv');
+        light.dirty=false;
+        world.select(id,finish||'fins');
+        assert.ok(light.dirty);
+        world.setMotion(0,'explore');
+        world.layout(camera,night);
+        assert.ok(camera.matrixWorld.equals(pose) && light.u.sunRay.value.equals(sun));
+        assert.equal(light.u.contact.value,maps[before?'grounds':'grounds-'+id]);
+        assert.equal(light.halo.geometry.drawRange.count,before?data.lamps.rows+2:data['lamps/'+id].rows);
+        assert.equal(world.film,before?project.film:project.study.film);
+        assert.equal(world.ground,before?data.ground:data['ground/'+id]);
+        for(const arm of world.fixedArms)assert.equal(arm.visible,before);
+        for(const [tag,visible] of Object.entries({
+            office1:before,'dc-halls':illustration,'dc-parameters':id==='parameters',
+            'dc-grid-kv33':id==='kv33','dc-grid-kv132':id==='kv132',
+            'dc-fins':finish==='fins','dc-louvres':finish==='louvres'
+        }))assert.equal(world.index.get(tag).visible,visible,id+' '+tag);
+    }
+    nav.controls.dispose();
+});
+test('the cooling banks turn at the exported speed, including with a stationary camera',()=>{
+    const {prototype,rpm}=project.study.rotor;
+    const axes=data['add/illustration/'+prototype];
+    assert.equal(axes.rows,288);
+    assert.equal(rpm,120);
+    const parts=geometry.filter(m=>['Crown',prototype].includes(m.name)).map(scenePart);
+    const light={offices:new Map(),addLights(){},move(){}};
+    const world=new World([parts,[axes]],project,light,1);
+    const {mesh}=world.fans;
+    assert.ok(world.dynamic.has(mesh));
+    const nav=navigation(),camera=nav.camera;
+    nav.world=world;
+    world.select('kv33','fins');
+    nav.resize(1440,850);
+    for(const time of [0,6,23,28,33,40,44.99]){
+        nav.update(0,time);
+        camera.updateMatrixWorld();
+        world.setMotion(time,'film');
+        world.layout(camera,day);
+        assert.ok(mesh.visible,'Aerial shot at '+time);
+    }
+    nav.update(0,25);
+    camera.updateMatrixWorld();
+    for(const [id,finish] of [...Object.values(project.study.scenes),['existing','fins']]){
+        world.select(id,finish||'fins');
+        for(const time of [0,.075,.5,DURATION]){
+            world.setMotion(time,'explore');
+            world.layout(camera,day);
+            assert.equal(mesh.visible,id.startsWith('kv'));
+            if(!mesh.visible)continue;
+            const mat=mesh.instanceMatrix.array;
+            for(let i=0;i<axes.rows;i++){
+                const j=axes.width*i,angle=axes.values[j+5]+Math.PI*rpm*time/30;
+                closeto(mat[i*16],Math.cos(angle));
+                closeto(mat[i*16+1],Math.sin(angle));
+                for(let k=0;k<3;k++)closeto(mat[i*16+12+k],axes.values[j+k]);
+                closeto(mat[i*16+10],1);
+            }
+        }
+    }
+    nav.controls.dispose();
+});
+
+test('the nine shared bookmarks and proposed camera tour clear every visible model',()=>{
+    const {film,views}=project.study;
+    assert.equal(film.length,6);
+    assert.equal(film[0][0],0);
+    assert.equal(film.at(-1)[1],45);
+    assert.equal(views.length,9);
+    filmFrame(film,0)[0].forEach((v,i)=>closeto(v,views[0][2][0][i]));
+    const positions=views.map(v=>v[2][0]);
+    for(let i=0;i<45*24;i++)positions.push(filmFrame(film,i/24)[0]);
+    for(const id of ['kv33','kv132','parameters','existing']){
+        const grid=id==='existing'?data.ground:{...data['ground/'+id],outer:data.ground};
+        const volumes=clearances(project,id);
+        for(const p of positions){
+            const eye=new Vector3(...toWeb(p));
+            assert.ok(eyeFloor(grid,volumes,eye,.27)<=eye.y+.005,id+' '+p.join(','));
+        }
+    }
+    const between=new Vector3(0,25,70);
+    assert.ok(eyeFloor(data['ground/kv33'],clearances(project,'kv33'),between)>between.y);
+    assert.ok(eyeFloor(data.ground,clearances(project,'existing'),between)<between.y);
+});
+
+test('the roundabout monument, inlays and gravel pad belong only to Before',()=>{
+    const old=geometry.find(q=>q.name==='gateway');
+    const retained=geometry.find(q=>q.name==='dc-kept-gateway');
+    const materials=m=>new Set(Array.from(m.palette,i=>project.materials[i][0]));
+    for(const name of ['Monument panel','Sign inlay white','Sign inlay red','Brown shingle']){
+        assert.ok(materials(old).has(name));
+        assert.ok(!materials(retained).has(name));
+    }
+    assert.ok(materials(retained).has('Earley navy'));
+    assert.ok(materials(retained).has('Road light'));
+});
+
+test('the surrounding office windows and walls now share edges in the exported mesh',()=>{
+    // Top and bottom edges of the glass must actually meet the wall.
+    // Comparing depth alone cannot detect stripes floating over a solid wall.
+    for(const name of ['neighbours','city']){
+        const edges=new Set(),glass=[];
+        for(const m of geometry.filter(g=>g.name===name)){
+            const {coords:[x,y,z],index}=meshData(m);
+            const key=(a,b)=>[x[a],y[a],x[b],y[b],z[a]].join('/');
+            for(let i=0;i<m.faces;i++){
+                const material=project.materials[m.palette[i]][0];
+                const pane=material==='Town glass'||material==='Office strip';
+                if(!pane && !/^(Pearl [0-7]|Town 7|Terracotta)$/.test(material))continue;
+                for(let j=0;j<3;j++){
+                    const a=index[3*i+j],b=index[3*i+(j+1)%3];
+                    if(z[a]!==z[b])continue;
+                    if(pane)glass.push(key(a,b));
+                    else edges.add(key(b,a));
+                }
+            }
+        }
+        const joined=glass.filter(edge=>edges.has(edge)).length;
+        assert.ok(joined>1000);
+        // Some city glass forms freestanding walls. The park offices use
+        // only ribbons, with a return at the top and bottom of every pane.
+        if(name==='neighbours')assert.equal(joined,glass.length);
+        else assert.ok(joined>glass.length*.99);
+    }
+});
+
+test('the proposal cameras keep panel depth distinct throughout all six passes',()=>{
+    const nav=navigation(),camera=nav.camera;
+    const {film,obstacles}=project.study;
+    nav.world.film=film;
+    nav.resize(1440,850);
+    const points=obstacles.kv33.filter(s=>['fuel','flues'].includes(s.id)).flatMap(s=>
+        s.xy.map(([x,y])=>new Vector3(x,s.top,-y)));
+    const q=new Vector3();
+    const depth=z=>Math.round((q.set(0,0,-z).applyMatrix4(camera.projectionMatrix).z+1)*.5*0xffffff);
+    for(const [start,end,title] of film){
+        let near;
+        for(let f=start*24;f<end*24;f++){
+            nav.update(0,f/24);
+            camera.updateMatrixWorld();
+            near??=camera.near;
+            assert.equal(camera.near,near);
+            for(const p of points){
+                const d=-q.copy(p).applyMatrix4(camera.matrixWorldInverse).z;
+                if(d<=near)continue;
+                assert.ok(depth(d)-depth(d-.10)>=8,title+' at frame '+(f+1));
+            }
+        }
+    }
+    nav.stop();
+    nav.controls.dispose();
+});
+
+test('all scenarios keep planting points out of the actual road and parking triangles',()=>{
+    // Bin world-space stem origins, including the distant crown substitutes.
+    // Check the decoded, quantised site with no dependency on model scripts.
+    const bins=new Map(),cell=20;
+    const layouts=['existing','kv33','kv132','parameters'];
+    const active=layouts.map(id=>activeLayers(id,'fins'));
+    const bin=(x,y)=>10000*x+y;
+    const common=project.study.existingInstancesShared;
+    for(const table of Object.values(data)){
+        const parts=table.name.split('/'),species=parts.at(-1);
+        if(!/^(canopy|cluster|far|thicket|reed|hedge)-/.test(species))continue;
+        const layer=parts[0]==='add'?parts[1]:common.some(s=>species.startsWith(s))?'shared':'existing';
+        const modes=active.map(set=>set.has(layer));
+        for(let j=0;j<table.rows;j++){
+            const x=table.values[j*table.width],y=table.values[j*table.width+1];
+            const k=bin(Math.floor(x/cell),Math.floor(y/cell));
+            if(!bins.has(k))bins.set(k,[]);
+            bins.get(k).push({x,y,modes,species});
+        }
+    }
+    const paving=new Set(['Tarmac','Asphalt','City street','Road blocks','Shell red','Bay pavers','DC yard','DC setts']);
+    const checked=layouts.map(()=>0);
+    for(const m of geometry.filter(g=>['valley','terrain','dc-kept-terrain'].includes(g.name)||g.name.startsWith('dc-ground-'))){
+        const {coords:[x,y],index}=meshData(m);
+        const layer=project.study.layers[m.name]?.mode??(m.name==='valley'?'shared':'existing');
+        const modes=active.map(s=>s.has(layer));
+        for(let i=0;i<m.faces;i++){
+            if(!paving.has(project.materials[m.palette[i]][0]))continue;
+            const a=index[3*i],b=index[3*i+1],c=index[3*i+2];
+            const u=x[a]/m.unit,v=y[a]/m.unit;
+            const x1=x[b]/m.unit-u,y1=y[b]/m.unit-v,x2=x[c]/m.unit-u,y2=y[c]/m.unit-v;
+            const det=x1*y2-x2*y1;
+            if(Math.abs(det)<1e-8)continue;
+            const lastX=Math.floor((u+Math.max(0,x1,x2))/cell);
+            const lastY=Math.floor((v+Math.max(0,y1,y2))/cell);
+            for(let j=Math.floor((u+Math.min(0,x1,x2))/cell);j<=lastX;j++){
+                for(let k=Math.floor((v+Math.min(0,y1,y2))/cell);k<=lastY;k++){
+                    for(const point of bins.get(bin(j,k))||[]){
+                        const px=point.x-u,py=point.y-v;
+                        const s=(px*y2-py*x2)/det,t=(x1*py-y1*px)/det;
+                        if(s>=0&&t>=0&&s+t<=1&&modes.some((on,l)=>on&&point.modes[l]))
+                            assert.fail(point.species+' on '+m.name+' at '+[point.x,point.y]);
+                    }
+                }
+            }
+            for(let n=0;n<4;n++)if(modes[n])checked[n]++;
+        }
+    }
+    assert.ok(bins.size>1000&&checked.every(n=>n>50000));
+});
+
+test('access, raised barriers and plan lighting survive all three exports',()=>{
+    for(const [mode,count] of Object.entries({kv33:54,kv132:59,parameters:0})){
+        const stats=project.study.counts[mode];
+        assert.equal(stats.openings,4);
+        assert.equal(stats.crossings,count?9:0);
+        const lamps=data['lamps/'+mode];
+        assert.equal(lamps.values.filter((t,i)=>i%lamps.width===4&&t===2).length,count);
+        let emitters=0,raised=0;
+        for(const mesh of geometry.filter(m=>m.name==='dc-site-'+mode)){
+            const {coords:[,,z],index}=meshData(mesh);
+            for(let i=0;i<mesh.faces;i++){
+                const material=project.materials[mesh.palette[i]][0];
+                if(material==='DC warm lamp')emitters++;
+                if(material==='Barrier red'&&z[index[3*i]]>4*mesh.unit)raised++;
+            }
+        }
+        assert.equal(emitters,2*count);
+        assert.equal(raised>0,!!count);
+    }
+});
+
+test('both driveways transition continuously from the public road to the pads',()=>{
+    for(const id of ['kv33','kv132','parameters']){
+        const paved=new Map([['DC yard',0],['Tarmac',0],['Asphalt',0]]);
+        for(const m of geometry.filter(g=>g.name==='dc-ground-'+id)){
+            const {coords:[x,y,z],index}=meshData(m);
+            for(let i=0;i<m.faces;i++){
+                const mat=project.materials[m.palette[i]][0];
+                if(!paved.has(mat))continue;
+                const a=index[3*i],b=index[3*i+1],c=index[3*i+2];
+                const dx=x[b]-x[a],dy=y[b]-y[a],dz=z[b]-z[a];
+                const ex=x[c]-x[a],ey=y[c]-y[a],ez=z[c]-z[a];
+                const area2=Math.abs(dx*ey-dy*ex);
+                // Ignore very narrow slivers where quantisation dominates
+                // the gradient. This guards against a step at a tie-in.
+                if(area2<.08*m.unit*m.unit)continue;
+                const slope=Math.hypot(dy*ez-dz*ey,dz*ex-dx*ez)/area2;
+                assert.ok(slope<.18,id+' '+mat+' slope '+slope+' at '+[x[a]/m.unit,y[a]/m.unit]);
+                if(slope>.01)paved.set(mat,paved.get(mat)+1);
+            }
+        }
+        for(const [mat,n] of paved)assert.ok(n>25,id+' '+mat+' missing approach');
+    }
 });

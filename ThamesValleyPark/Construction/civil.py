@@ -141,7 +141,7 @@ def streetlight():
         l,w=s['drives'][i]
         if i==134914358:
             # These two straight columns are modelled at the sign.
-            for x,y,angle in ((-187.37,-41.935,-1.32),(-195.71,-50.24,1.45)):
+            for x,y,angle in APPROACH_LIGHTS:
                 lights.append([x,y,surface(x,y),angle,1])
             continue
         for j,t in enumerate(np.arange(11,l.length-4,27.7)):

@@ -22,9 +22,9 @@ def sign(d,x,y,z,h,depth=.125):
     # Supplied vector artwork. The four squares measure one unit together.
     w=4.6898*h
     xo=x-w/2
-    for i,m in enumerate(('MS blue','MS yellow','MS red','MS green')):
+    for i,m in enumerate(('Sign inlay blue','Sign inlay yellow','Sign inlay red','Sign inlay green')):
         a=xo+(i%2)*.5247*h; b=z+(i//2)*.5247*h
         d.box(m,a,y,b,a+.4753*h,y+depth,b+.4753*h)
     for loops in json.loads((DATA/'raceway.json').read_text()):
         letter=Polygon(loops[0],loops[1:])
-        d.extruded('MS white',translate(scale(letter,h,h,origin=(0,0)),xo,z),y,depth)
+        d.extruded('Sign inlay white',translate(scale(letter,h,h,origin=(0,0)),xo,z),y,depth)

@@ -2,6 +2,7 @@ import { Scene, WebGLRenderer } from './vendor/engine.js';
 import { World, download } from './world.js';
 import { loadMaps, Lighting } from './lighting.js';
 import { Navigation } from './navigation.js';
+import { asset } from './resources.js';
 
 function performanceTier(gl){
     const ext=gl.getExtension('WEBGL_debug_renderer_info');
@@ -12,7 +13,7 @@ function performanceTier(gl){
     return 2;
 }
 export async function manifest(){
-    const r=await fetch('./assets/campus.json?v=8');
+    const r=await fetch(asset('./assets/campus.json?v=13'));
     if(!r.ok)throw new Error('Campus plan unavailable');
     return r.json();
 }
@@ -46,9 +47,11 @@ export async function init(canvas,plan,{progress,manual,ask,failure,tier:overrid
         failure(new Error('3D context lost'));
     });
     progress(6);
-    let score=6;
-    const bump=key=>progress(score+=({campus:20,landscape:15,reading:18})[key]||5);
-    const [maps,...parts]=await Promise.all([loadMaps(bump),...Object.keys(plan.bundles).map(k=>download(k,bump))]);
+    const bundles=Object.keys(plan.bundles);
+    const partsCount=6+Object.keys(plan.study?.obstacles||{}).length+bundles.length;
+    let loaded=0;
+    const bump=()=>progress(6+Math.floor(82*(++loaded)/partsCount));
+    const [maps,...parts]=await Promise.all([loadMaps(bump,plan.study),...bundles.map(k=>download(k,bump))]);
     await new Promise(requestAnimationFrame);
     const scene=new Scene();
     const light=new Lighting(renderer,plan,maps,tier);
@@ -60,7 +63,7 @@ export async function init(canvas,plan,{progress,manual,ask,failure,tier:overrid
     if(tier)renderer.setClearColor(0x91abc7);
     let width=0,height=0,resize=true;
     let scale=1,frameCount=0,elapsed=0;
-    let climate=null,trafficAt=0,secondCar=true;
+    let climate=null;
     const start=performance.now();
     const detail=fast=>{
         const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -74,6 +77,13 @@ export async function init(canvas,plan,{progress,manual,ask,failure,tier:overrid
     };
     const sceneAPI={
         nav,tier,renderer,
+        get spinning(){return !!world.fans?.mesh.visible;},
+        obstructed:id=>world.obstructed(id,nav.position),
+        scenario(id,facade) {
+            world.select(id,facade);
+            if(!tier)renderer.changeLayout();
+            ask();
+        },
         resize:()=>{resize=true;ask();},
         climate:s=>{
             climate=s;
@@ -81,7 +91,7 @@ export async function init(canvas,plan,{progress,manual,ask,failure,tier:overrid
             ask();
         },
         render(dt,now,mode,shotTime,still=false) {
-            const film=mode==='film',visit=mode==='gate';
+            const film=mode==='film';
             const fast=(film || nav.moving || nav.flight || nav.orbit)&&!still;
             if(fast && !still && dt>0 && dt<.48){
                 frameCount++;elapsed+=dt;
@@ -93,17 +103,10 @@ export async function init(canvas,plan,{progress,manual,ask,failure,tier:overrid
             }
             detail(fast);
             nav.update(dt,film?shotTime:null);
+            nav.freeDepth();
             camera.updateMatrixWorld(true);
             if(!climate)return;
-            const rolling=film||visit ? shotTime : (now-start)/1000;
-            if(!visit && !film && now>trafficAt){
-                // Add a single passing car in the morning and afternoon.
-                // All cars are suppressed when the sun sets in Reading.
-                const hour=Number(climate.local.slice(0,2));
-                secondCar=!climate.description|| (hour>=7&&hour<10 || hour>=15&&hour<18);
-                trafficAt=now+60000;
-            }
-            world.setMotion(rolling,mode,climate,secondCar,nav.cut);
+            world.setMotion(film?shotTime:(now-start)/1000,mode,nav.cut);
             const refresh=light.dirty;
             if(refresh)light.bake(scene,world,climate);
             light.reflect(scene,world,camera,climate,refresh);

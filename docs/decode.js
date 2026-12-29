@@ -29,7 +29,7 @@ function unpack(buffer, offset, d, transfer) {
             }
         }
         transfer.push(values.buffer);
-        return {values, rows, width, name};
+        return {values, rows, width, name, origin:d.origin, step:d.step};
     }
 
     const n = d.faces * 3, xyz = delta(buffer, offset+d.xyz, d.vertices, 3);
@@ -70,9 +70,9 @@ function unpack(buffer, offset, d, transfer) {
     return {name:d.name, tile:d.tile,coarse:d.coarse,sizes:d.sizes, position, stamp,face};
 }
 
-self.onmessage = async ({data: {name}}) => {
+self.onmessage = async ({data: {name,buffer}}) => {
     try {
-        const response = await fetch('./assets/' + name + '.bin' + self.location.search);
+        const response = buffer ? new Response(buffer) : await fetch('./assets/' + name + '.bin' + self.location.search);
         if (!response.ok) throw new Error(name + ' not available');
         const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
         const bytes = await new Response(stream).arrayBuffer();

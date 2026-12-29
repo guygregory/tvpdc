@@ -2,9 +2,10 @@
 // is one basis change at the root. Repeated meshes use the same local axes
 // and XYZ Euler convention as their Geometry Nodes placement points.
 import * as T from './vendor/engine.js';
-import { aerialShot, filmFrame, filmShot, toWeb, traffic } from './motion.js';
+import { aerialShot, filmFrame, filmShot, toWeb } from './motion.js';
 import { Fountain } from './fountain.js';
-import { BarrierTraffic } from './barriers.js';
+import { asset, packaged, unpack } from './resources.js';
+import { activeLayers, clearances, eyeFloor } from './scenarios.js';
 const vehicle=/^(Hatch|Estate|Saloon)-/;
 const spray=/^(Crown|Ripples|Falling spray)/;
 const geometry=data=>{
@@ -29,6 +30,38 @@ const countFor=(mesh,level)=>{
     mesh.geometry.setDrawRange(0,mesh.geometry.userData.ranges[level]);
 };
 
+// Each roof fan has a fixed shaft in the survey frame and a different
+// starting angle. Keep the 288 impellers in one draw, separate from the
+// static cooling banks so even a cached software view keeps turning.
+function fanBank(g,material,axes,rpm){
+    const {rows,values,width}=axes;
+    const mesh=new T.InstancedMesh(g,material,rows);
+    mesh.name=axes.name;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.frustumCulled=false;
+    mesh.visible=false;
+    const box=new T.Box3();
+    const m=mesh.instanceMatrix.array;
+    for(let i=0;i<rows;i++){
+        const j=i*width;
+        box.expandByPoint(new T.Vector3(values[j],values[j+2],-values[j+1]));
+        m.set(values.subarray(j,j+3),16*i+12);
+    }
+    const bounds=box.expandByScalar(g.boundingSphere.radius).getBoundingSphere(new T.Sphere());
+    const turn=seconds=>{
+        const angle=seconds*rpm*Math.PI/30;
+        for(let i=0;i<rows;i++){
+            const theta=angle+values[i*width+5];
+            const c=Math.cos(theta),s=Math.sin(theta),j=i*16;
+            m[j]=m[j+5]=c;
+            m[j+1]=s;
+            m[j+4]=-s;
+        }
+        mesh.instanceMatrix.needsUpdate=true;
+    };
+    return {mesh,turn,bounds};
+}
+
 // Use the camera curve's endpoints and true midpoint even on devices that
 // skip the first frame or join the tour after a tab has been in the background.
 function shotDetail(cuts,shot){
@@ -42,7 +75,7 @@ function shotDetail(cuts,shot){
 }
 export function download(name,callback) {
     return new Promise((resolve,reject)=>{
-        const worker=new Worker(new URL('./decode.js?v=8',import.meta.url));
+        const worker=new Worker(asset('./decode.js?v=13'));
         const done=()=>{worker.terminate();clearTimeout(timer);};
         const timer=setTimeout(()=>{done();reject(new Error('Model download timed out'));},55000);
         worker.onerror=e=>{done();reject(new Error(e.message||'Model decoder failed'));};
@@ -51,35 +84,53 @@ export function download(name,callback) {
             if(data.error)reject(new Error(data.error));
             else {callback(name);resolve(data.parts);}
         };
-        worker.postMessage({name});
+        // Safari isolates blob URLs across workers on disk. Transfer the
+        // compressed bytes directly for a single-file build.
+        if(packaged){
+            const buffer=unpack('./assets/'+name+'.bin');
+            worker.postMessage({name,buffer},[buffer]);
+        }else worker.postMessage({name});
     });
 }
 
 export class World {
     constructor(groups,plan,light,tier) {
         this.plan=plan;this.light=light;this.tier=tier;
-        this.shots=new Map(plan.film.map(s=>[s,shotDetail(plan.film,s)]));
+        this.film=plan.film;
+        this.shots=new Map([plan.film,plan.study?.film||[]].flatMap(cuts=>cuts.map(s=>[s,shotDetail(cuts,s)])));
+        this.layoutId='existing';
+        this.layers=activeLayers('existing','fins');
+        this.fixedArms=[];
+        this.clearances=clearances(plan,'existing');
         this.root=new T.Group();
         this.root.name='Thames Valley Park';
         this.root.rotation.x=-Math.PI*.5;
         this.terrain=[];
         this.index=new Map();
         this.library=new Map();
-        this.actors=[];
         this.cells=[];
         this.batches=[];
         this.frustum=new T.Frustum();
         this.projection=new T.Matrix4();
         this.tables={};
-        this.vehicles=[];
-        this.paints=new Map();
         const parts=groups.flat();
         const poses=new Map();
+        const added=[];
+        const rotor=plan.study?.rotor;
+        let shafts;
         for(const p of parts)if(p.rows!==undefined) {
             if(p.name.startsWith('place/'))poses.set(p.name.slice(6),p);
+            else if(p.name.startsWith('add/')){
+                const [,layer,key]=p.name.split('/');
+                if(key===rotor?.prototype)shafts=p;
+                else added.push([key,p,layer]);
+            }
             else this.tables[p.name]=p;
         }
         this.ground=this.tables.ground;
+        if(this.ground)this.ground.outer=this.tables['valley-ground'];
+        for(const table of Object.values(this.tables))if(table.name.startsWith('ground/'))table.outer=this.ground;
+        const original=new Set(plan.study?.existingOnly);
         for(const part of parts) {
             if(!part.position)continue;
             const {name}=part;
@@ -88,9 +139,17 @@ export class World {
             if(spray.test(name) && name!=='Crown')continue;
             if(name==='Crown')this.fountain=new Fountain(plan.materials.findIndex(m=>m[0]==='Jet'),tier);
             const g=geometry(name==='Crown'?this.fountain:part);
-            if(name===plan.car.body || name===plan.car.wheel){this.library.set(name,g);continue;}
+            if(name===rotor?.prototype){
+                if(shafts){
+                    this.fans=fanBank(g,light.normal,shafts,rotor.rpm);
+                    this.root.add(this.fans.mesh);
+                }
+                continue;
+            }
             if(poses.has(name)){this.library.set(name,name.startsWith('far-')?crown(this.plan,name):g);continue;}
-            const material=spray.test(name)?light.spray:['terrain','valley'].includes(name)?light.earth:
+            const kind=name.replace(/^dc-kept-/,'');
+            const layer=plan.study?.layers[name]?.mode??(original.has(name)?'existing':'shared');
+            const material=spray.test(name)?light.spray:['terrain','valley'].includes(kind)||name.startsWith('dc-ground-')?light.earth:
                 light.offices.get(name)??light.normal;
             // Use the botanical shader for the aerial grove's cutout leaves.
             const mesh=name==='filmGrove'?new T.InstancedMesh(g,light.plant,1):new T.Mesh(g,material);
@@ -106,44 +165,55 @@ export class World {
                 mesh.renderOrder=6;
                 g.boundingSphere.set(new T.Vector3(0,0,1.5),5);
             } else if(name.startsWith('Arm ')){
+                this.fixedArms.push(mesh);
                 const pivot=plan.booms.find(p=>'Arm '+p.name===name);
                 mesh.position.fromArray(pivot.pivot);
                 mesh.rotation.order='ZYX';
                 mesh.rotation.z=pivot.heading;
-                this.actors.push(mesh);
+                // Keep the original lowered barrier arms at their surveyed pivots.
+                mesh.updateMatrix();
+                mesh.matrixAutoUpdate=false;
             } else {
                 const s=g.boundingSphere;
                 const sphere=new T.Sphere(new T.Vector3(s.center.x,s.center.z,-s.center.y),s.radius);
-                this.terrain.push({name,mesh,sphere,office:name.startsWith('office')});
+                this.terrain.push({name:kind,mesh,sphere,layer,office:kind.startsWith('office'),
+                    study:kind.startsWith('dc-')});
                 mesh.frustumCulled=false;
                 mesh.matrixAutoUpdate=false;
             }
         }
-        this.booms=plan.booms.map(b=>this.index.get('Arm '+b.name));
-        this.prepareInstances(poses);
-        for(let j=0;j<2;j++){
-            const car=new T.Mesh(this.library.get(plan.car.body),light.cars[j]);
-            car.name='On the road '+(j+1);
-            for(const hub of plan.car.hubs){
-                const wheel=new T.Mesh(this.library.get(plan.car.wheel),light.normal);
-                wheel.position.fromArray(hub);
-                car.add(wheel);
-            }
-            this.root.add(car);
-            this.vehicles.push(car);
-        }
-        this.dynamic=new Set([this.plume,...this.vehicles,...this.actors]);
+        const common=plan.study?.existingInstancesShared;
+        this.prepareInstances([...Array.from(poses,([key,p])=>
+            [key,p,!common||common.some(prefix=>key.startsWith(prefix))?'shared':'existing']),...added]);
+        this.dynamic=new Set([this.plume]);
+        if(this.fans)this.dynamic.add(this.fans.mesh);
         if(this.grove)this.dynamic.add(this.grove);
-        this.poses=[];
         light.addLights(this.tables.lamps);
         this.root.updateMatrixWorld(true);
+    }
+    floorFor(id){return this.tables['ground/'+id]||this.tables.ground;}
+    obstructed(id,pos) {
+        return pos.y+.005<eyeFloor(this.floorFor(id),clearances(this.plan,id),pos,.27);
+    }
+    select(id,facade) {
+        const layers=activeLayers(id,facade);
+        const before=id==='existing';
+        if(this.layoutId!==id)this.light.addLights(this.tables[before?'lamps':'lamps/'+id],id);
+        this.layers=layers;
+        this.layoutId=id;
+        this.ground=this.floorFor(id);
+        this.clearances=clearances(this.plan,id);
+        this.film=before?this.plan.film:this.plan.study.film;
+        for(const arm of this.fixedArms)arm.visible=before;
+        this.light.dirty=true;
+        this.last=null;
     }
 
     // Rooms, roads and gardens are tiled already. Partition individual trees
     // and furniture separately so an orbit doesn't revisit the whole valley.
     prepareInstances(poses) {
         const frame=new T.Object3D(),cells=new Map(),counts=new Map();
-        for(const [key,table] of poses){
+        for(const [key,table,layer] of poses){
             const tree=key.startsWith('canopy-'),mid=key.startsWith('cluster-');
             const far=key.startsWith('far-');
             const car=vehicle.test(key),hedge=key.startsWith('hedge-');
@@ -175,7 +245,7 @@ export class World {
                 const centre=span.center.clone().applyMatrix4(frame.matrix);
                 const sphere=new T.Sphere(new T.Vector3(centre.x,centre.z,-centre.y),
                     span.radius*Math.max(t[i+6],t[i+7],t[i+8])+.45);
-                cells.get(index).items.push({role,name:key,next,low,sphere,
+                cells.get(index).items.push({role,name:key,layer,next,low,sphere,
                     data:matrices.subarray(j*16,j*16+16),seed:(x*27.497+y*91.111)%1});
             }
         }
@@ -203,51 +273,11 @@ export class World {
         }
     }
 
-    carBody(paint){
-        const body=this.library.get(this.plan.car.body);
-        if(!paint)return body;
-        // The mesh holds a palette index per vertex. Cache one variant per
-        // finish for both renderers and leave the original film car intact.
-        if(!this.paints.has(paint)){
-            const colour=n=>this.plan.materials.findIndex(m=>m[0]==='Vehicle '+n);
-            const original=colour(0),replacement=colour(paint);
-            const copy=body.clone(),stamp=copy.attributes.stamp.array;
-            for(let i=0;i<stamp.length;i+=4)if(stamp[i]===original)stamp[i]=replacement;
-            this.paints.set(paint,copy);
-        }
-        return this.paints.get(paint);
-    }
-    setMotion(clock,mode,weather,second=true,cut=null) {
-        // Fixed views from the film keep its trees, screened car parks and
-        // reflections while the fountain and traffic run on the live clock.
-        this.shot=this.shots.get(mode==='film'?filmShot(this.plan.film,clock):cut)??null;
+    setMotion(clock,mode,cut=null) {
+        // Preset framing retains the tour's foliage and reflection choices.
+        this.shot=this.shots.get(mode==='film'?filmShot(this.film,clock):cut)??null;
         this.waterTime=clock;
-        const atGate=mode==='gate' && !!weather.traffic;
-        if(atGate!==!!this.barriers)this.last=null;
-        if(atGate)this.barriers??=new BarrierTraffic(this.tables.gateLive);
-        else this.barriers=null;
-        const cars=this.barriers?this.barriers.sample(clock):traffic(this.tables,clock,mode,weather,second);
-        this.poses=cars.vehicles;
-        for(let i=0;i<2;++i) {
-            const arm=this.booms[i];
-            arm.rotation.x=this.plan.booms[i].angle*cars.arms[i];
-            const p=this.poses[i];
-            const mesh=this.vehicles[i];
-            mesh.geometry=this.carBody(cars.paints?.[i]);
-            mesh.visible=!!p;
-            if(p){
-                mesh.position.fromArray(p);
-                mesh.rotation.set(p[3],p[4],p[5],'ZYX');
-                // Both rims face out. The common wheel axis for forward
-                // travel is +Y in body coordinates, including the right pair.
-                mesh.children.forEach((wheel,k)=>{
-                    const right=wheel.position.y<0;
-                    const steer=k>=2?p[k+12]:0;
-                    wheel.rotation.set(0,right?-p[10+k]:p[10+k],steer+(right?Math.PI:0),'ZYX');
-                });
-            }
-        }
-        this.light.move(clock,cars);
+        this.light.move(clock);
     }
     layout(camera,weather,pass='main',fast=false) {
         const probe=pass==='probe',depth=pass==='shadow',main=pass==='main';
@@ -263,11 +293,17 @@ export class World {
         const bank=pass==='mirror' && shot?.bank;
         const eye=depth?new T.Vector3(-10,0,-21):(shot?.middle ?? camera.position);
         if(shot && lite)fast=true;
-        if(this.grove)this.grove.visible=main && !!shot?.aerial;
-        for(const car of this.vehicles)car.visible=main&&!!this.poses[this.vehicles.indexOf(car)];
-        for(const arm of this.actors)arm.visible=main;
+        if(this.grove)this.grove.visible=main && !!shot?.aerial && this.layoutId==='existing';
         const field=this.frustum;
         if(!probe)field.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        if(this.fans){
+            const {mesh,turn,bounds}=this.fans;
+            // Keep the rotors in both aerial passes and the overhead
+            // bookmark. The wells hide the blades from street level.
+            mesh.visible=main && this.layers.has('illustration') && eye.y>bounds.center.y &&
+                eye.distanceTo(bounds.center)<420 && field.intersectsSphere(bounds);
+            if(mesh.visible)turn(this.waterTime);
+        }
         this.plume.visible=!weather.frozen && (main || pass==='mirror') && eye.distanceToSquared(WATER)<360*360 &&
             field.intersectsSphere(SPRAY_BOUNDS);
         if(this.plume.visible){
@@ -275,18 +311,19 @@ export class World {
             this.fountain.update(this.waterTime,p.x-WATER.x,WATER.z-p.z,p.y-WATER.y);
             this.plume.geometry.attributes.position.needsUpdate=true;
         }
-        if(main && this.last===pass && this.lastShot===this.shot && this.fast===fast && this.hasTraffic===weather.traffic &&
+        if(main && this.last===pass && this.lastShot===this.shot && this.fast===fast &&
             this.lastCamera.equals(camera.matrixWorld) && this.lastProjection.equals(camera.projectionMatrix))return;
         this.last=pass;
         if(main){
             this.lastShot=this.shot;
             this.lastCamera=camera.matrixWorld.clone();
             this.lastProjection=camera.projectionMatrix.clone();
-            this.fast=fast;this.hasTraffic=weather.traffic;
+            this.fast=fast;
         }
         for(const obj of this.terrain) {
             const {sphere,name,mesh,office}=obj;
             mesh.visible=false;
+            if(!this.layers.has(obj.layer))continue;
             if(bank && name!=='terrain' && name!=='trees' && name!=='lake')continue;
             if(!probe && !field.intersectsSphere(sphere))continue;
             const dst=eye.distanceTo(sphere.center);
@@ -302,6 +339,7 @@ export class World {
             let level=0;
             if(main){
                 if(office)level=dst<(lite?86:135)?2:dst<(lite?177:376)?1:0;
+                else if(obj.study)level=margin<(lite?30:100)?2:margin<(lite?120:320)?1:0;
                 else if(['court','lake','trees','gateway'].includes(name))
                     level=margin<(lite?32:98)?2:margin<(lite?113:219)?1:0;
                 else if(name==='neighbours')level=dst<135?1:0;
@@ -325,16 +363,13 @@ export class World {
         const cars=main?(lite?(fast?136:244):cost===2?515:350):depth?282:244;
         const highest=Math.max(far,461);
         const origin=eye;
-        // Two lodge cameras sit inside tree canopies. Keep their foreground
-        // clear without changing the trees in Explore, the film or shadows.
-        const clearance=main && this.barriers?camera.userData.lodgeClearance:0;
         for(const c of this.cells){
             if(!probe && !field.intersectsSphere(c.sphere))continue;
             if(c.sphere.distanceToPoint(origin)>highest)continue;
             for(const item of c.items) {
+                if(!this.layers.has(item.layer))continue;
                 if(!probe && !field.intersectsSphere(item.sphere))continue;
                 const distance=item.sphere.center.distanceTo(origin),seed=Math.abs(item.seed);
-                if(distance<clearance && (item.role===1 || item.role===5))continue;
                 let batch=item.high;
                 switch(item.role){
                     case 1: {
@@ -355,7 +390,7 @@ export class World {
                         if(distance>far)continue;
                         break;
                     case 4:
-                        if(bank || distance>cars || (!weather.traffic&&seed>.075) || (lite&&fast&&distance>138&&seed>.54))continue;
+                        if(bank || distance>cars || (lite&&fast&&distance>138&&seed>.54))continue;
                         break;
                     case 5:
                         if(distance>Math.min(96,shrub*1.1) || distance>35 && seed>(lite?.09:.185) || lite && seed>(fast?.035:.12))continue;
