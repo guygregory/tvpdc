@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Thames Valley Park Data Centre · Site and evidence review</title>
+<style>
+@font-face{font-family:Manrope;font-weight:400 800;src:url("fonts/manrope-latin.woff2") format("woff2")}
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+:root{
+  --deep:#144f48;--ink:#183c39;--green:#13675e;--soft:#536c69;
+  --line:#dce5df;--light:#eef5ef;--cream:#faf2e2;--blue:#233d66;
+  font-family:Manrope,Arial,sans-serif;font-size:14px;font-weight:500;color:var(--ink);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums
+}
+body,h1,h2,h3,p,figure,ul{margin:0}
+section{
+  width:296.85mm;height:209.8mm;padding:8.5mm 12mm 7mm;
+  display:grid;grid-template-rows:36px 86px minmax(0,1fr) 28px;break-after:page;gap:9px
+}
+section:last-child{break-after:auto}
+header,footer,.tag,.inline,.identity{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:14px}
+header{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.identity{gap:9px;font-weight:800;font-size:14px;letter-spacing:-.3px}
+.identity svg{width:27px;height:27px;stroke:none}
+.tag,.eyebrow{font-size:10.5px;font-weight:800;letter-spacing:1.25px;color:var(--soft);text-transform:uppercase}
+.tag{gap:21px}
+.tag b{padding-left:18px;color:var(--green);border-left:1px solid var(--line)}
+footer{padding-top:10px;border-top:1px solid var(--line);color:var(--soft);font-size:10.6px;font-weight:600}
+footer a{font-weight:600;color:inherit;text-decoration:none}
+footer b{white-space:nowrap;color:var(--ink);font-weight:750}
+.title{align-self:center}
+h1{font-size:34px;line-height:1.16;font-weight:800;letter-spacing:-1.35px;margin-bottom:7px}
+.title p{font-size:14.5px;color:var(--soft);font-weight:550;line-height:1.45}
+h2{font-size:20px;font-weight:800;letter-spacing:-.65px;line-height:1.22}
+h3{font-size:15.5px;font-weight:800;line-height:1.3;letter-spacing:-.2px;margin-bottom:5px}
+p,li{line-height:1.52;color:#355652;font-size:13.5px}
+p+p{margin-top:7px}
+a{color:#0c655b;font-weight:700;text-underline-offset:2px;text-decoration-thickness:1px}
+strong{color:var(--ink);font-weight:790}
+.inline{gap:6px 14px;flex-wrap:wrap;font-size:12.4px;line-height:1.6}
+.eyebrow{margin-bottom:6px;color:var(--green)}
+.map-layout,.two,.three,.pair,.columns{display:grid;gap:24px;min-height:0}
+.map-layout{grid-template-columns:1.66fr 1fr}
+.map-layout.equal{grid-template-columns:1.31fr 1fr}
+.two{grid-template-columns:1fr 1fr;gap:22px}
+.three{grid-template-columns:repeat(3,1fr);gap:20px}
+.columns{grid-template-columns:1.1fr 1fr;gap:42px}
+.side,.column{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.side{padding:1px 0}
+figure{position:relative;min-height:0;border:1px solid #d8e2db;border-radius:12px;overflow:hidden;background:#eef3e8}
+canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+.caption{font-size:12.1px;line-height:1.5;font-weight:550;color:var(--soft)}
+.callout{padding:13px 16px;border-radius:11px;background:var(--light)}
+.callout p,.callout li{font-size:13.1px;line-height:1.5}
+.warm{background:var(--cream)}
+.warm h3,.warm .eyebrow{color:#87481c}
+.warm p{color:#624831}
+.hero{background:var(--deep);color:white;padding:18px 19px}
+.hero .eyebrow{color:#b9ddc3}
+.hero p,.hero strong{color:#fff}
+.hero h2{font-size:23px;margin-bottom:9px}
+.key{display:flex;flex-wrap:wrap;gap:7px 15px;line-height:1.4;font-size:12.2px;font-weight:650}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.swatch,i{display:inline-block;flex:none;width:20px;height:12px;border-radius:2px}
+i.boundary{border:1.8px dashed #c74736}
+i.office{background:#95b7b7;border:1.6px solid #235c63}
+i.hatching{border:1px dashed #a23e2e;background:repeating-linear-gradient(-45deg,#fff4ed 0 3px,#d89076 3px 4px)}
+i.zones{border:1px dashed #604788;background:repeating-linear-gradient(45deg,#f1edf6 0 3px,#9b8fbc 3px 4px)}
+i.front{height:4px;background:#ca5912}
+i.land{background:#d0e4bb}
+i.crown{background:#b7ceae}
+i.plant{border-radius:50%;width:12px;background:#86b477;border:1px solid #578755}
+i.gas{background:repeating-linear-gradient(45deg,#fff 0 3px,#bd5a95 3px 4px)}
+i.wall,i.fence{height:0;border-top:3px dashed #007b9e}
+i.fence{border-color:#304b68;border-width:2px}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:12.4px;line-height:1.35}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;background:#eff4ef;color:#426059;font-weight:800}
+td:first-child{font-weight:690}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
+.compact td{padding:4.5px 6px}
+.compact th{padding:6px}
+.compact{font-size:12.1px}
+.compact i{width:8px;height:8px;vertical-align:1px;margin-right:7px}
+.compact tr:last-child td{border-bottom:none}
+.subgrid{display:grid;grid-template-rows:340px 1fr;gap:18px}
+.compare{display:grid;grid-template-rows:24px 1fr 44px;gap:8px}
+.compare h2{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.stat{font-size:12.6px;font-weight:750;color:var(--soft);letter-spacing:0}
+.compare p{font-size:13.2px;line-height:1.45}
+.intro{margin-bottom:9px}
+.review-grid{display:grid;gap:16px;grid-template-rows:1fr auto}
+.study{display:grid;gap:11px;grid-template-rows:auto 182px auto auto;align-content:start}
+.study svg{width:100%;height:100%;border-radius:10px;background:#eaf2f1;display:block}
+.study p{font-size:13.5px}
+.notes{padding:16px 0 6px;border-top:1px solid var(--line)}
+.notes p{font-size:12.8px}
+ul{padding-left:17px}
+li+li{margin-top:6px}
+li::marker{color:#62988a}
+.references{display:grid;gap:11px}
+.references div{border-top:1px solid var(--line);padding-top:10px}
+.references .inline{margin-top:4px}
+.references p{font-size:12.8px}
+.footnote{font-size:11.6px;line-height:1.45;color:var(--soft)}
+</style>
+</head>
+<body>
+<section data-topic="Site review">
+  <div class="title"><h1>Thames Valley Park Data Centre</h1>
+    <p>Independent review of the outline application in Reading, Berkshire &nbsp; · &nbsp; 28 December 2026</p></div>
+  <div class="map-layout">
+    <figure><canvas id="opening" aria-label="Illustrative 33 kV layout shown in relation to the lake and railway"></canvas></figure>
+    <aside class="side">
+      <div class="callout hero">
+        <div class="eyebrow">Illustrative site plan &nbsp; / &nbsp; 33 kV</div>
+        <h2>One possible arrangement</h2>
+        <p>The proposal places the offices towards the lake, four data halls behind them and backup generators towards the railway. Fuel cells flank the main building.</p>
+      </div>
+      <div><h3>What is being considered?</h3>
+        <p>The council lists an outline application with all matters reserved except access. The submission includes development parameters and examples of how a design could fit within them.</p>
+        <p>This independent study is unaffiliated with the applicant or planning authority. It records a proposal and makes no prediction about approval.</p>
+      </div>
+      <div><h3>How to read this review</h3>
+        <p>The red line follows the approximate <strong>5.4 ha</strong> site boundary. Dashed outlines and plotted symbols show indicative positions. Colours identify uses. The plans caution against scaling.</p>
+      </div>
+      <div class="key"><span><i class="boundary"></i>Application site</span><span><i class="land"></i>Landscape</span>
+        <span><i class="crown"></i>Existing canopy</span><span><i class="plant"></i>Illustrative planting</span></div>
+      <div class="inline"><a data-ref="SITE">Council record</a><a data-ref="IP-0001">IP-0001 · R2-03</a>
+        <a data-ref="PS:15">Planning statement p. 15</a></div>
+    </aside>
+  </div>
+</section>
+<section data-topic="Existing campus">
+  <div class="title"><h1>What would be removed?</h1>
+    <p>The demolition drawing marks Buildings 1, 2 and 3 and the two links between them. Buildings 4 and 5 provide context.</p></div>
+  <div class="map-layout">
+    <figure><canvas id="existing" aria-label="Demolition outlines registered over the five current office buildings"></canvas></figure>
+    <aside class="side">
+      <div><div class="eyebrow">Existing model &nbsp; / &nbsp; DM-0000</div>
+        <h2 class="intro">Two sets of outlines</h2>
+        <p>The solid footprints come from the web viewer. The hatched shapes come from the demolition plan. Both use the British National Grid.</p></div>
+      <div class="key"><span><i class="office"></i>Model footprint</span><span><i class="hatching"></i>Marked for demolition</span></div>
+      <div><table><thead><tr><th>Building</th><th>East</th><th>North</th><th>Offset</th><th>Overlap</th></tr></thead><tbody id="offsets"></tbody></table>
+        <p class="caption" style="margin-top:8px">Centre differences in metres, from model to drawing. Overlap is the intersection area divided by the area covered by either outline.</p></div>
+      <div class="callout warm"><h3>Check Building 3</h3><p>The centre of the demolition outline is about 2 m south of the model’s centre. The discrepancy could reflect different definitions of the building edge.</p></div>
+      <div><p class="caption">Buildings 4 and 5 lie outside the application site. DM-0000 does not mark them for demolition.</p></div>
+      <div class="inline"><a data-ref="EX-0000">EX-0000 · R2-02</a><a data-ref="EX-0001">EX-0001 · R2-02</a><a data-ref="DM-0000">DM-0000 · R2-02</a></div>
+    </aside>
+  </div>
+</section>
+<section data-topic="Submitted parameters">
+  <div class="title"><h1>Where and how high?</h1>
+    <p>Height labels on the plan are in metres above proposed ground. The table also gives calculated elevations above Ordnance Datum (AOD).</p></div>
+  <div class="map-layout equal">
+    <figure><canvas id="parameters" aria-label="Parameter heights over development zones and the fixed frontage"></canvas></figure>
+    <aside class="side">
+      <div class="key"><span><i class="zones"></i>Development zones</span><span><i class="front"></i>Frontage · ±2 m</span></div>
+      <div><table class="compact"><thead><tr><th>Element</th><th>Height</th><th>Base AOD</th><th>Top AOD</th></tr></thead><tbody id="levels"></tbody></table></div>
+      <p class="caption">All values are metres. Top = base + height. A dash means the element lies outside the two platforms with stated levels. The hatched zones can extend beyond the illustrative buildings.</p>
+      <div class="callout warm"><h3>Meaning of the height labels</h3>
+        <p>The statement gives an approximate maximum of 30.5 m on p. 12, yet uses “&gt;” in its table on p. 15. The map reproduces the height labels on PP-0002 without inferring a legal limit.</p></div>
+      <div class="inline"><a data-ref="PP-0001">PP-0001</a><a data-ref="PP-0002">PP-0002</a><a data-ref="PP-0003">PP-0003</a>
+        <a data-ref="PS:12">Statement p. 12</a><a data-ref="PS:15">p. 15</a></div>
+    </aside>
+  </div>
+</section>
+<section data-topic="Substation options">
+  <div class="title"><h1>Two layouts for the eastern edge</h1>
+    <p>The amber areas show the substations at the same scale. A <a data-ref="TR:2">reported preference for 132 kV</a> remains unconfirmed.</p></div>
+  <div class="subgrid">
+    <div class="two">
+      <div class="compare">
+        <h2>33 kV <span class="stat">75 trees removed &nbsp; · &nbsp; 56 retained</span></h2>
+        <figure><canvas id="smallSub" aria-label="33 kilovolt substation and retained tree locations"></canvas></figure>
+        <p>The smaller compound leaves space to the east. Green points locate the four individual trees that the report retains only in this option.</p>
+      </div>
+      <div class="compare">
+        <h2>132 kV <span class="stat">79 trees removed &nbsp; · &nbsp; 52 retained</span></h2>
+        <figure><canvas id="largeSub" aria-label="132 kilovolt substation, turning area and additional tree removals"></canvas></figure>
+        <p>The larger compound extends north and the service drive turns around its eastern side. Crosses identify the four additional removals.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="column"><div><h3>Which trees change?</h3>
+        <p>The revised report identifies pin oaks T33 and T34, Himalayan birch T36 and holm oak T37. The larger option also removes Group 1, a hornbeam group. Its extent is omitted here.</p></div>
+        <div class="inline"><a data-ref="IP-0001">IP-0001 · 33 kV</a><a data-ref="IP-0002">IP-0002 · 132 kV</a>
+          <a data-ref="TREES:24">Revised tree report · tables 2–3</a></div></div>
+      <div class="callout warm"><h3>Check the drawing versions</h3>
+        <p>The report cites the earlier R2-02 layouts. The mapped plans are R2-03. Figures refer to 131 surveyed individuals, with groups and hedges counted separately. The plotted stem locations are approximate.</p>
+        <div class="inline" style="margin-top:6px"><a data-ref="TREES:5">Report p. 5</a><a data-ref="TREES:85">33 kV plan p. 85</a><a data-ref="TREES:87">132 kV plan p. 87</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-topic="Access and levels">
+  <div class="title"><h1>Ground levels, access and constraints</h1>
+    <p>The submitted platforms and existing edge labels below come from PP-0001. The application seeks approval for access at the outline stage.</p></div>
+  <div class="map-layout">
+    <figure><canvas id="grading" aria-label="Two platforms, site access and existing level labels on the height plan"></canvas></figure>
+    <aside class="side">
+      <div><h3>Two proposed platforms</h3>
+        <p>The main platform is at <strong>+42.50 m AOD</strong> and the substation at <strong>+45.00 m AOD</strong>. The existing levels in cream run from +39.10 to +51.65 m AOD. Their positions follow the printed labels.</p></div>
+      <div class="key"><span><i class="fence"></i>Fence</span><span><i class="wall"></i>Retaining walls</span><span><i class="gas"></i>Gas exclusion zone</span></div>
+      <p>The wall height varies with the terrain. The hatched exclusion zone follows the planning drawing and cannot locate an underground asset.</p>
+      <div><h3>Two entrances</h3>
+        <p>The north-west entrance is the primary access. The eastern route serves emergencies and operations. The plans remove a road island at the main entrance.</p>
+        <p>The examples show 72 bays including 8 accessible spaces. The transport assessment lists 36 cycle spaces.</p></div>
+      <div class="callout warm"><h3>Charging provision is unresolved</h3><p>The statement lists 7 active EV spaces, the transport assessment lists 12 and the <a data-ref="TR:17">highways comments</a> cite 18. The map leaves charging locations open.</p></div>
+      <div class="inline"><a data-ref="PP-0001">PP-0001</a><a data-ref="PP-0003">PP-0003</a><a data-ref="PS:13">Statement p. 13</a><a data-ref="PS:16">p. 16</a><a data-ref="TA:37">Transport p. 37</a></div>
+    </aside>
+  </div>
+</section>
+<section data-topic="Local viewpoints">
+  <div class="title"><h1>Where the photographs were taken</h1>
+    <p>These four camera positions come from the August comparison sheets. Arrows indicate the reported direction of the view.</p></div>
+  <div class="map-layout equal">
+    <figure><canvas id="photographs" aria-label="Summer camera positions near the park, river and London Road"></canvas></figure>
+    <aside class="side">
+      <div><div class="eyebrow">25 August 2026 &nbsp; / &nbsp; Summer study</div>
+      <h2 class="intro">Four viewpoints around the site</h2>
+      <p>The summer sheets pair existing and proposed views. Each uses a 50 mm lens at 1.60 m above ground and a 90° cylindrical panorama.</p></div>
+      <table class="compact"><thead><tr><th>Camera</th><th>Easting</th><th>Northing</th><th>Type</th></tr></thead>
+        <tbody id="cameras"></tbody></table>
+      <div><h3>Keep seasons separate</h3>
+        <p>The ten April panoramas use a 1.70 m lens height. Their positions also differ. The April camera at VP2 was 10 m east of the summer point.</p>
+        <p>These locations guide future comparisons. Arrows make no prediction of visibility through trees or over buildings.</p></div>
+      <div class="callout warm"><h3>VP11 identification</h3>
+        <p>Sheet 14 has VP10 in its heading. Its image captions, the Shepherds Avenue location and the appraisal identify VP11. The plotted point uses the sheet’s coordinates.</p></div>
+      <div class="inline"><a data-ref="LVA7">Location map</a><a data-ref="SPRING">April panoramas</a><a data-ref="LVA:15">Landscape appraisal p. 15</a></div>
+    </aside>
+  </div>
+</section>
+<section data-topic="Secondary references">
+  <div class="title"><h1>Two façade studies in the rendered views</h1>
+    <p>Original diagrammatic details below illustrate the screen treatments. They are indicative, with no set dimensions, colours or specified products.</p></div>
+  <div class="review-grid">
+    <div class="two">
+      <div class="study">
+        <h2>Vertical fins</h2><div id="vertical"></div>
+        <p>The consultation home page and the design statement show repeated vertical blades in front of glazing, with a darker screen around the upper plant. The entrance sits below a projecting office frontage.</p>
+        <div class="inline"><a data-ref="DAS2:14">Design and access · part 2, p. 14</a><a data-visual="vertical">Website render</a>
+          <a href="https://www.tvpdc.co.uk/">Home page</a></div>
+      </div>
+      <div class="study">
+        <h2>Horizontal louvres</h2><div id="horizontal"></div>
+        <p>The proposals gallery and the second design study show pale bands between office floors, a curved glazed corner and horizontal screening over the plant areas. A closer view shows the recessed service entrance.</p>
+        <div class="inline"><a data-ref="DAS2:16">Design and access · part 2, p. 16</a><a data-visual="horizontal">Website render</a>
+          <a data-visual="entrance">Entrance detail</a></div>
+      </div>
+    </div>
+    <div class="three notes">
+      <div><h3>Primary sources</h3><p>Use the registered architectural plans for footprints and siting. Read stated heights with platform levels and cross-check sections. Keep the two substation layouts separate.</p><div class="inline"><a data-ref="IP-0100">IP-0100</a><a data-ref="PP-0300">PP-0300</a></div></div>
+      <div><h3>Secondary sources</h3><p>Use rendered views for design cues such as glazing, blade orientation, screens and the relationship between planted edges and the façades.</p><div class="inline"><a data-ref="DAS2:12">Façade strategy</a><a data-ref="DAS4:2">Landscape strategy</a></div></div>
+      <div><h3>Still open</h3><p>Neither façade treatment is confirmed. The renders establish no connection between a finish and a voltage option. The size and density of future planting also remain open.</p><div class="inline"><a href="https://www.tvpdc.co.uk/our-proposals">Consultation gallery</a></div></div>
+    </div>
+  </div>
+</section>
+<section data-topic="Registration and sources">
+  <div class="title"><h1>How the plans were aligned</h1>
+    <p>Approximate cartography for private review. The drawings caution against scaling and call for a measured survey of the site boundary.</p></div>
+  <div class="columns">
+    <div class="column">
+      <div><div class="eyebrow">Horizontal and vertical reference</div>
+        <h2 class="intro">British National Grid · EPSG:27700</h2>
+        <p>The origin is E 474700, N 174200 at 42 m Ordnance Datum. Local X points east, Y north and Z up. <a data-ref="EX-0000">EX-0000</a> has seven grid lines per axis, spaced 50 m apart.</p>
+        <p>Ten matched red-line segment centres give a rotation, scale and translation for each other sheet. A further 150 centres on each sheet check the fit.</p>
+      </div>
+      <div><table class="compact"><thead><tr><th>Drawing</th><th>Revision</th><th>RMS error</th><th>Largest</th></tr></thead><tbody id="residuals"></tbody></table>
+        <p class="caption" style="margin-top:8px">RMS is the root mean square distance between matching samples. These figures measure drawing alignment only. Survey accuracy remains unknown.</p></div>
+      <div class="callout"><h3>From plan to model</h3>
+        <p>Local top Z = proposed ground AOD + height − 42 m. For the halls, 42.5 + 30.5 − 42 gives +31 m locally, equivalent to 73 m AOD. This is a derived comparison using the submitted labels.</p></div>
+    </div>
+    <div class="column">
+      <div><div class="eyebrow">Review checkpoint</div><h2>Before changing the 3D scene</h2></div>
+      <ul>
+        <li>Review the red line, access and Buildings 1–3 against the model, including the offset at Building 3.</li>
+        <li>Check the two voltage options, the separate height plan and the frontage tolerance. Leave uncertain ground levels open.</li>
+        <li>Keep the drawn examples, planning parameters and visual interpretations identifiable when comparing views.</li>
+      </ul>
+      <div class="references">
+        <div><h3>Application and supporting records</h3>
+          <p>The private register holds titles, revisions, page counts, source links and digests. All references count from the first PDF page, including covers.</p>
+          <div class="inline"><a data-ref="SITE">Wokingham 262274</a><a data-ref="PS:8">Site description</a><a data-ref="TR">Transport response</a></div></div>
+        <div><h3>Map and publication credits</h3>
+          <p>Planning illustrations and reports remain with their rights holders. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Contains Environment Agency information © Environment Agency and/or database right under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+          <p class="footnote">Context comes from the existing model. Canopy marks outside the site are indicative LiDAR returns. Manrope © The Manrope Project Authors, SIL Open Font License 1.1.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>TVPDC · Geographical alignment review</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Manrope;font-weight:400 800;src:url("../review/fonts/manrope-latin.woff2") format("woff2")}
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#133d39;--green:#056657;--line:#d3e2db;--tint:#e8f3ee;--soft:#42645e;--red:#ac402d;
+font:500 15px/1.55 Manrope,Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{margin:0;background:#e6efea}
+h1,h2,p,figure{margin:0}
+section{background:#fffffc;margin:1.6rem auto;padding:2rem 3rem;max-width:1220px;display:flex;flex-direction:column;gap:20px}
+header,footer,.legend,nav,.controls,.identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;color:var(--soft);font-size:.84rem}
+header{padding-bottom:12px;border-bottom:1px solid var(--line);font-weight:750}
+.identity{font-size:1.04rem;color:var(--ink);gap:10px}
+.identity svg{width:30px;height:30px}
+header b,.eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--green);font-weight:800}
+footer{border-top:1px solid var(--line);padding-top:10px;font-size:.77rem;margin-top:auto}
+h1{font-size:2.3rem;line-height:1.2;font-weight:800;letter-spacing:-.042em}
+h2{font-size:1.2rem;line-height:1.32;letter-spacing:-.02em;margin-bottom:5px;font-weight:800}
+.lead{margin-top:7px;color:var(--soft);font-size:1.03rem}
+a{color:var(--green);text-underline-offset:2px;text-decoration-thickness:1px}
+main{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:2rem;align-items:start}
+aside{display:flex;flex-direction:column;gap:17px}
+.summary{padding:14px 17px;background:var(--tint);border-radius:9px}
+.summary p{margin-top:4px}
+.summary strong{color:var(--green);font-weight:800}
+small,.small{font-size:.88rem;color:var(--soft)}
+figure{min-width:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.12;border-radius:9px;background:#f0f3ef;outline:1px solid var(--line);outline-offset:-1px}
+figcaption,.legend{margin-top:10px;font-size:.85rem;color:var(--soft)}
+.legend{gap:5px 15px}
+.legend span{display:flex;align-items:center;gap:6px}
+i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink)}
+i.dash{border-top:2px dashed var(--red)}
+i.fill{background:#b9c5bb;border:0;height:10px}
+i.mask{background:#286660;border:0;height:10px}
+i.roof{background:#94b8c9;border:0;height:10px}
+i.extra{border-color:#a56415}
+i.control{width:9px;height:9px;border:0;background:#75438a;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.35}
+th,td{padding:7px 6px;font-weight:600;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+th{font-size:.84rem;font-weight:750;color:var(--soft)}
+tr.hot{background:var(--tint)}tr.hot td{font-weight:800}
+.controls{margin-top:12px;gap:7px;font-size:.87rem}
+button{min-height:40px;background:#fff;color:var(--green);font:inherit;font-weight:750;padding:.46rem .8rem;border:1px solid #afc6b8;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:hover{box-shadow:0 0 0 2px #bbd8c7}
+label{display:inline-flex;gap:5px;align-items:center;min-height:38px;font-weight:650;cursor:pointer}
+input{accent-color:var(--green);width:17px;height:17px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #cb762d;outline-offset:2px}
+#issue{display:none;padding:15px;background:#ffefe6}
+#roof{background:#f2f5f4}
+@media screen and (max-width:940px){
+ section{margin:0 auto 1rem;padding:1.3rem;max-width:700px;gap:1.1rem}
+ main{grid-template-columns:100%;gap:1.4rem}
+ h1{font-size:1.94rem}
+ th,td{padding:7px 4px}
+}
+@media screen and (max-width:520px){
+ :root{font-size:14px}section{padding:16px}th,td{font-size:.84rem}
+ .legend{font-size:.81rem}canvas{aspect-ratio:.9}.controls{font-size:.91rem}
+}
+@media print{
+ :root{font-size:13.5px;line-height:1.48}
+ body{background:white}section{width:296.8mm;height:209.7mm;padding:9mm 11mm 7mm;margin:0;break-after:page;gap:15px}section:last-child{break-after:auto}
+ .controls,nav,.screen{display:none}
+ aside{gap:14px}canvas{height:481px}figcaption{margin-top:7px}
+ main{gap:25px}header{padding-bottom:10px}th,td{padding:6px 5px}
+ h1{font-size:2.22rem}#levels td{padding:4px 5px}
+ .summary{padding:12px 15px}
+}
+</style>
+</head>
+<body>
+<div role="alert" id="issue"></div>
+<section data-title="01 / Site decision">
+<div>
+<h1>Keep the plans on the published grid</h1>
+<p class="lead">The proposed site fits the campus as a whole. Shifting it to match Building 3 would move the other two offices further out of line.</p>
+</div>
+<main>
+<figure>
+<canvas id="site" aria-label="North-up site comparison with retained offices, proposed footprints and existing demolition outlines"></canvas>
+<div class="legend"><span><i class="dash"></i>Approximate boundary</span><span><i class="mask"></i>Illustrative halls</span><span><i class="fill"></i>Retained buildings</span></div>
+<figcaption id="siteCaption">The 33 kV example is shown beneath the hatched demolition outlines. The site covers about 5.4 hectares. North is up throughout.</figcaption>
+<div class="controls" id="siteOptions" role="group" aria-label="Layout">
+<button data-k="33" aria-pressed="true">33 kV</button><button data-k="132" aria-pressed="false">132 kV</button><button data-k="0" aria-pressed="false">Existing</button>
+<label><input type="checkbox" id="dem" checked>Demolition</label>
+</div>
+</figure>
+<aside>
+<div class="summary"><strong>Recommended basis for the 3D model</strong>
+<p>Keep the campus fixed. Place the proposed buildings on the architectural grid. Remove Buildings 1–3 and both links in the proposal only. Retain Buildings 4 and 5.</p></div>
+<div><h2>What a 2 m shift would change</h2>
+<p class="small">Distance between the drawing and model footprint centres, in metres. The last column tests moving all plans to centre Building 3 exactly.</p>
+<table><thead><tr><th>Office</th><th>Overlap</th><th>As drawn</th><th>If shifted</th></tr></thead><tbody id="comparison"></tbody></table>
+</div>
+<p>Buildings 1 and 2 already overlap their demolition outlines by more than 94%. Centring Building 3 would reduce both overlaps below 90%. Building 4 also differs, but its centre lies east of the model while Building 3 lies west.</p>
+<p class="small"><b>Sources</b> &nbsp; <a data-ref="EX-0000">Location plan</a> · <a data-ref="DM-0000">Demolition</a> · <a data-ref="IP-0001">33 kV</a> · <a data-ref="IP-0002">132 kV</a> · <a data-ref="EX-0001">Existing site</a>. Building 4 uses the main existing block outline only. The sheet clips Building 5. Overlap is the shared area divided by the combined area.</p>
+</aside>
+</main>
+</section>
+<section data-title="02 / Building check">
+<div><h1>A closer look at Building 3</h1>
+<p class="lead">The building outlines describe different edges. Laser measurements (LiDAR) show a different fit on each long side.</p></div>
+<main>
+<figure>
+<canvas id="roof" aria-label="Roof height cells compared with Building 3 cladding line and demolition footprint"></canvas>
+<div class="legend"><span><i></i>Model cladding</span><span><i class="dash"></i><span id="drawingName">Demolition</span></span><span><i class="roof"></i>High returns</span><span id="extra" hidden></span></div>
+<figcaption id="roofCaption" aria-live="polite"></figcaption>
+<div class="controls" id="officeOptions" role="group" aria-label="Office">
+<button data-n="1" aria-pressed="false">B1</button><button data-n="2" aria-pressed="false">B2</button><button data-n="3" aria-pressed="true">B3</button><button data-n="4" aria-pressed="false">B4</button>
+<label><input type="checkbox" id="surface" checked>LiDAR</label>
+<label><input type="checkbox" id="hypothesis">Test site shift</label>
+</div>
+</figure>
+<aside>
+<div><h2>The two drawings agree</h2>
+<p>The <a data-ref="EX-0001">existing block plan</a> and <a data-ref="DM-0000">demolition plan</a> put the centre of Building 3 within 2 cm of one another. The sheets share a drawing base. The demolition centre is 0.38 m west and 1.98 m south of the model centre.</p></div>
+<div><h2>Two different roof edges</h2>
+<table><thead><tr><th>Side of B3</th><th>Profiles</th><th>Typical offset</th></tr></thead><tbody id="sides"></tbody></table>
+<p class="small" style="margin-top:7px">Offset from the model cladding to the apparent drop in roof height. Threshold checks from 7 to 11 m above terrain put the south-west edge about 3.0–3.5 m outside the cladding.</p></div>
+<p>The model describes principal cladding planes. The drawings trace demolition extents. Roof returns can include overhangs, canopies and nearby trees. These comparisons cannot establish a wall position to survey accuracy.</p>
+<div class="summary"><strong>Keep the difference visible</strong><p>Preserve the baseline and remove the full Building 3 assembly in the proposed scene. Check for leftover canopies, ground shadows and links beyond the drawn outline.</p></div>
+</aside>
+</main>
+</section>
+<section data-title="03 / Horizontal controls">
+<div><h1>Where the plans meet the roads</h1>
+<p class="lead">Both proposed access arrows sit close to the existing road centreline. Their centres are indicative markers for the junctions.</p></div>
+<main>
+<figure>
+<canvas id="ties" aria-label="Matched topographic line centres, application boundary, existing buildings and two access points"></canvas>
+<div class="legend"><span><i class="control"></i>Matched line centres</span><span><i class="dash"></i>Application boundary</span><span><b>A / B</b>Access arrows</span></div>
+<figcaption>50 m grid · British National Grid, EPSG:27700. The origin is E 474700, N 174200. The model uses metres east and north of this origin.</figcaption>
+</figure>
+<aside>
+<div><h2>Two entrances</h2>
+<table><thead><tr><th>Access</th><th>Easting</th><th>Northing</th><th>To road</th></tr></thead><tbody id="gates"></tbody></table>
+<p class="small" style="margin-top:6px">Approximate <a data-ref="PP-0003">PP-0003</a> arrow centres and distances in metres to the existing OpenStreetMap road axis. The drive fills end roughly 3–4 m from the arrows. Tie both options into the road edge.</p></div>
+<div><h2>How the sheets line up</h2>
+<p>Fourteen grid lines on <a data-ref="EX-0000">EX-0000</a> anchor the site. Ten boundary segments align each of seven other sheets. The largest discrepancy among 150 additional checks per sheet is under 5 cm. These checks measure agreement within the drawings.</p></div>
+<div><h2>A second grid check</h2>
+<p id="matchInfo"></p>
+<p class="small" style="margin-top:6px">The second grid uses label centres. Text placement can introduce a systematic offset. Both drawings may share base data, so this finding does not establish a correction.</p></div>
+<p class="small"><b>Boundary caution</b> &nbsp; The architects used an approximate Land Registry image. They advise confirming the boundary by measured survey and caution against scaling drawings. Use these maps only for visual comparison.</p>
+</aside>
+</main>
+</section>
+<section data-title="04 / Ground and height">
+<div><h1>Two platforms set the building heights</h1>
+<p class="lead">Add the labelled height to the proposed ground level, then subtract 42 m to convert the result to the campus model’s local Z.</p></div>
+<main>
+<figure>
+<canvas id="grade" aria-label="Main and substation platforms, parameter footprints and existing edge levels"></canvas>
+<div class="legend"><span><i style="border-top:2px dashed #00625c"></i>Proposed platforms</span><span><i class="dash"></i>Boundary</span><span>Edge labels in metres AOD</span></div>
+<figcaption><a data-ref="PP-0001">PP-0001</a> gives proposed levels above Ordnance Datum (AOD). <a data-ref="PP-0002">PP-0002</a> labels heights above ground. <a data-ref="PP-0300">PP-0300</a> shows typical sections.</figcaption>
+</figure>
+<aside>
+<div><h2>Submitted parameters</h2>
+<table><thead><tr><th>Element</th><th>Ground</th><th>Height</th><th>Top AOD</th><th>Local Z</th></tr></thead><tbody id="levels"></tbody></table>
+<p class="small" style="margin-top:6px">Metres. The lodge and pressure reducing station have no stated platform, so their top levels remain open. Final heights are unconfirmed.</p>
+</div>
+<div><h2>Fit to the existing terrain</h2><p id="bands"></p>
+<p class="small" style="margin-top:6px">No survey marks accompany the nine edge labels. Differences from model terrain at the label centres reach <span id="maxLevel"></span>. Allow for retaining walls and graded access roads.</p></div>
+<div class="summary"><strong>Review decision</strong><p>Use the published grid without a site shift and the two stated platforms for illustrative modelling. Keep unresolved levels and boundary positions explicitly approximate.</p></div>
+</aside>
+</main>
+</section>
+<script src="../review/map.js"></script>
+<script src="report.js"></script>
+</body>
+</html>

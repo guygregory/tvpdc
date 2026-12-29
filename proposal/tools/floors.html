@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Thames Valley Park Data Centre · Roof and floor plans</title>
+<link rel="icon" href="data:,">
+<style>
+$base
+.drawing{width:100%;display:block;background:#f1f5f1;border:1px solid var(--line);border-radius:10px}
+.drawing text{font-family:Manrope,Arial,sans-serif;fill:var(--ink);font-size:4.25px;font-weight:750;text-anchor:middle}
+.drawing .small-label{font-size:3.9px;letter-spacing:.16px;font-weight:750;fill:var(--soft)}
+.drawing .light{fill:white}
+.drawing .number{font-size:6.6px;fill:white;font-weight:800}
+#roofPlan{max-height:535px}
+.plates .drawing:not([data-active]){display:none}
+.choice{margin-bottom:12px}
+.legend i{height:10px;border:0;border-radius:1px}
+.legend .ip{background:#27766e}
+.legend .pp{background:#d7e6e6;outline:1px solid #85a7a5}
+.legend .edge{height:0;border-top:2px dashed #016352}
+.legend .diff{background:#f3bc76}
+.legend .admin{background:#8dceb6}
+table a{font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.small a{font-weight:700}
+@media print{
+ #roofPlan{height:458px}
+ .plates .drawing:not([data-level="0"]){display:none}
+ .plates .drawing[data-level="0"]{display:block}
+ .choice{display:none}
+}
+</style>
+</head>
+<body>
+<section>
+<header><span class="identity">$mark Thames Valley Park Data Centre</span><b>Drawing review &nbsp; / &nbsp; Roof</b></header>
+<div><h1>The two roof plans differ at the rear</h1>
+<p class="lead">The illustrative roof extends the chiller area towards the generators. The parameter roof ends close to the edge of the hall height zone.</p></div>
+<main>
+<figure>
+$roof
+<div class="legend"><span><i class="ip"></i>Hall height zone</span><span><i class="edge"></i>Illustrative chiller edge</span><span><i class="diff"></i>Overlap with electrical zone</span></div>
+<figcaption>Registered plan fills shown with the lake side at the top. Only selected roof areas are shown. Heights are above proposed ground.</figcaption>
+</figure>
+<aside>
+<div class="summary"><strong>About $percent% of the illustrative chiller area</strong>
+<p>The amber strip lies over the electrical zone labelled +22.5 m. The hall zone is labelled +30.5 m. This comparison alone cannot establish the height of equipment in the strip or determine compliance.</p></div>
+<div><h2>Read the three sheets together</h2>
+<table>
+<thead><tr><th>R2-03 sheet</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td>$height</td><td>Heights above ground</td></tr>
+<tr><td>$pproof</td><td>Chiller area and generator flues</td></tr>
+<tr><td>$iproof</td><td>Illustrative 33 kV roof</td></tr>
+</tbody>
+</table></div>
+<div><h2>How to show this in 3D</h2>
+<p>Keep the parameter view tied to the height plan. Treat the illustrative chiller footprint as a separate option. Leave the rear strip’s height unresolved. Show the generator flues separately from the 17 m generator enclosure.</p></div>
+<p class="small">The percentage compares traced fills on two sheets. Small offsets also occur along the other edges. It is an approximate proportion for visual review. The architects caution against scaling these plans.</p>
+</aside>
+</main>
+<footer>$credit<b>01 / 02</b></footer>
+</section>
+<section>
+<header><span class="identity">$mark Thames Valley Park Data Centre</span><b>Drawing review &nbsp; / &nbsp; Floors</b></header>
+<div><h1>Four data halls on each of three floors</h1>
+<p class="lead">The office frontage faces the lake. Behind it the illustrative plans repeat four hall positions, with electrical space to the rear.</p></div>
+<main>
+<figure>
+<div class="controls choice" role="group" aria-label="Choose floor">
+<button data-floor="0" aria-pressed="true">Ground floor</button><button data-floor="1" aria-pressed="false">First floor</button><button data-floor="2" aria-pressed="false">Second floor</button>
+</div>
+<div class="plates" aria-live="polite">$plates</div>
+<div class="legend"><span><i class="ip"></i>Illustrative halls</span><span><i class="admin"></i>Illustrative office fill</span><span><i class="pp"></i>Parameter areas</span><span><i class="edge"></i>Parameter office outline</span></div>
+<figcaption>Lake side at top. The two drawing series are overlaid for comparison. The room fills include internal gaps. They do not define the outer façade.</figcaption>
+</figure>
+<aside>
+<div><h2>Hall numbers, left to right on the plan</h2>
+<table><thead><tr><th>Floor</th><th>Halls</th><th>Illustrative</th><th>Parameter</th></tr></thead>
+<tbody>$rows</tbody></table>
+<p class="small">The three rows read vertically as four stacks. All eight roof and floor sheets are revision R2-03. Select a drawing number to open its source.</p></div>
+<div class="summary"><strong>Lake-facing entrance</strong>
+<p>Keep the set-back ground floor and the projection above the entrance in view. Check the frontage line and its ±2 m tolerance on $front. The office fill changes between the ground and upper parameter floors.</p></div>
+<div><h2>How to read the illustrations</h2>
+<p>Use the architectural plans and stated levels for placement and proportions. The design studies and consultation images help interpret glazing, vertical fins and horizontal louvres. Neither façade is confirmed.</p></div>
+<p class="small">See the $design for the entrance and façade studies. The floor illustrations depict the 33 kV example. Confirm the relationship to the 132 kV option before transferring details.</p>
+</aside>
+</main>
+<footer>$credit<b>02 / 02</b></footer>
+</section>
+<script>
+const buttons=document.querySelectorAll('[data-floor]');
+for(const b of buttons)b.addEventListener('click',()=>{
+  for(const item of buttons)item.setAttribute('aria-pressed',String(item===b));
+  for(const plate of document.querySelectorAll('[data-level]'))
+    plate.toggleAttribute('data-active',plate.dataset.level===b.dataset.floor);
+  for(const row of document.querySelectorAll('[data-row]'))
+    row.classList.toggle('hot',row.dataset.row===b.dataset.floor);
+});
+</script>
+</body>
+</html>

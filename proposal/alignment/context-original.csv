@@ -1,0 +1,11 @@
+existing_model,total,application,main_platform,substation_platform,kv33_footprints,kv33_roads,kv33_parking,kv132_footprints,kv132_roads,kv132_parking
+"Parked cars, centres",241,110,58,1,32,18,4,31,18,4
+"Parked cars, projected outlines",241,110,59,1,38,24,5,38,25,5
+Barrier pivots,2,2,0,0,0,0,0,0,0,0
+"Street and walk lights, instanced",118,50,32,4,15,15,4,18,16,4
+Benches,15,0,0,0,0,0,0,0,0,0
+Canopy placement points,905,206,54,6,35,14,3,37,16,3
+Hedge placement points,11494,9181,5004,337,2646,1903,500,2810,2054,498
+Thicket placement points,263,184,8,0,6,2,0,6,2,0
+Reed placement points,1438,132,132,0,66,59,27,66,61,27
+Distant planting points,37919,0,0,0,0,0,0,0,0,0

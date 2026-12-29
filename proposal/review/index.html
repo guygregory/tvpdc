@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfdf9">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Thames Valley Park Data Centre · Independent site study</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5q-5-3-10 1v14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 3 2 6v15l7-3 6 3 7-3V3l-7 3-6-3Zm0 0v15m6-12v15"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18M8 3v18m8-18v18"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m4 3 16 8-7 2.5-3 7.5L4 3Z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2c-3.1 0-5 2-5.4 5A5.4 5.4 0 0 0 8 17.6h8A5.4 5.4 0 0 0 17.4 7C17 4 15 2 12 2Z M12 11v11m0-7 3-3"/></symbol>
+</svg>
+<header>
+  <div class="identity">
+    <svg class="mark" aria-hidden="true" viewBox="0 0 44 44">
+      <rect width="44" height="44" rx="12" fill="#114d48"/>
+      <path d="m8 15 14-7 14 7-14 7Z" fill="#c0e2bc"/>
+      <path d="M8 22l5-2.5 9 4.5 9-4.5 5 2.5-14 7Z" fill="#86c9b5"/>
+      <path d="M8 29l5-2.5 9 4.5 9-4.5 5 2.5-14 7Z" fill="#fdfdf9"/>
+    </svg>
+    <div><h1>Thames Valley Park <span>Data Centre</span></h1>
+      <div class="byline">Independent site study <b>·</b> Wokingham 262274</div>
+    </div>
+  </div>
+  <nav aria-label="Review documents">
+    <button data-dialog="help" title="Map guide" aria-label="Map guide"><svg><use href="#i-info"/></svg><span>Map guide</span></button>
+    <button data-dialog="sources" title="Sources and design references" aria-label="Sources and design references"><svg><use href="#i-book"/></svg><span>Sources</span></button>
+    <a class="download" id="download" href="TVPDC-review.pdf" download="TVPDC-review.pdf" aria-label="Download the review PDF" title="Download the review PDF">
+      <svg><use href="#i-down"/></svg><span>Review PDF</span>
+    </a>
+    <button class="download" id="backToScene" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Back to 3D
+    </button>
+  </nav>
+</header>
+
+<main id="stage">
+  <canvas id="plan" aria-label="Interactive site plan. Use the arrow keys to pan, plus and minus to zoom, and Home to return to the site. Use Inspect features for a list." tabindex="0">
+    Open the review PDF for annotated static maps and the submitted height schedule.
+  </canvas>
+  <div class="loading" id="loading" role="status">Preparing the site map…</div>
+  <noscript>JavaScript is required for the map. <a href="TVPDC-review.pdf">Open the printable review.</a></noscript>
+
+  <section class="panel surface" id="panel" aria-label="Site plan controls">
+    <div class="modes">
+      <div class="section-head">
+        <h2>Site plan</h2>
+        <span class="status">Outline application</span>
+      </div>
+      <div class="segmented" id="modes" role="group" aria-label="Plan view">
+        <button data-view="illustration" aria-pressed="true">Illustrative</button>
+        <button data-view="parameters" aria-pressed="false">Parameters</button>
+        <button data-view="existing" aria-pressed="false">Existing</button>
+      </div>
+      <p class="description" id="description"></p>
+      <div class="option-row" id="option">
+        <span>Substation</span>
+        <div class="voltages" role="group" aria-label="Illustrative substation voltage">
+          <button data-voltage="33" aria-pressed="true">33 kV</button>
+          <button data-voltage="132" aria-pressed="false">132 kV</button>
+        </div>
+      </div>
+      <span id="mobileNote"></span>
+      <button id="showLayers" aria-expanded="false" aria-controls="layersPanel"><svg><use href="#i-layers"/></svg> Layers <svg><use href="#i-chevron"/></svg></button>
+    </div>
+    <div id="layersPanel">
+      <div class="section-head"><h3>Map layers</h3>
+        <button class="reset" id="reset" title="Restore default layers"><svg><use href="#i-reset"/></svg> Reset</button>
+      </div>
+      <div id="layers"></div>
+      <div class="key-note"><span class="sample dashed"></span>Dashed lines show approximate positions.</div>
+    </div>
+  </section>
+  <div class="tools">
+    <div class="north" aria-label="Grid north is up" title="Grid north"><b>N</b>
+      <svg viewBox="0 0 24 27" aria-hidden="true"><path d="M12 2 3 24l9-5 9 5Z" fill="white" stroke="#244840"/><path d="M12 2v17l-9 5Z" fill="#244840" stroke="#244840"/></svg>
+    </div>
+    <div class="stack surface">
+      <button id="in" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+      <button id="out" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+    </div>
+    <div class="stack surface">
+      <button id="fit" title="Fit the application site (Home)" aria-label="Fit site"><svg><use href="#i-fit"/></svg></button>
+      <button id="region" title="Show the full 6 × 4 km area" aria-label="Show wider area"><svg><use href="#i-map"/></svg></button>
+      <button id="gridToggle" title="British National Grid" aria-label="British National Grid" aria-pressed="false"><svg><use href="#i-grid"/></svg></button>
+    </div>
+  </div>
+
+  <div class="coordinates" aria-hidden="true">
+    <span id="scale"></span><span id="position"></span>
+  </div>
+  <button id="inspect" class="surface" data-dialog="inspectList" aria-label="Inspect features">
+    <svg><use href="#i-cursor"/></svg><span>Inspect features</span><svg><use href="#i-chevron"/></svg>
+  </button>
+  <button class="credits" data-dialog="sources" title="Map data and licences">© OpenStreetMap contributors · Environment Agency</button>
+  <div id="tooltip" hidden></div>
+  <section class="detail surface" id="detail" aria-label="Selected feature" hidden>
+    <button class="dismiss" aria-label="Close feature details" id="closeDetail"><svg><use href="#i-close"/></svg></button>
+    <button class="download" id="seeLocation" hidden>See location in 3D</button>
+    <div id="detailBody" aria-live="polite"></div>
+  </section>
+</main>
+
+<dialog id="inspectList" aria-labelledby="inspectTitle">
+  <div class="modal-top"><h2 id="inspectTitle">Inspect features</h2>
+    <button class="dismiss" aria-label="Close feature list"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal-body"><p>Choose a feature on the visible layers to see its evidence and position.</p>
+    <div id="featureButtons"></div>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="modal-top"><h2 id="helpTitle">Map guide</h2>
+    <button class="dismiss" aria-label="Close map guide"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p>This independent study compares an outline application for a data centre at Thames Valley Park, Reading, with the existing campus. The council record lists all matters except access as reserved.</p>
+    <h3>Compare the plans</h3>
+    <p><strong>Illustrative</strong> opens on the 33 kV example. Select 132 kV to see the alternative substation, service road and landscaping. Switch on <strong>Tree changes</strong> to locate the four individual trees that differ in the revised report.</p>
+    <p><strong>Parameters</strong> shows the submitted zones and height labels above proposed ground. Use <strong>Ground levels</strong> to compare platform levels with existing spot labels. All elevations use metres above Ordnance Datum (AOD).</p>
+    <p><strong>Existing</strong> shows the current model. The hatched areas mark demolition on DM-0000. Compare them with the solid outlines of Buildings 1–3. Switching views preserves your position and scale.</p>
+    <p><strong>Summer viewpoints</strong> fits the four August camera positions in the landscape appraisal. Arrows show general viewing directions. Select a label to open its source links. This map makes no visibility prediction.</p>
+    <h3>Move and inspect</h3>
+    <p id="linkedHelp" hidden>Select a feature and choose <strong>See location in 3D</strong> to see that part of the selected layout. Summer viewpoints use the printed positions and approximate directions with a perspective camera. These views are unsuitable for assessing visibility. Choose <strong>Back to 3D</strong> to compare the selected layout from your previous camera position where possible.</p>
+    <p>Drag to move the map. Pinch or scroll to zoom. Select a shape or use the feature list to see the underlying plan, evidence and limitations. The focus button fits the site, the folded map shows the wider area and the grid displays eastings and northings.</p>
+    <p>With the map focused, use the arrow keys to move, + and − to zoom, Home for the site or End for the wider area. Escape closes a feature or dialog.</p>
+    <h3>Reading the evidence</h3>
+    <p>Dashed outlines and plotted symbols show approximate positions. Colours identify uses. Building colours do not specify finishes. Plans take priority over rendered views. The study is unsuitable for measurements, legal boundaries or construction.</p>
+    <p><button class="textlink" data-dialog="sources">See sources and design references <svg><use href="#i-arrow"/></svg></button></p>
+  </div>
+</dialog>
+<dialog id="sources" aria-labelledby="sourceTitle">
+  <div class="modal-top"><h2 id="sourceTitle">Sources &amp; design references</h2>
+    <button class="dismiss" aria-label="Close sources"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal-body" id="citations"></div>
+</dialog>
+<script src="map.js"></script>
+<script src="evidence.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
